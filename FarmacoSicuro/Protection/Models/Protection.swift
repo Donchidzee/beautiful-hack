@@ -18,6 +18,8 @@ final class Protection {
     private(set) var alerts = ProtectionAlert.samples
     private(set) var threatsFlagged = ProtectionStore.threatsFlagged
     private(set) var isSimulating = false
+    /// Reported in this session: the mock history isn't saved yet.
+    private(set) var reportedAlertIDs: Set<UUID> = []
     private(set) var notificationsAllowed = false
     private(set) var liveActivitiesAllowed = false
 
@@ -78,7 +80,7 @@ final class Protection {
         try? await Task.sleep(for: Self.simulationDelay)
 
         let verdict = RulesEngine.shared.check(Self.simulatedAd)
-        let alert = ProtectionAlert(verdict: verdict)
+        let alert = ProtectionAlert(verdict: verdict, isMadeUp: true)
         alerts.insert(alert, at: 0)
         ProtectionStore.recordThreat()
         await ProtectionActivity.show(alert.status, title: alert.title, detail: alert.detail, alerting: true)
@@ -94,6 +96,14 @@ final class Protection {
     /// Takes a threat flagged by mistake off the history.
     func markSafe(_ alert: ProtectionAlert) {
         delete(alert)
+    }
+
+    func isReported(_ alert: ProtectionAlert) -> Bool {
+        reportedAlertIDs.contains(alert.id)
+    }
+
+    func markReported(_ alert: ProtectionAlert) {
+        reportedAlertIDs.insert(alert.id)
     }
 
     func clearAlerts() {

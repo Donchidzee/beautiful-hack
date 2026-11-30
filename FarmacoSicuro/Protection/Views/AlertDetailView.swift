@@ -2,14 +2,13 @@ import SwiftUI
 
 /// One threat in full, with what to do next.
 struct AlertDetailView: View {
-    private static let reportPage = URL(string: "https://www.aifa.gov.it/it/web/guest/contrasto-al-crimine-farmaceutico")
-
     @Environment(\.dismiss) private var dismiss
 
     let alert: ProtectionAlert
-    let markSafe: (ProtectionAlert) -> Void
+    let protection: Protection
 
     @State private var alertToMarkSafe: ProtectionAlert?
+    @State private var isReportShown = false
 
     var body: some View {
         List {
@@ -35,10 +34,21 @@ struct AlertDetailView: View {
                 Text(CareAdvice.text)
             }
 
-            if let reportPage = Self.reportPage {
-                Section {
-                    Link("Report to AIFA", destination: reportPage)
+            Section {
+                if protection.isReported(alert) {
+                    Label {
+                        Text("Reported to AIFA")
+                    } icon: {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(.green)
+                    }
+                } else {
+                    Button("Report to AIFA", systemImage: "exclamationmark.bubble") {
+                        isReportShown = true
+                    }
                 }
+            } footer: {
+                Text("FarmacoSicuro fills in AIFA's official form for you.")
             }
 
             Section {
@@ -52,8 +62,13 @@ struct AlertDetailView: View {
         .listStyle(.insetGrouped)
         .navigationBarTitleDisplayMode(.inline)
         .markSafeConfirmation(for: $alertToMarkSafe) { alert in
-            markSafe(alert)
+            protection.markSafe(alert)
             dismiss()
+        }
+        .sheet(isPresented: $isReportShown) {
+            ReportView(alert: alert) {
+                protection.markReported(alert)
+            }
         }
     }
 }

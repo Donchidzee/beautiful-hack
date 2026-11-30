@@ -53,7 +53,7 @@ struct ProtectionView: View {
             }
             .toolbarVisibility(.hidden, for: .navigationBar)
             .navigationDestination(for: ProtectionAlert.self) { alert in
-                AlertDetailView(alert: alert, markSafe: protection.markSafe)
+                AlertDetailView(alert: alert, protection: protection)
             }
             .navigationDestination(for: ProtectionPage.self) { page in
                 switch page {

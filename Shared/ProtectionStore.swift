@@ -29,6 +29,11 @@ nonisolated enum ProtectionStore {
         set { update { $0.hasSeenWelcome = newValue } }
     }
 
+    static var reporter: Reporter {
+        get { read(\.reporter) ?? Reporter() }
+        set { update { $0.reporter = newValue } }
+    }
+
     static var threatsFlagged: Int {
         read(\.threatsFlagged) ?? 0
     }
