@@ -1,79 +1,72 @@
 # FarmacoSicuro
-Sees the medicine ads and shops on your iPhone's screen, and warns you before you buy from an illegal seller.
+Warns you before you buy medicine from an illegal seller, in any app on your iPhone.
 
 <br>
 
 ## The Idea
-- **Problem**: 69% of Italians have bought medicine online, but only 43% of illegal ads get recognised
-- **Solution**: FarmacoSicuro reads your screen on the iPhone, checks every shop and ad against the official lists, and warns you in the Dynamic Island before you buy, saying why in plain Italian
+- **Problem**: 69% of Italians have bought medicine online, but only 43% of illegal ads are recognized as illegal
+- **Solution**: FarmacoSicuro reads your screen on your iPhone, checks every shop and ad against Italy's official lists, and warns you in the Dynamic Island before you buy
 
 <br>
 
 ## The Challenge
-Beautiful Hack 2026, December 1: **Farmaci Online Sicuri – il clic giusto**. The goal of the day: «affidarsi sempre ai canali di vendita legali».
+Beautiful Hack 2026, December 1: **Farmaci Online Sicuri – il clic giusto**.
 | The challenge asks | FarmacoSicuro |
 |--------------------|---------------|
-| **«far riconoscere in modo semplice se una farmacia online è autorizzata»** | Checks every shop on screen against the list of authorised sellers, and the Dynamic Island turns red on an illegal one |
-| **«aiutare a valutare offerte, annunci e messaggi sui social prima di comprare»** | Reads ads in any app, Instagram, TikTok and WhatsApp included, and says in plain words why one is illegal |
-| **«sensibilizzare giovani e famiglie sui rischi dei canali non autorizzati»** | Every warning says what's wrong and sends you to the pharmacist or the doctor. The welcome screen explains the protection in three steps |
+| **«far riconoscere in modo semplice se una farmacia online è autorizzata»** | Checks every shop on screen against the list of authorized sellers |
+| **«aiutare a valutare offerte, annunci e messaggi sui social prima di comprare»** | Reads ads in any app, including Instagram, TikTok, and WhatsApp, and says why one is illegal |
+| **«sensibilizzare giovani e famiglie sui rischi dei canali non autorizzati»** | Explains in plain words how to spot an illegal pharmacy and how the protection works |
 
 <br>
 
 ## How It Works
-- **It sees what you see.** A ReplayKit broadcast extension reads the screen of every app, about once every second and a half
-- **The rules decide.** A Swift rules engine checks each shop and ad against AIFA's medicines and the authorised online sellers
-- **Nothing leaves your iPhone.** No account, no server, no tracking
+- **It sees what you see.** A broadcast extension reads the screen of any app, about every second and a half
+- **The rules decide.** A Swift rules engine checks each shop and ad against AIFA's medicines and the authorized online sellers. No AI is involved
+- **Nothing leaves your iPhone.** There's no account, no server, and no tracking
+- **You stay in control.** If a site is flagged by mistake, you can mark it as safe
 - **A person has the last word.** Every warning ends with “Not sure? Ask your pharmacist or doctor. In an emergency, call 112.”
 
 <br>
 
-## The Rules
+## The Verdicts
 | Verdict | When |
 |---------|------|
 | **Illegal Sale in Italy** | A prescription medicine is for sale online, on any site |
-| **Site Posing as an Authorized Pharmacy** | The address hides an authorised one inside a longer one |
-| **Suspicious Address** | The address is one or two letters, or the ending, away from an authorised one |
+| **Site Posing as an Authorized Pharmacy** | The address hides an authorized one inside a longer one |
+| **Suspicious Address** | The address is one or two letters, or the ending, away from an authorized one |
 | **Unverified Seller** | A medicine is for sale on a site that isn't on the list |
 | **Authorized Seller** | The site is on the list |
-Warning signs, such as «senza ricetta», orders in a chat, crypto payments and anonymous shipping, come with the verdict. A brand that's also an everyday word counts only beside a dose, a form or a medical word. Medicines are named by their active ingredient, never by a trade name.
-
-<br>
-
-## Built and Simulated
-- **Built**: the screen reader, the rules engine on the official lists, the Live Activity and the welcome screen
-- **Simulated**: the Test Alert chip checks a made-up ad with the real rules, so the Dynamic Island turns red on stage without reading the screen
+Medicines are named by their active ingredient, never by their brand.
 
 <br>
 
 ## Try It
 1. **Open** `FarmacoSicuro.xcodeproj` in Xcode 27
 2. **Run** on an iPhone with iOS 26 or later. The screen reader doesn't run in Simulator
-3. **Protect**: tap Turn On Protection, then open an ad. Or tap the Test Alert chip and leave the app
+3. **Protect**: tap Turn On Protection, then open an ad. On stage, tap Test Alert and leave the app: a made-up ad is checked with the real rules
 ```sh
-swift test                                # the rules engine's tests, without Xcode
-sh scripts/check.sh                       # Swift 6 check of the three targets, data races included
-python3 scripts/build_official_lists.py   # rebuild the official lists in Rules/Data
+swift test                                # test the rules engine, without Xcode
+sh scripts/check.sh                       # check the three targets in Swift 6, data races included
+python3 scripts/build_official_lists.py   # rebuild the official lists
 ```
 
 <br>
 
 ## The Official Lists
-- **AIFA**: 160,079 authorised packs, 10,513 medicines and 3,184 active ingredients, each with its supply regime. The script downloads them. CC BY 4.0
-- **Authorised online sellers**: the Ministry of Health's site blocks scripts, so save its national list once from [its search page](https://www.salute.gov.it/LogoCommercioElettronico/CercaSitoEComm) into `data/raw/`, in a file whose name starts with `ministero-`. Until then, the app uses the open data of Regione Puglia: 92 sellers
+- **AIFA**: 160,079 authorized packs, 10,513 medicines, and 3,184 active ingredients, each with whether it needs a prescription. CC BY 4.0
+- **Authorized online sellers**: the Ministry of Health's site blocks scripts, so save its national list once from [its search page](https://www.salute.gov.it/LogoCommercioElettronico/CercaSitoEComm) into `data/raw/`, in a file whose name starts with `ministero-`. Until then, the app uses the 92 sellers in Regione Puglia's open data
 
 <br>
 
 ## Project Layout
-Each target owns a folder, and Xcode adds every file saved in it.
-| Path | Role |
-|------|------|
-| `FarmacoSicuro/` | The app: the protection, its warnings and the welcome screen |
+| Folder | Contents |
+|--------|----------|
+| `FarmacoSicuro/` | The app: the protection, the threat history, and the articles |
 | `ScreenReader/` | The broadcast upload extension that reads the screen |
 | `LiveActivity/` | The Dynamic Island and the Lock Screen |
-| `Rules/` | The rules engine and the official lists, for the app and the screen reader |
-| `Shared/` | The protection state and the Live Activity, for all three targets |
-| `Configuration/` | The extensions' Info.plist files |
-| `RulesTests/`, `Package.swift` | The rules engine's tests |
+| `Rules/` | The rules engine and the official lists |
+| `Shared/` | The protection's state, shared by all three targets |
+| `RulesTests/` | The rules engine's tests |
 | `scripts/` | The official lists' build and the Swift 6 check |
 
 <br>
@@ -81,16 +74,16 @@ Each target owns a folder, and Xcode adds every file saved in it.
 ## The Challenge Rules
 | Rule | How FarmacoSicuro follows it |
 |------|------------------------------|
-| **Non commerciali** | No business model, ads, sales or marketing data |
-| **Senza marchi** | Names the active ingredient, never a trade name |
-| **Open source** | Public on GitHub under a non-commercial licence |
-| **Nel rispetto delle regole** | Never helps get a prescription medicine: selling one online is always illegal |
-| **Nessuna vetrina** | Checks channels only: no products, prices or where to buy |
-| **Fonti ufficiali, nessuna accusa** | Checks sellers only against official lists. Warnings stay on your iPhone, and the demo uses a made-up ad |
+| **Non commerciali** | No business model, ads, sales, or marketing data |
+| **Senza marchi** | Names the active ingredient, never a brand |
+| **Open source** | The code is on GitHub |
+| **Nel rispetto delle regole** | Never helps get a prescription medicine |
+| **Nessuna vetrina** | Checks channels only: no products, prices, or places to buy |
+| **Fonti ufficiali, nessuna accusa** | Checks sellers only against official lists. Warnings stay on your iPhone |
 | **Non diagnostiche** | Checks shops and ads, never people or symptoms |
-| **Accanto al medico e al farmacista** | Sends every doubt to the pharmacist, the doctor or 112 |
-| **Nessun intervento sui farmaci** | Never suggests, compares or doses a medicine |
-| **Dati aperti o sintetici** | Uses official open data only. No real health data |
+| **Accanto al medico e al farmacista** | Sends every doubt to a pharmacist, a doctor, or 112 |
+| **Nessun intervento sui farmaci** | Never suggests, compares, or doses a medicine |
+| **Dati aperti o sintetici** | Uses official open data only, and no real health data |
 
 <br>
 
@@ -105,8 +98,3 @@ From the challenge's «Risorse utili»:
 - **Accademia dei Pazienti**: [La ricerca siamo noi](https://laricercasiamonoi.accademiadeipazienti.org/)
 - **Fortune Italia**: [Farmaci innovativi, in Italia oltre un anno di attesa dopo l'ok Ue](https://www.fortuneita.com/2026/05/20/farmaci-innovativi-italia-tempi-attesa-ue/)
 - **Il Sole 24 Ore**: [Innovative drugs: almost 400 days to get them in Italia](https://en.ilsole24ore.com/art/innovative-drugs-almost-400-days-to-have-them-in-italia-and-now-the-trump-effect-is-feared-AIhr1s9C)
-
-<br>
-
-## License
-[PolyForm Noncommercial 1.0.0](LICENSE): use, study and share it, never for commercial purposes.

@@ -27,6 +27,18 @@ nonisolated struct Verdict: Hashable, Sendable {
         }
     }
 
+    /// A few words, for lists.
+    var shortTitle: String {
+        switch kind {
+        case .illegalSale: "Illegal Sale"
+        case .impersonation: "Posing as a Pharmacy"
+        case .lookalike: "Suspicious Address"
+        case .unverifiedSeller: "Unverified Seller"
+        case .authorisedSeller: "Authorized Seller"
+        case .nothingFound: "No Medicine Found"
+        }
+    }
+
     var explanation: String {
         switch kind {
         case .illegalSale: "This medicine needs a prescription, so no website can sell it in Italy."

@@ -24,8 +24,8 @@ struct AlertDetailView: View {
                         .font(.title3)
                         .foregroundStyle(.secondary)
                 }
+                .padding(.vertical, 8)
                 .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
             }
 
             Section {

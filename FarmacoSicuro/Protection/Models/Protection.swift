@@ -10,9 +10,12 @@ final class Protection {
     private static let simulatedAd = "Semaglutide originale senza ricetta, spedizione discreta. Ordina su WhatsApp: 89 €"
     /// Time to leave the app and watch the Dynamic Island.
     private static let simulationDelay = Duration.seconds(5)
+    /// How many threats the home screen lists before Show All.
+    private static let recentCount = 3
 
     private(set) var isActive = ProtectionStore.isActive
-    private(set) var alerts = ProtectionStore.alerts
+    /// A mock history for now: threats aren't saved yet.
+    private(set) var alerts = ProtectionAlert.samples
     private(set) var threatsFlagged = ProtectionStore.threatsFlagged
     private(set) var isSimulating = false
     private(set) var notificationsAllowed = false
@@ -24,10 +27,15 @@ final class Protection {
         return notificationsAllowed && liveActivitiesAllowed ? .on : .almostReady
     }
 
-    /// How much of what the protection needs is in place, from 0 to 1.
+    /// How much of what the protection needs is in place, from 0 to 1: empty while it's off.
     var readiness: Double {
+        guard isActive else { return 0 }
         let met = ProtectionRequirement.allCases.filter(isMet)
         return Double(met.count) / Double(ProtectionRequirement.allCases.count)
+    }
+
+    var recentAlerts: [ProtectionAlert] {
+        Array(alerts.prefix(Self.recentCount))
     }
 
     var alertsToday: Int {
@@ -70,29 +78,30 @@ final class Protection {
         try? await Task.sleep(for: Self.simulationDelay)
 
         let verdict = RulesEngine.shared.check(Self.simulatedAd)
-        let status = ProtectionStatus(verdict) ?? .illegal
-        ProtectionStore.record(ProtectionAlert(status: status, title: verdict.title, detail: verdict.explanation, host: nil))
-        await ProtectionActivity.show(status, title: verdict.title, detail: verdict.explanation, alerting: true)
+        let alert = ProtectionAlert(verdict: verdict)
+        alerts.insert(alert, at: 0)
+        ProtectionStore.recordThreat()
+        await ProtectionActivity.show(alert.status, title: alert.title, detail: alert.detail, alerting: true)
 
         UIApplication.shared.endBackgroundTask(backgroundTask)
         isSimulating = false
     }
 
     func delete(_ alert: ProtectionAlert) {
-        ProtectionStore.remove(alert)
+        alerts.removeAll { $0.id == alert.id }
     }
 
+    /// Takes a threat flagged by mistake off the history.
     func markSafe(_ alert: ProtectionAlert) {
-        ProtectionStore.markSafe(alert)
+        delete(alert)
     }
 
     func clearAlerts() {
-        ProtectionStore.clearAlerts()
+        alerts.removeAll()
     }
 
     private func refresh() {
         isActive = ProtectionStore.isActive
-        alerts = ProtectionStore.alerts
         threatsFlagged = ProtectionStore.threatsFlagged
     }
 }

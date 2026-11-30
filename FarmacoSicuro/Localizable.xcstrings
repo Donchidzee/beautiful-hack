@@ -21,10 +21,22 @@
     "•" : {
 
     },
+    "Ad on screen" : {
+
+    },
+    "All Threats" : {
+
+    },
     "Articles" : {
 
     },
     "Clear" : {
+
+    },
+    "Clear All Threats" : {
+
+    },
+    "Clear All Threats?" : {
 
     },
     "Continue" : {
@@ -39,13 +51,13 @@
     "FarmacoSicuro won't flag %@ again." : {
 
     },
-    "Flagged by mistake? Swipe left on a threat and tap Mark as Safe." : {
-
-    },
     "Mark as Safe" : {
 
     },
     "Mark as Safe?" : {
+
+    },
+    "No Threats" : {
 
     },
     "No threats flagged yet" : {
@@ -69,7 +81,13 @@
     "Report to AIFA" : {
 
     },
+    "Show All Threats" : {
+
+    },
     "Sites and ads that FarmacoSicuro flags appear here." : {
+
+    },
+    "Sites and Threats" : {
 
     },
     "This threat will leave your history." : {
@@ -79,6 +97,9 @@
 
     },
     "Threats Flagged" : {
+
+    },
+    "Today" : {
 
     },
     "Turn Off Protection" : {
@@ -97,6 +118,12 @@
 
     },
     "Where" : {
+
+    },
+    "Yesterday" : {
+
+    },
+    "Your history will be empty. The number of threats flagged stays the same." : {
 
     }
   },

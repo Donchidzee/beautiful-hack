@@ -1,19 +1,11 @@
 import SwiftUI
 
 struct AppView: View {
-    @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
-
-    private var isWelcomeShown: Binding<Bool> {
-        Binding {
-            !hasSeenWelcome
-        } set: { isShown in
-            hasSeenWelcome = !isShown
-        }
-    }
+    @State private var isWelcomeShown = !ProtectionStore.hasSeenWelcome
 
     var body: some View {
         ProtectionView()
-            .sheet(isPresented: isWelcomeShown) {
+            .sheet(isPresented: $isWelcomeShown, onDismiss: { ProtectionStore.hasSeenWelcome = true }) {
                 WelcomeView()
             }
     }

@@ -44,7 +44,6 @@ actor FrameReader {
     }
 
     private func report(_ verdict: Verdict) async {
-        guard !ProtectionStore.isMarkedSafe(verdict.host) else { return }
         guard let status = ProtectionStatus(verdict), status.isWarning else {
             if verdict.kind == .authorisedSeller {
                 await ProtectionActivity.show(.authorised, title: verdict.title, detail: verdict.explanation)
@@ -52,9 +51,8 @@ actor FrameReader {
             return
         }
         guard isNew("\(verdict.host ?? "")|\(status.rawValue)") else { return }
-        let alert = ProtectionAlert(status: status, title: verdict.title, detail: verdict.explanation, host: verdict.host)
-        ProtectionStore.record(alert)
-        await notify(alert)
+        ProtectionStore.recordThreat()
+        await notify(verdict)
         await ProtectionActivity.show(status, title: verdict.title, detail: verdict.explanation, alerting: true)
     }
 
@@ -66,11 +64,11 @@ actor FrameReader {
         return true
     }
 
-    private func notify(_ alert: ProtectionAlert) async {
+    private func notify(_ verdict: Verdict) async {
         let content = UNMutableNotificationContent()
-        content.title = alert.title
-        content.body = "\(alert.detail) \(CareAdvice.text)"
+        content.title = verdict.title
+        content.body = "\(verdict.explanation) \(CareAdvice.text)"
         content.sound = .default
-        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: alert.id.uuidString, content: content, trigger: nil))
+        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
     }
 }

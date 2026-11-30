@@ -55,6 +55,11 @@ struct ProtectionView: View {
             .navigationDestination(for: ProtectionAlert.self) { alert in
                 AlertDetailView(alert: alert, markSafe: protection.markSafe)
             }
+            .navigationDestination(for: ProtectionPage.self) { page in
+                switch page {
+                case .allThreats: AllThreatsView(protection: protection)
+                }
+            }
             .sheet(item: $openArticle) { article in
                 ArticleView(article: article)
             }
@@ -109,7 +114,7 @@ struct ProtectionView: View {
     }
 
     private var history: some View {
-        Section {
+        Section("Recent Threats") {
             if protection.alerts.isEmpty {
                 Label {
                     Text("No threats flagged yet")
@@ -118,37 +123,17 @@ struct ProtectionView: View {
                         .foregroundStyle(.green)
                 }
             } else {
-                ForEach(protection.alerts) { alert in
-                    NavigationLink(value: alert) {
-                        AlertRow(alert: alert)
-                    }
+                ForEach(protection.recentAlerts) { alert in
+                    ThreatLink(
+                        alert: alert,
+                        markSafe: { alertToMarkSafe = alert },
+                        delete: { protection.delete(alert) }
+                    )
                     .id(alert.id)
-                    .swipeActions {
-                        Button("Delete", systemImage: "trash", role: .destructive) {
-                            protection.delete(alert)
-                        }
-                        Button("Mark as Safe", systemImage: "checkmark.shield") {
-                            alertToMarkSafe = alert
-                        }
-                        .tint(.green)
-                    }
                 }
+                NavigationLink("Show All Threats", value: ProtectionPage.allThreats)
+                    .badge(protection.alerts.count)
             }
-        } header: {
-            HStack {
-                Text("Recent Threats")
-                Spacer()
-                if !protection.alerts.isEmpty {
-                    Button("Clear", role: .destructive) {
-                        protection.clearAlerts()
-                    }
-                    .textCase(nil)
-                }
-            }
-        } footer: {
-            Text(protection.alerts.isEmpty
-                ? "Sites and ads that FarmacoSicuro flags appear here."
-                : "Flagged by mistake? Swipe left on a threat and tap Mark as Safe.")
         }
     }
 

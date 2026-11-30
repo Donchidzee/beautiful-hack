@@ -9,7 +9,7 @@ struct RulesEngineTests {
             "momento": .init(supply: .withoutPrescription, ingredients: "ibuprofene"),
         ],
         ingredients: ["semaglutide": .prescription, "ibuprofene": .depends, "paracetamolo": .depends],
-        sellers: ["farmaciademo.it"]
+        sellers: ["farmaciademo.example"]
     ))
 
     @Test func prescriptionMedicineForSaleIsIllegal() {
@@ -33,24 +33,24 @@ struct RulesEngineTests {
     }
 
     @Test func authorisedSellerIsRecognised() {
-        let verdict = rules.check("www.farmaciademo.it\nParacetamolo 500 mg, 20 compresse. Aggiungi al carrello")
+        let verdict = rules.check("www.farmaciademo.example\nParacetamolo 500 mg, 20 compresse. Aggiungi al carrello")
         #expect(verdict.kind == .authorisedSeller)
-        #expect(verdict.host == "farmaciademo.it")
+        #expect(verdict.host == "farmaciademo.example")
     }
 
     @Test func subdomainOfAnAuthorisedSellerIsAuthorised() {
-        #expect(rules.check("shop.farmaciademo.it Paracetamolo 500 mg compresse").kind == .authorisedSeller)
+        #expect(rules.check("shop.farmaciademo.example Paracetamolo 500 mg compresse").kind == .authorisedSeller)
     }
 
     @Test func authorisedSellerCantSellPrescriptionMedicines() {
-        #expect(rules.check("farmaciademo.it Semaglutide penna, acquista ora").kind == .illegalSale)
+        #expect(rules.check("farmaciademo.example Semaglutide penna, acquista ora").kind == .illegalSale)
     }
 
     @Test func addressHidingAnAuthorisedOneIsImpersonation() {
-        #expect(rules.check("farmaciademo.it.offerte-shop.com Ibuprofene 400 mg").kind == .impersonation)
+        #expect(rules.check("farmaciademo.example.offerte-shop.example Ibuprofene 400 mg").kind == .impersonation)
     }
 
-    @Test(arguments: ["farmaciadem0.it", "farmaciademo.com"])
+    @Test(arguments: ["farmaciadem0.example", "farmaciademo.test"])
     func nearlyTheSameAddressIsALookalike(host: String) {
         #expect(rules.check("\(host) Ibuprofene 400 mg, acquista ora").kind == .lookalike)
     }
