@@ -15,7 +15,7 @@ struct ProtectionLiveActivity: Widget {
                         .font(.title)
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    Text(status.title)
+                    Text(context.state.title)
                         .font(.headline)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -48,6 +48,6 @@ struct ProtectionLiveActivity: Widget {
 #Preview("Dynamic Island", as: .dynamicIsland(.expanded), using: ProtectionAttributes()) {
     ProtectionLiveActivity()
 } contentStates: {
-    ProtectionAttributes.ContentState(status: .watching, detail: ProtectionActivity.watchingDetail)
-    ProtectionAttributes.ContentState(status: .illegal, detail: "Questo farmaco richiede la ricetta: in Italia nessun sito può venderlo online.")
+    ProtectionAttributes.ContentState(status: .watching, title: ProtectionStatus.watching.title, detail: ProtectionActivity.watchingDetail)
+    ProtectionAttributes.ContentState(status: .illegal, title: "Illegal Sale in Italy", detail: "This medicine needs a prescription, so no website can sell it in Italy.")
 }

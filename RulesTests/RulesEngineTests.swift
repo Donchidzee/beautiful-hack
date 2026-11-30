@@ -22,7 +22,6 @@ struct RulesEngineTests {
         let verdict = rules.check("Snellix 1 mg penna, spedizione in 24 ore")
         #expect(verdict.kind == .illegalSale)
         #expect(verdict.medicines.map(\.ingredient) == ["semaglutide"])
-        #expect(!verdict.reasons.joined().lowercased().contains("snellix"))
     }
 
     @Test func brandThatIsAnEverydayWordNeedsMedicineContext() {

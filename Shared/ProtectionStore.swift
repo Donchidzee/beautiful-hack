@@ -8,6 +8,8 @@ nonisolated enum ProtectionStore {
     private static let didChange = "com.lorenzomatrullo.FarmacoSicuro.protectionDidChange"
     private static let activeKey = "isActive"
     private static let alertsKey = "alerts"
+    private static let flaggedKey = "threatsFlagged"
+    private static let safeHostsKey = "safeHosts"
     private static let maxAlerts = 30
 
     private static var defaults: UserDefaults {
@@ -27,8 +29,35 @@ nonisolated enum ProtectionStore {
         return (try? JSONDecoder().decode([ProtectionAlert].self, from: data)) ?? []
     }
 
+    /// Every threat flagged so far: clearing the alerts doesn't reset it.
+    static var threatsFlagged: Int {
+        defaults.integer(forKey: flaggedKey)
+    }
+
     static func record(_ alert: ProtectionAlert) {
+        defaults.set(threatsFlagged + 1, forKey: flaggedKey)
         save(Array(([alert] + alerts).prefix(maxAlerts)))
+    }
+
+    static func remove(_ alert: ProtectionAlert) {
+        save(alerts.filter { $0.id != alert.id })
+    }
+
+    /// A threat flagged by mistake: it leaves the history and the count, and its site isn't flagged again.
+    static func markSafe(_ alert: ProtectionAlert) {
+        if let host = alert.host {
+            defaults.set((safeHosts.union([host])).sorted(), forKey: safeHostsKey)
+        }
+        defaults.set(max(threatsFlagged - 1, 0), forKey: flaggedKey)
+        remove(alert)
+    }
+
+    static func isMarkedSafe(_ host: String?) -> Bool {
+        host.map(safeHosts.contains) ?? false
+    }
+
+    private static var safeHosts: Set<String> {
+        Set(defaults.stringArray(forKey: safeHostsKey) ?? [])
     }
 
     static func clearAlerts() {

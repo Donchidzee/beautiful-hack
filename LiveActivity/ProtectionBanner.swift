@@ -12,7 +12,7 @@ struct ProtectionBanner: View {
                 .frame(width: 44, height: 44)
                 .background(state.status.tint.opacity(0.18), in: .circle)
             VStack(alignment: .leading, spacing: 4) {
-                Text(state.status.title)
+                Text(state.title)
                     .font(.headline)
                 Text(state.detail)
                     .font(.subheadline)

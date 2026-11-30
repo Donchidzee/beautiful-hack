@@ -1,11 +1,11 @@
 # FarmacoSicuro
-An assistant on your iPhone that sees the medicine ads and shops on your screen, and warns you before you buy from an illegal seller.
+Sees the medicine ads and shops on your iPhone's screen, and warns you before you buy from an illegal seller.
 
 <br>
 
 ## The Idea
 - **Problem**: 69% of Italians have bought medicine online, but only 43% of illegal ads get recognised
-- **Solution**: FarmacoSicuro reads your screen on the iPhone, checks every shop and ad against the official lists, and warns you in the Dynamic Island before you buy. An on-device assistant explains why, and shows step by step how a medicine reaches you legally in Italy
+- **Solution**: FarmacoSicuro reads your screen on the iPhone, checks every shop and ad against the official lists, and warns you in the Dynamic Island before you buy, saying why in plain Italian
 
 <br>
 
@@ -14,42 +14,41 @@ Beautiful Hack 2026, December 1: **Farmaci Online Sicuri – il clic giusto**. T
 | The challenge asks | FarmacoSicuro |
 |--------------------|---------------|
 | **«far riconoscere in modo semplice se una farmacia online è autorizzata»** | Checks every shop on screen against the list of authorised sellers, and the Dynamic Island turns red on an illegal one |
-| **«aiutare a valutare offerte, annunci e messaggi sui social prima di comprare»** | Reads ads in any app, and the assistant explains the verdict in plain Italian |
-| **«sensibilizzare giovani e famiglie sui rischi dei canali non autorizzati»** | Percorso shows how a medicine gets approved in Italy, and why the legal channel is worth the wait |
+| **«aiutare a valutare offerte, annunci e messaggi sui social prima di comprare»** | Reads ads in any app, Instagram, TikTok and WhatsApp included, and says in plain words why one is illegal |
+| **«sensibilizzare giovani e famiglie sui rischi dei canali non autorizzati»** | Every warning says what's wrong and sends you to the pharmacist or the doctor. The welcome screen explains the protection in three steps |
 
 <br>
 
 ## How It Works
 - **It sees what you see.** A ReplayKit broadcast extension reads the screen of every app, about once every second and a half
 - **The rules decide.** A Swift rules engine checks each shop and ad against AIFA's medicines and the authorised online sellers
-- **The AI explains.** Apple's on-device model answers questions, and never decides a verdict
 - **Nothing leaves your iPhone.** No account, no server, no tracking
-- **A person has the last word.** Every warning ends with «Hai un dubbio? Chiedi al farmacista o al medico. In emergenza chiama il 112.»
+- **A person has the last word.** Every warning ends with “Not sure? Ask your pharmacist or doctor. In an emergency, call 112.”
 
 <br>
 
 ## The Rules
 | Verdict | When |
 |---------|------|
-| **Vendita illegale in Italia** | A prescription medicine is for sale online, on any site |
-| **Sito che si spaccia per una farmacia autorizzata** | The address hides an authorised one inside a longer one |
-| **Indirizzo sospetto** | The address is one or two letters, or the ending, away from an authorised one |
-| **Venditore non verificato** | A medicine is for sale on a site that isn't on the list |
-| **Venditore autorizzato** | The site is on the list |
+| **Illegal Sale in Italy** | A prescription medicine is for sale online, on any site |
+| **Site Posing as an Authorized Pharmacy** | The address hides an authorised one inside a longer one |
+| **Suspicious Address** | The address is one or two letters, or the ending, away from an authorised one |
+| **Unverified Seller** | A medicine is for sale on a site that isn't on the list |
+| **Authorized Seller** | The site is on the list |
 Warning signs, such as «senza ricetta», orders in a chat, crypto payments and anonymous shipping, come with the verdict. A brand that's also an everyday word counts only beside a dose, a form or a medical word. Medicines are named by their active ingredient, never by a trade name.
 
 <br>
 
 ## Built and Simulated
-- **Built**: the screen reader, the rules engine on the official lists, the Live Activity, the on-device assistant and the approval journey
-- **Simulated**: «Prova una simulazione» checks a made-up ad with the real rules, so the Dynamic Island turns red on stage without reading the screen
+- **Built**: the screen reader, the rules engine on the official lists, the Live Activity and the welcome screen
+- **Simulated**: the Test Alert chip checks a made-up ad with the real rules, so the Dynamic Island turns red on stage without reading the screen
 
 <br>
 
 ## Try It
 1. **Open** `FarmacoSicuro.xcodeproj` in Xcode 27
 2. **Run** on an iPhone with iOS 26 or later. The screen reader doesn't run in Simulator
-3. **Protect**: Protezione › «Attiva la protezione», then open an ad. Or tap «Prova una simulazione» and leave the app
+3. **Protect**: tap Turn On Protection, then open an ad. Or tap the Test Alert chip and leave the app
 ```sh
 swift test                                # the rules engine's tests, without Xcode
 sh scripts/check.sh                       # Swift 6 check of the three targets, data races included
@@ -68,7 +67,7 @@ python3 scripts/build_official_lists.py   # rebuild the official lists in Rules/
 Each target owns a folder, and Xcode adds every file saved in it.
 | Path | Role |
 |------|------|
-| `FarmacoSicuro/` | The app: Protezione, Assistente and Percorso |
+| `FarmacoSicuro/` | The app: the protection, its warnings and the welcome screen |
 | `ScreenReader/` | The broadcast upload extension that reads the screen |
 | `LiveActivity/` | The Dynamic Island and the Lock Screen |
 | `Rules/` | The rules engine and the official lists, for the app and the screen reader |

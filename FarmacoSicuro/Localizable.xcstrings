@@ -1,0 +1,104 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+
+    },
+    "%@" : {
+
+    },
+    "%@: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "•" : {
+
+    },
+    "Articles" : {
+
+    },
+    "Clear" : {
+
+    },
+    "Continue" : {
+
+    },
+    "Delete" : {
+
+    },
+    "FarmacoSicuro" : {
+
+    },
+    "FarmacoSicuro won't flag %@ again." : {
+
+    },
+    "Flagged by mistake? Swipe left on a threat and tap Mark as Safe." : {
+
+    },
+    "Mark as Safe" : {
+
+    },
+    "Mark as Safe?" : {
+
+    },
+    "No threats flagged yet" : {
+
+    },
+    "Off" : {
+
+    },
+    "On" : {
+
+    },
+    "Open Settings" : {
+
+    },
+    "Opens the system panel to share your screen with FarmacoSicuro." : {
+
+    },
+    "Recent Threats" : {
+
+    },
+    "Report to AIFA" : {
+
+    },
+    "Sites and ads that FarmacoSicuro flags appear here." : {
+
+    },
+    "This threat will leave your history." : {
+
+    },
+    "Threats flagged" : {
+
+    },
+    "Threats Flagged" : {
+
+    },
+    "Turn Off Protection" : {
+
+    },
+    "Turn On Protection" : {
+
+    },
+    "Use this if FarmacoSicuro flagged a safe site by mistake." : {
+
+    },
+    "Warns you before you buy medicine from an illegal seller." : {
+
+    },
+    "When" : {
+
+    },
+    "Where" : {
+
+    }
+  },
+  "version" : "1.0"
+}

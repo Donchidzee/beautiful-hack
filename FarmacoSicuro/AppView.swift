@@ -1,19 +1,20 @@
 import SwiftUI
 
 struct AppView: View {
-    @State private var selectedTab = AppTab.protection
+    @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
+
+    private var isWelcomeShown: Binding<Bool> {
+        Binding {
+            !hasSeenWelcome
+        } set: { isShown in
+            hasSeenWelcome = !isShown
+        }
+    }
 
     var body: some View {
-        TabView(selection: $selectedTab) {
-            Tab(AppTab.protection.title, systemImage: AppTab.protection.symbolName, value: .protection) {
-                ProtectionView()
+        ProtectionView()
+            .sheet(isPresented: isWelcomeShown) {
+                WelcomeView()
             }
-            Tab(AppTab.assistant.title, systemImage: AppTab.assistant.symbolName, value: .assistant) {
-                AssistantView()
-            }
-            Tab(AppTab.journey.title, systemImage: AppTab.journey.symbolName, value: .journey) {
-                JourneyView()
-            }
-        }
     }
 }

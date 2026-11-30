@@ -9,20 +9,20 @@ nonisolated enum ProtectionStatus: String, Codable, Hashable, Sendable {
 
     var title: String {
         switch self {
-        case .watching: "Protezione attiva"
-        case .authorised: "Venditore autorizzato"
-        case .unverified: "Venditore non verificato"
-        case .illegal: "Vendita illegale in Italia"
+        case .watching: "Protection On"
+        case .authorised: "Authorized Seller"
+        case .unverified: "Unverified Seller"
+        case .illegal: "Illegal Sale in Italy"
         }
     }
 
     /// One word, for the Dynamic Island.
     var shortTitle: String {
         switch self {
-        case .watching: "Attiva"
+        case .watching: "On"
         case .authorised: "OK"
-        case .unverified: "Attenzione"
-        case .illegal: "Illegale"
+        case .unverified: "Caution"
+        case .illegal: "Illegal"
         }
     }
 

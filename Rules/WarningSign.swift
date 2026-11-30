@@ -7,15 +7,6 @@ nonisolated enum WarningSign: CaseIterable, Sendable {
     case unusualPayment
     case anonymousShipping
 
-    var reason: String {
-        switch self {
-        case .noPrescription: "Promette il farmaco senza ricetta."
-        case .chatOrder: "Si ordina in chat, su WhatsApp o Telegram."
-        case .unusualPayment: "Chiede di pagare con criptovalute o gift card."
-        case .anonymousShipping: "Promette una spedizione anonima o discreta."
-        }
-    }
-
     /// The phrases that give it away, as they read once folded.
     var phrases: [String] {
         switch self {
