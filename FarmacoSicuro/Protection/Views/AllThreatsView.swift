@@ -60,6 +60,6 @@ struct AllThreatsView: View {
     private func matchesSearch(_ alert: ProtectionAlert) -> Bool {
         searchText.isEmpty
             || alert.title.localizedStandardContains(searchText)
-            || alert.host?.localizedStandardContains(searchText) == true
+            || alert.seller?.localizedStandardContains(searchText) == true
     }
 }

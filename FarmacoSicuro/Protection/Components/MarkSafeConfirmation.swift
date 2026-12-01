@@ -19,7 +19,7 @@ struct MarkSafeConfirmation: ViewModifier {
                 markSafe(alert)
             }
         } message: { alert in
-            Text(alert.host.map { "FarmacoSicuro won't flag \($0) again." } ?? "This threat will leave your history.")
+            Text(alert.seller.map { "FarmacoSicuro won't flag \($0) again." } ?? "This threat will leave your history.")
         }
     }
 }

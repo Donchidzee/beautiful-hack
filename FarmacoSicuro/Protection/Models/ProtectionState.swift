@@ -19,9 +19,9 @@ enum ProtectionState {
     var detail: String {
         switch self {
         case .off: "Turn on protection to check shops and ads in any app before you buy."
-        case .almostReady: "Allow notifications and Live Activities, so alerts reach you outside the app."
+        case .almostReady: "Allow notifications and Screen Time, so FarmacoSicuro can warn you and block illegal sites."
         case .on: "Checking shops and ads as you scroll, in any app. If a seller is illegal, you'll know right away."
-        case .simulating: "A test alert arrives in 5 seconds. Leave the app to see it in the Dynamic Island."
+        case .simulating: "A test alert arrives in 5 seconds. Open another app to see it."
         }
     }
 

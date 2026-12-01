@@ -5,6 +5,8 @@ import SwiftUI
 struct ReportView: View {
     @Environment(\.dismiss) private var dismiss
 
+    /// Opens the email at once when the person's details are already saved, as from a threat's notification.
+    let sendsRightAway: Bool
     let onSent: () -> Void
 
     @State private var report: AIFAReport
@@ -12,8 +14,9 @@ struct ReportView: View {
     @State private var mailAttachment: URL?
     @State private var isFailureShown = false
 
-    init(alert: ProtectionAlert, onSent: @escaping () -> Void) {
+    init(alert: ProtectionAlert, sendsRightAway: Bool = false, onSent: @escaping () -> Void) {
         _report = State(initialValue: AIFAReport(alert: alert, reporter: ProtectionStore.reporter))
+        self.sendsRightAway = sendsRightAway
         self.onSent = onSent
     }
 
@@ -34,13 +37,24 @@ struct ReportView: View {
                 }
 
                 Section("What You Found") {
-                    LabeledContent("Website", value: report.alert.host ?? String(localized: "Ad without an address"))
+                    LabeledContent("Seller", value: report.alert.seller ?? String(localized: "Not shown"))
                     LabeledContent("Found", value: report.alert.date.formatted(date: .abbreviated, time: .shortened))
                     LabeledContent("Medicine", value: report.alert.medicines.isEmpty
                         ? String(localized: "Not named")
                         : report.alert.medicines.formatted(.list(type: .and)))
                     TextField("Payment Method", text: $report.paymentMethod)
                     TextField("Details", text: $report.details, axis: .vertical)
+                }
+
+                if let screenshot = report.screenshot.flatMap(UIImage.init(data:)) {
+                    Section("Screenshot") {
+                        Image(uiImage: screenshot)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxHeight: 320)
+                            .frame(maxWidth: .infinity)
+                            .accessibilityLabel("Screenshot of the offer")
+                    }
                 }
 
                 Section {
@@ -93,10 +107,14 @@ struct ReportView: View {
                         subject: report.subject,
                         body: report.body,
                         attachment: mailAttachment,
+                        screenshot: report.screenshot,
                         onFinish: finish(isSent:)
                     )
                     .ignoresSafeArea()
                 }
+            }
+            .task {
+                if sendsRightAway, report.reporter.isComplete { send() }
             }
             .alert("Couldn't Create the Form", isPresented: $isFailureShown) {
                 Button("OK", role: .cancel) {}

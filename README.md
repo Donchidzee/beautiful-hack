@@ -5,7 +5,7 @@ Warns you before you buy medicine from an illegal seller, in any app on your iPh
 
 ## The Idea
 - **Problem**: 69% of Italians have bought medicine online, but only 43% of illegal ads are recognized as illegal
-- **Solution**: FarmacoSicuro reads your screen on your iPhone, checks every shop and ad against Italy's official lists, and warns you in the Dynamic Island before you buy
+- **Solution**: FarmacoSicuro reads your screen on your iPhone, checks every shop and ad against Italy's official lists, warns you before you buy, and blocks illegal sites in Safari
 
 <br>
 
@@ -21,7 +21,9 @@ Beautiful Hack 2026, December 1: **Farmaci Online Sicuri – il clic giusto**.
 
 ## How It Works
 - **It sees what you see.** A broadcast extension reads the screen of any app, about every second and a half
-- **The rules decide.** A Swift rules engine checks each shop and ad against AIFA's medicines and the authorized online sellers. No AI is involved
+- **AI reads, the lists decide.** Apple Intelligence, on your iPhone, spots shops and ads that sell medicine, and who sells. The official lists decide: a seller on the list is OK, any other is illegal
+- **It stops illegal sites.** With Screen Time, Safari won't open a site that sells medicine illegally. Mark it as safe to unblock it, or choose alerts only
+- **One tap to report.** Each alert opens AIFA's official form, filled in, with a screenshot of the offer
 - **Nothing leaves your iPhone.** There's no account, no server, and no tracking
 - **You stay in control.** If a site is flagged by mistake, you can mark it as safe
 - **A person has the last word.** Every warning ends with “Not sure? Ask your pharmacist or doctor. In an emergency, call 112.”
@@ -32,10 +34,10 @@ Beautiful Hack 2026, December 1: **Farmaci Online Sicuri – il clic giusto**.
 | Verdict | When |
 |---------|------|
 | **Illegal Sale in Italy** | A prescription medicine is for sale online, on any site |
-| **Site Posing as an Authorized Pharmacy** | The address hides an authorized one inside a longer one |
-| **Suspicious Address** | The address is one or two letters, or the ending, away from an authorized one |
-| **Unverified Seller** | A medicine is for sale on a site that isn't on the list |
-| **Authorized Seller** | The site is on the list |
+| **Fake Pharmacy** | The address hides an authorized one inside a longer one |
+| **Fake Pharmacy Address** | The address is one or two letters, or the ending, away from an authorized one |
+| **Illegal Seller** | A site, page or account sells medicine but isn't on the list, or doesn't say who sells |
+| **Authorized Seller** | The site, page or account is on the list |
 Medicines are named by their active ingredient, never by their brand.
 
 <br>
@@ -46,15 +48,15 @@ Medicines are named by their active ingredient, never by their brand.
 3. **Protect**: tap Turn On Protection, then open an ad. On stage, tap Test Alert and leave the app: a made-up ad is checked with the real rules
 ```sh
 swift test                                # test the rules engine, without Xcode
-sh scripts/check.sh                       # check the three targets in Swift 6, data races included
-python3 scripts/build_official_lists.py   # rebuild the official lists
+sh scripts/check.sh                       # check both targets in Swift 6, data races included
+python3 scripts/build_official_lists.py   # rebuild the official lists, --ministero to download the Ministry's
 ```
 
 <br>
 
 ## The Official Lists
 - **AIFA**: 160,079 authorized packs, 10,513 medicines, and 3,184 active ingredients, each with whether it needs a prescription. CC BY 4.0
-- **Authorized online sellers**: the Ministry of Health's site blocks scripts, so save its national list once from [its search page](https://www.salute.gov.it/LogoCommercioElettronico/CercaSitoEComm) into `data/raw/`, in a file whose name starts with `ministero-`. Until then, the app uses the 92 sellers in Regione Puglia's open data
+- **Authorized online sellers**: 1,493 sellers from the Ministry of Health's [database](https://www.salute.gov.it/LogoCommercioElettronico/CercaSitoEComm), with Regione Puglia's open data: 1,501 addresses and 3,536 page and account names. `--ministero` downloads the Ministry's list again, region by region
 
 <br>
 
@@ -63,9 +65,8 @@ python3 scripts/build_official_lists.py   # rebuild the official lists
 |--------|----------|
 | `FarmacoSicuro/` | The app: the protection, the threat history, and the articles |
 | `ScreenReader/` | The broadcast upload extension that reads the screen |
-| `LiveActivity/` | The Dynamic Island and the Lock Screen |
 | `Rules/` | The rules engine and the official lists |
-| `Shared/` | The protection's state, shared by all three targets |
+| `Shared/` | The protection's state, shared by the app and the screen reader |
 | `RulesTests/` | The rules engine's tests |
 | `scripts/` | The official lists' build and the Swift 6 check |
 

@@ -5,6 +5,10 @@ import SwiftData
 @Model
 nonisolated final class ProtectionSettings {
     var isActive = false
+    /// Blocks illegal sites with Screen Time, instead of only alerting.
+    var blocksIllegalSites = true
+    /// FarmacoSicuro's own screens show threats, so the screen reader pauses while the app is open.
+    var isAppOpen = false
     /// Every threat flagged so far: clearing the history doesn't reset it.
     var threatsFlagged = 0
     var hasSeenWelcome = false

@@ -35,8 +35,8 @@ struct WelcomeView: View {
                 )
                 WelcomeRow(
                     symbolName: "exclamationmark.bubble",
-                    title: "Warns You in Time",
-                    detail: "If a seller is illegal, you see it right away in the Dynamic Island."
+                    title: "Stops Illegal Sites",
+                    detail: "If a seller is illegal, you get an alert, and Safari won't open the site."
                 )
             }
 

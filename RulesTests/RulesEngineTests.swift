@@ -9,7 +9,8 @@ struct RulesEngineTests {
             "momento": .init(supply: .withoutPrescription, ingredients: "ibuprofene"),
         ],
         ingredients: ["semaglutide": .prescription, "ibuprofene": .depends, "paracetamolo": .depends],
-        sellers: ["farmaciademo.example"]
+        sellers: ["farmaciademo.example"],
+        sellerNames: ["farmaciademo", "farmaciademosnc"]
     ))
 
     @Test func prescriptionMedicineForSaleIsIllegal() {
@@ -42,8 +43,10 @@ struct RulesEngineTests {
         #expect(rules.check("shop.farmaciademo.example Paracetamolo 500 mg compresse").kind == .authorisedSeller)
     }
 
-    @Test func authorisedSellerCantSellPrescriptionMedicines() {
-        #expect(rules.check("farmaciademo.example Semaglutide penna, acquista ora").kind == .illegalSale)
+    @Test func authorisedSellerCantSellPrescriptionMedicinesButIsntBlocked() {
+        let verdict = rules.check("farmaciademo.example Semaglutide penna, acquista ora")
+        #expect(verdict.kind == .illegalSale)
+        #expect(verdict.illegalSite == nil)
     }
 
     @Test func addressHidingAnAuthorisedOneIsImpersonation() {
@@ -55,14 +58,49 @@ struct RulesEngineTests {
         #expect(rules.check("\(host) Ibuprofene 400 mg, acquista ora").kind == .lookalike)
     }
 
-    @Test func unknownSellerOfANonPrescriptionMedicineIsUnverified() {
-        #expect(rules.check("Ibuprofene 400 mg in offerta a 4 €").kind == .unverifiedSeller)
+    @Test func offerThatDoesntShowTheSellerIsIllegal() {
+        #expect(rules.check("Ibuprofene 400 mg in offerta a 4 €").kind == .anonymousSeller)
+    }
+
+    @Test func warningSignsBesideMedicalWordsAreAnOfferWithoutTheModel() {
+        #expect(rules.check("Le nostre pillole arrivano in pacco anonimo, paga con crypto").kind == .anonymousSeller)
+    }
+
+    @Test func siteMissingFromTheListIsIllegal() {
+        let verdict = rules.check("parafarmacia-24.example Ibuprofene 400 mg in offerta a 4 €")
+        #expect(verdict.kind == .unlistedSeller)
+        #expect(verdict.illegalSite == "parafarmacia-24.example")
+    }
+
+    @Test func modelFindsAnOfferWithoutSaleWords() {
+        let context = ScreenContext(isMedicineOffer: true, seller: "Benessere Express")
+        let verdict = rules.check("Benessere Express · Sponsorizzato\nIl tuo nuovo corpo in 4 settimane", context: context)
+        #expect(verdict.kind == .unlistedSeller)
+        #expect(verdict.account == "Benessere Express")
+    }
+
+    @Test(arguments: ["Farmacia Demo", "@farmaciademo", "FARMACIA DEMO SNC"])
+    func accountOnTheListIsAuthorised(account: String) {
+        let context = ScreenContext(isMedicineOffer: true, seller: account)
+        let verdict = rules.check("\(account)\nParacetamolo 500 mg, consegna a domicilio", context: context)
+        #expect(verdict.kind == .authorisedSeller)
+    }
+
+    @Test func addressTheModelNamesComesFirst() {
+        let context = ScreenContext(isMedicineOffer: true, seller: "shop.farmaciademo.example")
+        #expect(rules.check("Paracetamolo 500 mg. Scopri di più", context: context).kind == .authorisedSeller)
+    }
+
+    @Test func modelSeeingNoOfferKeepsQuiet() {
+        let context = ScreenContext(isMedicineOffer: false, seller: nil)
+        #expect(rules.check("Come funziona il paracetamolo: la guida", context: context).kind == .nothingFound)
     }
 
     @Test func bundledListsAreLoaded() {
         let lists = OfficialLists.bundled
         #expect(lists.ingredients["semaglutide"] == .prescription)
         #expect(lists.brands.count > 10_000)
-        #expect(!lists.sellers.isEmpty)
+        #expect(lists.sellers.count > 1_000)
+        #expect(lists.sellerNames.count > 1_000)
     }
 }

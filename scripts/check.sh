@@ -1,6 +1,6 @@
 #!/bin/sh
 # Checks each target in Swift 6, data races included, without building (never run xcodebuild).
-# Usage: sh scripts/check.sh [app|reader|activity]   (no argument: all three)
+# Usage: sh scripts/check.sh [app|reader]   (no argument: both)
 set -eu
 cd "$(dirname "$0")/.."
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
@@ -26,14 +26,9 @@ reader() {
   # shellcheck disable=SC2046
   check ScreenReader -application-extension $(find ScreenReader Rules Shared -name '*.swift')
 }
-activity() {
-  # shellcheck disable=SC2046
-  check LiveActivity -application-extension -default-isolation MainActor $(find LiveActivity Shared -name '*.swift')
-}
 
 case "${1:-all}" in
   app) app ;;
   reader) reader ;;
-  activity) activity ;;
-  *) app; reader; activity ;;
+  *) app; reader ;;
 esac

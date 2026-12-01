@@ -1,6 +1,6 @@
 import Foundation
 
-/// AIFA's medicines and the authorised online sellers, bundled with the app.
+/// AIFA's medicines and the Ministry of Health's authorised online sellers, bundled with the app.
 nonisolated struct OfficialLists: Sendable {
     struct Brand: Sendable {
         let supply: Supply
@@ -11,12 +11,16 @@ nonisolated struct OfficialLists: Sendable {
 
     let brands: [String: Brand]
     let ingredients: [String: Supply]
+    /// The authorised sellers' addresses.
     let sellers: Set<String>
+    /// The names a page or an account may show instead of an address, compacted to letters and digits.
+    let sellerNames: Set<String>
 
-    init(brands: [String: Brand], ingredients: [String: Supply], sellers: Set<String>) {
+    init(brands: [String: Brand], ingredients: [String: Supply], sellers: Set<String>, sellerNames: Set<String> = []) {
         self.brands = brands
         self.ingredients = ingredients
         self.sellers = sellers
+        self.sellerNames = sellerNames
     }
 
     private init(bundle: Bundle) {
@@ -26,7 +30,9 @@ nonisolated struct OfficialLists: Sendable {
             return Brand(supply: supply, ingredients: entry[1])
         }
         ingredients = (medicines?.ingredients ?? [:]).compactMapValues(Supply.init(rawValue:))
-        sellers = Set(Self.decode(SellersFile.self, from: "sellers", in: bundle)?.hosts ?? [])
+        let sellerList = Self.decode(SellersFile.self, from: "sellers", in: bundle)
+        sellers = Set(sellerList?.hosts ?? [])
+        sellerNames = Set(sellerList?.names ?? [])
     }
 
     private static var resources: Bundle {
@@ -51,4 +57,5 @@ private nonisolated struct MedicinesFile: Decodable {
 
 private nonisolated struct SellersFile: Decodable {
     let hosts: [String]
+    let names: [String]
 }

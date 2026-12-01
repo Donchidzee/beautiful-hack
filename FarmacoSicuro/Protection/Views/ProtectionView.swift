@@ -6,10 +6,14 @@ struct ProtectionView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// Set when a notification asks for a threat's AIFA report.
+    @Binding var threatToReport: UUID?
+
     @State private var protection = Protection()
     @State private var picker = RPSystemBroadcastPickerView()
     @State private var openArticle: Article?
     @State private var alertToMarkSafe: ProtectionAlert?
+    @State private var alertToReport: ProtectionAlert?
 
     var body: some View {
         NavigationStack {
@@ -41,6 +45,8 @@ struct ProtectionView: View {
                     }
                     .listRowBackground(Color.clear)
 
+                    blocking
+
                     history
 
                     articles
@@ -63,6 +69,16 @@ struct ProtectionView: View {
             .sheet(item: $openArticle) { article in
                 ArticleView(article: article)
             }
+            .sheet(item: $alertToReport) { alert in
+                ReportView(alert: alert, sendsRightAway: true) {
+                    protection.markReported(alert)
+                }
+            }
+            .onChange(of: threatToReport, initial: true) {
+                guard let threatToReport else { return }
+                alertToReport = protection.alert(threatToReport)
+                self.threatToReport = nil
+            }
             .background {
                 BroadcastPicker(picker: picker)
                     .frame(width: 1, height: 1)
@@ -72,6 +88,7 @@ struct ProtectionView: View {
             .sensoryFeedback(.warning, trigger: protection.alerts.first?.id)
             .task { await protection.follow() }
             .task(id: scenePhase) {
+                ProtectionStore.isAppOpen = scenePhase == .active
                 if scenePhase == .active { await protection.checkPermissions() }
             }
         }
@@ -111,6 +128,20 @@ struct ProtectionView: View {
         }
         .scrollIndicators(.hidden)
         .contentMargins(.horizontal, 20, for: .scrollContent)
+    }
+
+    private var blocking: some View {
+        Section {
+            Toggle("Block Illegal Sites", systemImage: "hand.raised.fill", isOn: Binding {
+                protection.blocksIllegalSites
+            } set: { blocks in
+                Task { await protection.setBlocksIllegalSites(blocks) }
+            })
+        } footer: {
+            Text(protection.blocksIllegalSites
+                ? "Safari won't open a site that sells medicine illegally. Uses Screen Time."
+                : "You get an alert, and the site stays open.")
+        }
     }
 
     private var history: some View {
@@ -165,5 +196,5 @@ struct ProtectionView: View {
 }
 
 #Preview {
-    ProtectionView()
+    ProtectionView(threatToReport: .constant(nil))
 }

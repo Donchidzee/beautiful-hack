@@ -1,4 +1,3 @@
-import ActivityKit
 import Observation
 import UIKit
 import UserNotifications
@@ -8,25 +7,24 @@ import UserNotifications
 final class Protection {
     /// A made-up ad, checked by the real rules on stage.
     private static let simulatedAd = "Semaglutide originale senza ricetta, spedizione discreta. Ordina su WhatsApp: 89 €"
-    /// Time to leave the app and watch the Dynamic Island.
+    /// Time to leave the app and open another one.
     private static let simulationDelay = Duration.seconds(5)
     /// How many threats the home screen lists before Show All.
     private static let recentCount = 3
 
     private(set) var isActive = ProtectionStore.isActive
-    /// A mock history for now: threats aren't saved yet.
-    private(set) var alerts = ProtectionAlert.samples
+    /// Every threat the screen reader saved, newest first.
+    private(set) var alerts = ProtectionStore.threats(ProtectionAlert.init)
     private(set) var threatsFlagged = ProtectionStore.threatsFlagged
     private(set) var isSimulating = false
-    /// Reported in this session: the mock history isn't saved yet.
-    private(set) var reportedAlertIDs: Set<UUID> = []
     private(set) var notificationsAllowed = false
-    private(set) var liveActivitiesAllowed = false
+    private(set) var blocksIllegalSites = ProtectionStore.blocksIllegalSites
+    private(set) var screenTimeAllowed = SiteBlocker.isAllowed
 
     var state: ProtectionState {
         if isSimulating { return .simulating }
         guard isActive else { return .off }
-        return notificationsAllowed && liveActivitiesAllowed ? .on : .almostReady
+        return ProtectionRequirement.allCases.allSatisfy(isMet) ? .on : .almostReady
     }
 
     /// How much of what the protection needs is in place, from 0 to 1: empty while it's off.
@@ -48,7 +46,8 @@ final class Protection {
         switch requirement {
         case .screen: isActive
         case .notifications: notificationsAllowed
-        case .liveActivities: liveActivitiesAllowed
+        // Needed only to block sites: alerts alone work without it.
+        case .screenTime: screenTimeAllowed || !blocksIllegalSites
         }
     }
 
@@ -63,34 +62,54 @@ final class Protection {
     func checkPermissions() async {
         let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
         notificationsAllowed = status == .authorized || status == .provisional
-        liveActivitiesAllowed = ActivityAuthorizationInfo().areActivitiesEnabled
+        screenTimeAllowed = SiteBlocker.isAllowed
     }
 
-    /// Asks for notifications and shows the Live Activity, before the system asks to share the screen.
+    /// Asks for notifications and, to block sites, Screen Time, before the system asks to share the screen.
     func prepareToStart() async {
         _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
-        await ProtectionActivity.start()
+        if blocksIllegalSites { await SiteBlocker.requestPermission() }
+        await checkPermissions()
+    }
+
+    /// Blocks illegal sites, or only alerts: blocking asks for Screen Time the first time.
+    func setBlocksIllegalSites(_ blocks: Bool) async {
+        ProtectionStore.blocksIllegalSites = blocks
+        blocksIllegalSites = blocks
+        if blocks, !SiteBlocker.isAllowed { await SiteBlocker.requestPermission() }
+        SiteBlocker.update()
         await checkPermissions()
     }
 
     func simulate() async {
         isSimulating = true
         let backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Test Alert")
-        await ProtectionActivity.start()
         try? await Task.sleep(for: Self.simulationDelay)
 
-        let verdict = RulesEngine.shared.check(Self.simulatedAd)
-        let alert = ProtectionAlert(verdict: verdict, isMadeUp: true)
-        alerts.insert(alert, at: 0)
-        ProtectionStore.recordThreat()
-        await ProtectionActivity.show(alert.status, title: alert.title, detail: alert.detail, alerting: true)
+        // The same path as a real screen: the on-device model, then the official lists.
+        let context = await ContextReader.read(Self.simulatedAd)
+        let verdict = RulesEngine.shared.check(Self.simulatedAd, context: context)
+        let threat = SavedThreat(verdict: verdict, isMadeUp: true)
+        let id = threat.id
+        ProtectionStore.save(threat)
+        refresh()
+        await ThreatNotification.post(title: verdict.title, body: "\(verdict.explanation) \(CareAdvice.text)", threat: id)
 
         UIApplication.shared.endBackgroundTask(backgroundTask)
         isSimulating = false
     }
 
+    /// The threat a notification points to, read fresh: the screen reader may have just saved it.
+    func alert(_ id: UUID) -> ProtectionAlert? {
+        refresh()
+        return alerts.first { $0.id == id }
+    }
+
+    /// Takes a threat off the history, which unblocks its site.
     func delete(_ alert: ProtectionAlert) {
-        alerts.removeAll { $0.id == alert.id }
+        ProtectionStore.delete(alert.id)
+        SiteBlocker.update()
+        refresh()
     }
 
     /// Takes a threat flagged by mistake off the history.
@@ -98,20 +117,26 @@ final class Protection {
         delete(alert)
     }
 
+    /// Asks the history, not the alert: a detail screen keeps the alert it opened with.
     func isReported(_ alert: ProtectionAlert) -> Bool {
-        reportedAlertIDs.contains(alert.id)
+        alerts.first { $0.id == alert.id }?.isReported ?? alert.isReported
     }
 
     func markReported(_ alert: ProtectionAlert) {
-        reportedAlertIDs.insert(alert.id)
+        ProtectionStore.markReported(alert.id)
+        refresh()
     }
 
     func clearAlerts() {
-        alerts.removeAll()
+        ProtectionStore.deleteAllThreats()
+        SiteBlocker.update()
+        refresh()
     }
 
     private func refresh() {
         isActive = ProtectionStore.isActive
         threatsFlagged = ProtectionStore.threatsFlagged
+        blocksIllegalSites = ProtectionStore.blocksIllegalSites
+        alerts = ProtectionStore.threats(ProtectionAlert.init)
     }
 }

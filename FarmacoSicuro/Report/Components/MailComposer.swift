@@ -1,12 +1,13 @@
 import MessageUI
 import SwiftUI
 
-/// The system's mail sheet, addressed and with the form attached. SwiftUI has no mail composer of its own.
+/// The system's mail sheet, addressed and with the form and the screenshot attached. SwiftUI has no mail composer of its own.
 struct MailComposer: UIViewControllerRepresentable {
     let recipients: [String]
     let subject: String
     let body: String
     let attachment: URL
+    let screenshot: Data?
     /// Called with true when the person sent the email.
     let onFinish: (_ isSent: Bool) -> Void
 
@@ -26,6 +27,9 @@ struct MailComposer: UIViewControllerRepresentable {
         composer.setMessageBody(body, isHTML: false)
         if let data = try? Data(contentsOf: attachment) {
             composer.addAttachmentData(data, mimeType: "application/pdf", fileName: attachment.lastPathComponent)
+        }
+        if let screenshot {
+            composer.addAttachmentData(screenshot, mimeType: "image/jpeg", fileName: AIFAReport.screenshotName)
         }
         return composer
     }

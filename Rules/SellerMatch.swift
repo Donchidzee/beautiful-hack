@@ -1,6 +1,6 @@
 import Foundation
 
-/// How a site's address relates to the list of authorised online sellers.
+/// How a seller on screen relates to the Ministry of Health's list of authorised online sellers.
 nonisolated enum SellerMatch: Equatable, Sendable {
     case authorised
     /// An authorised address hidden inside a longer one, like farmacia.it.offerte.com.
@@ -8,6 +8,14 @@ nonisolated enum SellerMatch: Equatable, Sendable {
     /// One or two letters, or the ending, away from an authorised address.
     case lookalike
     case unknown
+
+    /// A page or an account named on screen instead of an address, like Farmacia Rossi or @farmaciarossi.
+    init(account: String, names: Set<String>) {
+        let compacted = account
+            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "it_IT"))
+            .filter { $0.isLetter || $0.isNumber }
+        self = names.contains(compacted) ? .authorised : .unknown
+    }
 
     init(host: String, sellers: Set<String>) {
         if sellers.contains(host) || sellers.contains(where: { host.hasSuffix("." + $0) }) {

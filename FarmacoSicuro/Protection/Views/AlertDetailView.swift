@@ -28,7 +28,7 @@ struct AlertDetailView: View {
             }
 
             Section {
-                LabeledContent("Where", value: alert.host ?? "Ad")
+                LabeledContent("Seller", value: alert.seller ?? "Not shown")
                 LabeledContent("When", value: alert.date.formatted(date: .abbreviated, time: .shortened))
             } footer: {
                 Text(CareAdvice.text)

@@ -102,14 +102,14 @@ extension Article {
         barTitle: "About Verdicts",
         art: ArticleArt(symbolName: "checkmark.shield", colors: [.purple, .pink]),
         introduction: [
-            .paragraph("Every time FarmacoSicuro reads a shop or an ad, it asks a few simple questions. The answers decide what you see. No AI is involved, so the same page always gets the same verdict."),
+            .paragraph("Apple Intelligence reads the screen on your iPhone to spot shops and ads that sell medicine, and who sells. Then a few simple questions, answered only by the official lists, decide the verdict."),
         ],
         sections: [
             ArticleSection(heading: "Does It Need a Prescription?", blocks: [
                 .paragraph("If a page sells a medicine that needs a prescription, the verdict is Illegal Sale in Italy, on any website."),
             ]),
             ArticleSection(heading: "Is the Seller on the List?", blocks: [
-                .paragraph("If the site is on the list, the verdict is Authorized Seller. If it sells medicine but isn't on the list, the verdict is Unverified Seller: not proof that it's illegal, but no proof that it's allowed."),
+                .paragraph("If the site, page or account is on the Ministry of Health's list, the verdict is Authorized Seller. If it sells medicine but isn't on the list, or doesn't say who sells, the verdict is Illegal Seller: only sellers on the list can sell medicine online in Italy."),
             ]),
             ArticleSection(heading: "Is the Address a Copy?", blocks: [
                 .paragraph("Fake shops often copy a real pharmacy's address with a small change. FarmacoSicuro spots:"),

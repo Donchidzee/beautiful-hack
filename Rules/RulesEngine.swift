@@ -1,6 +1,6 @@
 import Foundation
 
-/// Decides a verdict from the official lists alone: the AI never decides.
+/// Decides a verdict from the official lists alone: the AI reads the context, never the verdict.
 nonisolated struct RulesEngine: Sendable {
     static let shared = RulesEngine(lists: .bundled)
 
@@ -9,26 +9,43 @@ nonisolated struct RulesEngine: Sendable {
 
     let lists: OfficialLists
 
-    func check(_ text: String) -> Verdict {
+    /// Checks the screen's text, with what the on-device model read in it when it's available.
+    func check(_ text: String, context: ScreenContext? = nil) -> Verdict {
         let screen = ScreenText(text)
         let medicines = medicines(on: screen)
         let signs = WarningSign.allCases.filter { $0.phrases.contains(where: screen.contains) }
-        let seller = screen.host.map { SellerMatch(host: $0, sellers: lists.sellers) } ?? .unknown
+        // The seller the model named comes first: on social media it's a page or an account, not an address.
+        let host = context?.seller.flatMap { ScreenText($0).host } ?? screen.host
+        let account = host == nil ? context?.seller : nil
+        let seller: SellerMatch = if let host {
+            SellerMatch(host: host, sellers: lists.sellers)
+        } else if let account {
+            SellerMatch(account: account, names: lists.sellerNames)
+        } else {
+            .unknown
+        }
         let isSale = screen.offersSale || signs.contains(.noPrescription) || signs.contains(.chatOrder)
+        // Without the model, a known medicine for sale, or a warning sign beside medical words, is an offer.
+        let isOffer = context?.isMedicineOffer == true
+            || (isSale && !medicines.isEmpty)
+            || (!signs.isEmpty && screen.hasMedicineContext)
         let kind: Verdict.Kind = if seller == .impersonation {
             .impersonation
-        } else if seller == .lookalike, isSale || !medicines.isEmpty {
+        } else if seller == .lookalike, isOffer || !medicines.isEmpty {
             .lookalike
-        } else if isSale, medicines.contains(where: { $0.supply == .prescription }) {
+        } else if isSale || isOffer, medicines.contains(where: { $0.supply == .prescription }) {
             .illegalSale
         } else if seller == .authorised {
             .authorisedSeller
-        } else if isSale, !medicines.isEmpty {
-            .unverifiedSeller
+        } else if isOffer {
+            host == nil && account == nil ? .anonymousSeller : .unlistedSeller
         } else {
             .nothingFound
         }
-        return Verdict(kind: kind, host: screen.host, medicines: medicines, signs: signs)
+        // An authorised pharmacy offering a prescription medicine is warned about, never blocked.
+        let isIllegal = kind != .authorisedSeller && kind != .nothingFound
+        let illegalSite = isIllegal && seller != .authorised ? host : nil
+        return Verdict(kind: kind, host: host, account: account, illegalSite: illegalSite, medicines: medicines, signs: signs)
     }
 
     /// The longest name at each position wins, and each active ingredient counts once.

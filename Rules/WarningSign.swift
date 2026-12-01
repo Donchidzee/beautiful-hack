@@ -1,7 +1,7 @@
 import Foundation
 
 /// A sign of an illegal channel, whatever the medicine.
-nonisolated enum WarningSign: CaseIterable, Sendable {
+nonisolated enum WarningSign: String, CaseIterable, Sendable {
     case noPrescription
     case chatOrder
     case unusualPayment

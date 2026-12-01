@@ -9,7 +9,7 @@ let package = Package(
         .target(
             name: "Rules",
             path: "Rules",
-            exclude: ["ProtectionStatus+Verdict.swift"],
+            exclude: ["ProtectionStatus+Verdict.swift", "SavedThreat+Verdict.swift"],
             resources: [.process("Data")],
             swiftSettings: [
                 .enableUpcomingFeature("NonisolatedNonsendingByDefault"),

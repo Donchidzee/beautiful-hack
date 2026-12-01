@@ -1,31 +1,39 @@
 import Foundation
 
 /// A threat in the history.
-struct ProtectionAlert: Identifiable, Hashable {
-    var id = UUID()
-    var date = Date.now
+nonisolated struct ProtectionAlert: Identifiable, Hashable, Sendable {
+    let id: UUID
+    let date: Date
     let kind: Verdict.Kind
     let status: ProtectionStatus
     let title: String
     let shortTitle: String
     let detail: String
-    let host: String?
+    /// The site, page or account that sells.
+    let seller: String?
     /// The active ingredients on screen, never trade names.
     let medicines: [String]
     let signs: [WarningSign]
-    /// A sample or a Test Alert: no real site, so its report never reaches AIFA.
+    let isReported: Bool
+    /// A Test Alert: no real site, so its report never reaches AIFA.
     let isMadeUp: Bool
 
-    init(verdict: Verdict, date: Date = .now, isMadeUp: Bool = false) {
-        self.date = date
-        self.isMadeUp = isMadeUp
-        kind = verdict.kind
-        status = ProtectionStatus(verdict) ?? .illegal
+    /// Reads a saved threat, or nil when it's of a kind this version doesn't know.
+    init?(_ threat: SavedThreat) {
+        guard let kind = Verdict.Kind(rawValue: threat.kind) else { return nil }
+        let verdict = Verdict(kind: kind, host: nil, account: threat.seller, illegalSite: nil, medicines: [], signs: [])
+        guard let status = ProtectionStatus(verdict) else { return nil }
+        id = threat.id
+        date = threat.date
+        self.kind = kind
+        self.status = status
         title = verdict.title
         shortTitle = verdict.shortTitle
         detail = verdict.explanation
-        host = verdict.host
-        medicines = verdict.medicines.map { $0.ingredient.prefix(1).uppercased() + $0.ingredient.dropFirst() }
-        signs = verdict.signs
+        seller = threat.seller
+        medicines = threat.medicines
+        signs = threat.signs.compactMap(WarningSign.init(rawValue:))
+        isReported = threat.isReported
+        isMadeUp = threat.isMadeUp
     }
 }

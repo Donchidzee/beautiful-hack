@@ -1,7 +1,5 @@
-import CoreVideo
-import ImageIO
+import Foundation
 import Synchronization
-import UserNotifications
 import os
 
 /// Reads one frame at a time, at most every second and a half, and reports what the rules find.
@@ -29,31 +27,39 @@ actor FrameReader {
         }
     }
 
-    func read(_ frame: sending CVPixelBuffer, orientation: CGImagePropertyOrientation) async {
+    func read(_ frame: Frame) async {
         defer {
             schedule.withLock { $0 = Schedule(isReading: false, nextRead: .now + Self.interval) }
         }
+        guard !ProtectionStore.isAppOpen else { return }
         do {
-            let text = try await TextRecognizer.read(frame, orientation: orientation)
+            let text = try await TextRecognizer.read(frame)
             guard !text.isEmpty, text != lastText else { return }
             lastText = text
-            await report(RulesEngine.shared.check(text))
+            // The model reads the context first; the official lists then decide on the seller it found.
+            let context = await ContextReader.read(text)
+            await report(RulesEngine.shared.check(text, context: context)) {
+                Screenshot.jpeg(of: frame)
+            }
         } catch {
             log.error("Screen not read: \(error.localizedDescription, privacy: .public)")
         }
     }
 
-    private func report(_ verdict: Verdict) async {
-        guard let status = ProtectionStatus(verdict), status.isWarning else {
-            if verdict.kind == .authorisedSeller {
-                await ProtectionActivity.show(.authorised, title: verdict.title, detail: verdict.explanation)
-            }
+    /// Saves a threat with a screenshot taken only then, blocks its site and alerts.
+    /// A seller on the list gets a quiet note instead.
+    private func report(_ verdict: Verdict, screenshot: () -> Data?) async {
+        guard let status = ProtectionStatus(verdict), isNew("\(verdict.seller ?? "")|\(status.rawValue)") else { return }
+        guard status.isWarning else {
+            let body = verdict.seller.map { "\($0) · \(verdict.explanation)" } ?? verdict.explanation
+            await ThreatNotification.postAuthorised(title: verdict.title, body: body)
             return
         }
-        guard isNew("\(verdict.host ?? "")|\(status.rawValue)") else { return }
-        ProtectionStore.recordThreat()
-        await notify(verdict)
-        await ProtectionActivity.show(status, title: verdict.title, detail: verdict.explanation, alerting: true)
+        let threat = SavedThreat(verdict: verdict, screenshot: screenshot())
+        let id = threat.id
+        ProtectionStore.save(threat)
+        SiteBlocker.update()
+        await ThreatNotification.post(title: verdict.title, body: "\(verdict.explanation) \(CareAdvice.text)", threat: id)
     }
 
     private func isNew(_ warning: String) -> Bool {
@@ -62,13 +68,5 @@ actor FrameReader {
         guard lastWarnings[warning] == nil else { return false }
         lastWarnings[warning] = now
         return true
-    }
-
-    private func notify(_ verdict: Verdict) async {
-        let content = UNMutableNotificationContent()
-        content.title = verdict.title
-        content.body = "\(verdict.explanation) \(CareAdvice.text)"
-        content.sound = .default
-        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil))
     }
 }

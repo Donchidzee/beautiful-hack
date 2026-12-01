@@ -19,7 +19,7 @@ struct ThreatRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(alert.shortTitle)
                     .font(.headline)
-                Text(alert.host ?? String(localized: "Ad on screen"))
+                Text(alert.seller ?? String(localized: "Ad on screen"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .truncationMode(.middle)

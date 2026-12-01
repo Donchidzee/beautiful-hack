@@ -24,9 +24,6 @@
     "Ad on screen" : {
 
     },
-    "Ad without an address" : {
-
-    },
     "Address (Optional)" : {
 
     },
@@ -112,6 +109,9 @@
     "Not named" : {
 
     },
+    "Not shown" : {
+
+    },
     "Off" : {
 
     },
@@ -146,6 +146,15 @@
 
     },
     "SCHEDA DI SEGNALAZIONE PER CASI SOSPETTI\nDI PRODOTTI CONTRAFFATTI E/O ILLEGALI" : {
+
+    },
+    "Screenshot" : {
+
+    },
+    "Screenshot of the offer" : {
+
+    },
+    "Seller" : {
 
     },
     "Send" : {
@@ -193,16 +202,10 @@
     "Warns you before you buy medicine from an illegal seller." : {
 
     },
-    "Website" : {
-
-    },
     "What You Found" : {
 
     },
     "When" : {
-
-    },
-    "Where" : {
 
     },
     "Yesterday" : {

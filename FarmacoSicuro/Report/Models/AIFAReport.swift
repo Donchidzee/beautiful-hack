@@ -5,9 +5,12 @@ import Foundation
 struct AIFAReport {
     static let recipient = "qualita.prodotti@pec.aifa.gov.it"
     static let fileName = "Segnalazione AIFA.pdf"
+    static let screenshotName = "Schermata.jpg"
     private static let italian = Locale(identifier: "it_IT")
 
     let alert: ProtectionAlert
+    /// What was on screen when the threat was flagged, attached as evidence.
+    let screenshot: Data?
     var reporter: Reporter
     var paymentMethod: String
     var details: String
@@ -15,6 +18,7 @@ struct AIFAReport {
     init(alert: ProtectionAlert, reporter: Reporter) {
         self.alert = alert
         self.reporter = reporter
+        screenshot = ProtectionStore.screenshot(of: alert.id)
         paymentMethod = if alert.signs.contains(.unusualPayment) {
             "Criptovalute o gift card"
         } else if alert.signs.contains(.chatOrder) {
@@ -41,7 +45,7 @@ struct AIFAReport {
         """
         Buongiorno,
 
-        in allegato la scheda di segnalazione Mod. 336/01 per un caso sospetto di vendita online illegale di medicinali.
+        in allegato la scheda di segnalazione Mod. 336/01 per un caso sospetto di vendita online illegale di medicinali\(screenshot == nil ? "" : ", con lo screenshot dell'offerta").
 
         Sito: \(site)
         Data del ritrovamento: \(dateFound)
@@ -64,7 +68,7 @@ struct AIFAReport {
             ReportSection(title: "Dati relativi al prodotto segnalato", fields: [
                 ReportField(label: "Nome del prodotto riportato in etichetta o sulla confezione", value: medicines),
                 ReportField(label: "Produttore", value: "Non indicato"),
-                ReportField(label: "Distributore", value: alert.host ?? "Non indicato"),
+                ReportField(label: "Distributore", value: alert.seller ?? "Non indicato"),
                 ReportField(label: "Forma farmaceutica", value: "Non indicata"),
                 ReportField(label: "Batch / Numero lotto riportato sulla confezione", value: "Non disponibile: prodotto non acquistato"),
                 ReportField(label: "Data di scadenza riportata sulla confezione", value: "Non disponibile: prodotto non acquistato"),
@@ -90,13 +94,16 @@ struct AIFAReport {
                 ReportField(label: "Il prodotto è stato ritirato dal mercato?", value: "Non noto"),
             ]),
             ReportSection(title: "Immagini del prodotto", fields: [
-                ReportField(label: "Immagini del prodotto eventualmente disponibili", value: "Non disponibili"),
+                ReportField(
+                    label: "Immagini del prodotto eventualmente disponibili",
+                    value: screenshot == nil ? "Non disponibili" : "Screenshot dell'offerta allegato all'email"
+                ),
             ]),
         ]
     }
 
     private var site: String {
-        alert.host ?? "Annuncio senza indirizzo del sito"
+        alert.seller ?? "Annuncio senza indirizzo del sito"
     }
 
     private var medicines: String {

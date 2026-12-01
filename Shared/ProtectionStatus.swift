@@ -1,41 +1,26 @@
 import Foundation
 
-/// What the protection last saw.
-nonisolated enum ProtectionStatus: String, Codable, Hashable, Sendable {
-    case watching
+/// What the protection decided: a seller on the Ministry of Health's list is OK, any other is illegal.
+nonisolated enum ProtectionStatus: String, Hashable, Sendable {
     case authorised
-    case unverified
     case illegal
 
-    var title: String {
-        switch self {
-        case .watching: "Protection On"
-        case .authorised: "Authorized Seller"
-        case .unverified: "Unverified Seller"
-        case .illegal: "Illegal Sale in Italy"
-        }
-    }
-
-    /// One word, for the Dynamic Island.
+    /// One word, for labels.
     var shortTitle: String {
         switch self {
-        case .watching: "On"
         case .authorised: "OK"
-        case .unverified: "Caution"
         case .illegal: "Illegal"
         }
     }
 
     var symbolName: String {
         switch self {
-        case .watching: "shield.lefthalf.filled"
         case .authorised: "checkmark.seal.fill"
-        case .unverified: "exclamationmark.triangle.fill"
         case .illegal: "xmark.octagon.fill"
         }
     }
 
     var isWarning: Bool {
-        self == .unverified || self == .illegal
+        self == .illegal
     }
 }
