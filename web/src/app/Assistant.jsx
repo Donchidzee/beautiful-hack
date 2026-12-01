@@ -7,7 +7,7 @@ import { mapURL, walkMinutes } from '../logic/assistant.js';
 import { careAdvice } from '../logic/content.js';
 import { DoctorButton, treatmentMessage } from './Doctor.jsx';
 import { useHeight } from './state.js';
-import { Orb } from './ui.jsx';
+import { Mascotte, MascotteAvatar } from './Mascotte.jsx';
 
 /** Short labels, and the questions they ask in Italian, the knowledge base's language. The first four float. */
 const suggestions = [
@@ -88,7 +88,7 @@ function Welcome({ isAnimating, ask }) {
   return (
     <div className="welcome" ref={ref}>
       <div className="orb-stage" style={{ width: '100%', height: orb * 1.3 }}>
-        <Orb size={orb} still={!isAnimating} />
+        <Mascotte size={orb * 1.25} still={!isAnimating} />
         {suggestions.slice(0, positions.length).map((suggestion, index) => (
           <button
             key={suggestion.title}
@@ -133,7 +133,7 @@ function Conversation({ assistant, showMap, showProtection }) {
           )}
           {assistant.thinking && (
             <div className="answer" style={{ alignItems: 'center' }}>
-              <Orb size={26} thinking />
+              <Mascotte size={30} thinking />
               <span className="secondary">Sto pensando…</span>
             </div>
           )}
@@ -153,7 +153,7 @@ const SourceLink = ({ source }) => (
 function Answer({ message, onLocation, showMap, showProtection }) {
   return (
     <div className="answer">
-      <Orb size={26} still />
+      <MascotteAvatar size={30} />
       <div className="answer-body">
         <div className="answer-text">{message.text}</div>
         {message.sites.map((site) => (
