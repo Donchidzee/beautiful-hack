@@ -44,6 +44,7 @@ enum Viaggi {
             .replacingOccurrences(of: "tumor", with: "neoplasms")
             .split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
             .filter { $0.count > 2 && !["disease", "the", "and", "type", "of"].contains($0) }
+            .map { $0 == "neoplasms" ? $0 : String($0.prefix(6)) }   // word stems: «prostate» finds «prostatic»
         guard !parole.isEmpty else { return [] }
         // «neoplasms» (from cancer/tumour) also matches how EMA names some cancers: «carcinoma, non-small-cell lung».
         let tumori = ["neoplasm", "carcinoma", "cancer", "tumo"]
