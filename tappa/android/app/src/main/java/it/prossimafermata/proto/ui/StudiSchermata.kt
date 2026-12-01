@@ -255,8 +255,8 @@ private fun Mappa(luoghi: List<LuogoMappa>, apri: (LuogoMappa) -> Unit) {
             setTileSource(TileSourceFactory.MAPNIK)
             setMultiTouchControls(true)
             zoomController.setVisibility(CustomZoomButtonsController.Visibility.ALWAYS)
-            controller.setZoom(4.5)
-            controller.setCenter(GeoPoint(45.5, 11.0))
+            controller.setZoom(5.6)   // Italy first, as on iPhone; pinch out for Europe and the world
+            controller.setCenter(GeoPoint(42.0, 12.6))
             isTilesScaledToDpi = true
             // The map takes the finger inside the scrolling screen.
             setOnTouchListener { v, _ ->

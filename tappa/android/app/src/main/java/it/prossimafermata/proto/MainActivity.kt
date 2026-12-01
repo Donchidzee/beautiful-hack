@@ -78,6 +78,11 @@ class MainActivity : ComponentActivity() {
             vm.schermata = Schermata.CHAT
             vm.chiedi(it)
         }
+        // `--es cercaMappa "sclerosi multipla"`: the trial map on that illness (a demo profile if there is none yet).
+        e.getString("cercaMappa")?.let {
+            if (vm.profilo == null) vm.concludiOnboarding(Profilo(malattia = it))
+            vm.apriMappa(it)
+        }
     }
 
     /**
