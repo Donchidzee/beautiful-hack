@@ -241,8 +241,6 @@ private fun FoglioWidget(
                     shape = RoundedCornerShape(18.dp),
                 ) { Text(w.aggiungiOra, style = MaterialTheme.typography.labelLarge) }
             }
-            Text(w.iphoneTitolo, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = Colori.TealScuro)
-            PassiGuida(w.iphone)
             Text(w.nota, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = Colori.TealScuro)
             Button(
                 onClick = { scope.launch { foglio.hide() }.invokeOnCompletion { onChiudi() } },

@@ -58,7 +58,7 @@ prima»: the code from 30 November is shown or reused **only if the organisers c
 (nel mondo, in Europa, in Italia, vicino a te), the title and, in the wide size, one line of detail. The app saves its
 last answer on the phone (iOS: App Group `group.it.prossimafermata.proto`; Android: SharedPreferences) and refreshes
 the widget; the widget never uses the network and sends nothing. On the home, «Metti Tappa sulla schermata Home» opens
-a guide with a preview of the widget (the same view) and the steps for iPhone and Android (Android can also pin it
+a guide with a preview of the widget (the same view) and the steps for the phone in use, iPhone or Android (Android can also pin it
 directly). The App Group needs signing: in the simulator `xcodebuild … CODE_SIGN_IDENTITY=- CODE_SIGNING_ALLOWED=YES`;
 on a device, a team with the App Group registered.
 

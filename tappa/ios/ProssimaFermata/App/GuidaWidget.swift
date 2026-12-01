@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// «Tappa sulla schermata Home»: what the widget is, a preview of it with the person's own data, and the steps to add it
-/// on iPhone and on Android (for a family member with the other phone). Big text, numbered steps, the doctor at the end.
+/// on iPhone (Android shows its own steps). Big text, numbered steps, the doctor at the end.
 struct GuidaWidget: View {
     let stato: StatoWidget?
     @Environment(\.dismiss) private var chiudi
@@ -16,7 +16,6 @@ struct GuidaWidget: View {
                     anteprima(grande: false)
                     anteprima(grande: true)
                     passi(t.iphoneTitolo, t.iphone, simbolo: "iphone")
-                    passi(t.androidTitolo, t.android, simbolo: "candybarphone")
                     Label(t.nota, systemImage: "lock.shield").font(.footnote).foregroundStyle(.secondary)
                     Avvertenza()
                 }
