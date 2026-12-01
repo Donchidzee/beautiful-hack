@@ -66,6 +66,13 @@ prima»: the code from 30 November is shown or reused **only if the organisers c
 - **«Respira con Tappa» and the calm background:** a Metal shader (`App/Calma.metal`), a slow teal and lavender
   aurora with a light that follows a 4-second in, 6-second out breath, a soft haptic at each turn; with «Riduci
   movimento» a still gradient. At the bottom: Telefono Amico (02 2327 2327, every day 9–24) and 112.
+- **Tappa web (`web/`, added on 1 December):** the same content, rules and data as the apps, in any browser, for
+  whoever has no iPhone or Android app or receives a link from the doctor: «La tua cura» (the real journey from
+  `shared/viaggi.json`, «Cosa posso fare intanto?» with the legal routes, «Manda al tuo medico» and «Il lato pratico»
+  with a calendar reminder), «Domande» (the same router and guards as `shared/test/contenuti.test.js`), «Studi» (live
+  from ClinicalTrials.gov, by town) and «Respira». The Metal shaders are ported to WebGL (aurora, comet, pill eyes);
+  liquid glass in CSS; still with «prefers-reduced-motion». No build step: serve `tappa/` and open `web/`
+  (`?malattia=tumore%20al%20pancreas` for the demo). Only the illness's English name leaves the device.
 - **The example uses test data:** active ingredient «esempiomab», dates invented, labelled «Esempio con dati di prova».
 
 ## Shared content, one source of truth

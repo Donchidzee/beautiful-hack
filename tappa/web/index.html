@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d6efef">
+<meta name="description" content="Tappa: a che punto è una cura, gli studi clinici aperti in Italia e le domande da portare al medico. Fonti ufficiali, tutto resta sul tuo telefono.">
+<title>Tappa · la strada di una cura</title>
+<link rel="stylesheet" href="stile.css?v=4">
+</head>
+<body>
+<canvas id="sfondo" aria-hidden="true"></canvas>
+
+<main id="schermo-cura" class="schermo" aria-labelledby="t-cura">
+  <header class="barra"><h1 id="t-cura" class="titolo-barra">La tua cura</h1>
+    <button class="tondo" id="apri-respira" aria-label="Respira con Tappa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8"/></svg></button></header>
+  <div class="volto grande entrata" data-volto="calmo" aria-hidden="true"></div>
+  <h2 id="cura-titolo" class="grande-titolo entrata"></h2>
+  <p id="cura-frase" class="frase entrata"></p>
+  <ol id="cura-passi" class="passi entrata" aria-label="A che punto è la cura"></ol>
+  <button class="bottone principale entrata" id="apri-intanto">Cosa posso fare intanto?</button>
+  <p id="cura-etichetta" class="piccolo entrata"></p>
+</main>
+
+<main id="schermo-domande" class="schermo" hidden aria-labelledby="t-domande">
+  <header class="barra"><h1 id="t-domande" class="titolo-barra">Domande</h1></header>
+  <div id="domande-contenuto" aria-live="polite"></div>
+  <form id="domande-form" class="scrivi" autocomplete="off">
+    <label for="domanda" class="nascosto">La tua domanda</label>
+    <input id="domanda" class="vetro" placeholder="Scrivi qui la tua domanda" enterkeyhint="send">
+    <button class="invia" aria-label="Invia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </form>
+</main>
+
+<main id="schermo-studi" class="schermo" hidden aria-labelledby="t-studi">
+  <header class="barra"><h1 id="t-studi" class="titolo-barra">Studi clinici</h1></header>
+  <p class="frase piccola">Gli studi che cercano pazienti in Italia, dal registro pubblico ClinicalTrials.gov. Se uno studio fa per te lo decide il tuo medico.</p>
+  <form id="studi-form" class="cerca" autocomplete="off">
+    <label for="studi-malattia" class="nascosto">Malattia</label>
+    <input id="studi-malattia" class="vetro" list="studi-suggerimenti" placeholder="Es. tumore al seno">
+    <datalist id="studi-suggerimenti"></datalist>
+    <button class="bottone principale piccolo-b">Cerca</button>
+  </form>
+  <div id="studi-esito" aria-live="polite"></div>
+</main>
+
+<main id="schermo-respira" class="schermo respira" hidden aria-labelledby="t-respira">
+  <h1 id="t-respira" class="nascosto">Respira con Tappa</h1>
+  <button class="tondo chiudi" id="chiudi-respira" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="volto enorme" data-volto="calmo" data-segui="1" aria-hidden="true"></div>
+  <p id="respiro" class="respiro" aria-live="off">Inspira…</p>
+  <div id="aiuto" class="aiuto">
+    <button class="link" id="mostra-aiuto">Vuoi parlare con qualcuno?</button>
+    <div id="aiuto-numeri" hidden>
+      <a class="bottone principale" href="tel:+390223272327">Telefono Amico · 02 2327 2327</a>
+      <p class="piccolo">Ti ascolta una persona, tutti i giorni dalle 9 a mezzanotte.</p>
+      <a class="bottone" href="tel:112">In emergenza: 112</a>
+    </div>
+  </div>
+</main>
+
+<nav class="schede vetro" aria-label="Sezioni">
+  <button data-scheda="cura" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-8 13-4 16-12M4 18h3M20 6v3"/></svg>La tua cura</button>
+  <button data-scheda="domande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Domande</button>
+  <button data-scheda="studi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Studi</button>
+</nav>
+
+<dialog id="intanto" class="foglio vetro" aria-labelledby="t-intanto">
+  <div class="foglio-testa"><h2 id="t-intanto">Cosa posso fare intanto?</h2><button class="tondo" data-chiudi aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="intanto-corpo"></div>
+</dialog>
+
+<dialog id="benvenuto" class="foglio vetro pieno" aria-labelledby="t-benvenuto">
+  <div class="volto medio" data-volto="felice" aria-hidden="true"></div>
+  <h2 id="t-benvenuto">Ciao, sono Tappa.</h2>
+  <p class="frase">Ti aiuto a capire a che punto è una cura e dove si studia. Per quale malattia cerchi informazioni?</p>
+  <form id="benvenuto-form" autocomplete="off">
+    <label for="b-malattia" class="nascosto">Malattia</label>
+    <input id="b-malattia" class="vetro" list="b-suggerimenti" placeholder="Es. tumore al pancreas">
+    <datalist id="b-suggerimenti"></datalist>
+    <label for="b-regione" class="etichetta">La tua regione (facoltativo)</label>
+    <select id="b-regione" class="vetro"><option value="">Preferisco non dirlo</option></select>
+    <button class="bottone principale">Inizia</button>
+    <button type="button" class="link" id="b-salta">Salta</button>
+  </form>
+  <p class="piccolo">Le risposte restano solo su questo dispositivo.</p>
+</dialog>
+
+<footer class="avvertenza" id="avvertenza"></footer>
+<script type="module" src="app.js?v=3"></script>
+</body>
+</html>
