@@ -38,6 +38,8 @@ export default function App() {
   const [stage, setStage] = useState(2);
   const [profile, setProfileState] = useState(() => stored('farmacosicuro.profile', emptyProfile));
   const [isWelcomeShown, setWelcomeShownState] = useState(() => !stored('farmacosicuro.welcomeSeen', false));
+  /** The protection's Live Activity in the Dynamic Island, set by the app. */
+  const [activity, setActivity] = useState(null);
 
   const sim = {
     theme,
@@ -54,12 +56,12 @@ export default function App() {
       setWelcomeShownState(shown);
       if (!shown) store('farmacosicuro.welcomeSeen', true);
     },
-    alertSignal: 0,
+    onActivity: setActivity,
   };
 
   return (
     <div className="shell">
-      <Device theme={theme}>
+      <Device theme={theme} activity={activity}>
         <FarmacoApp sim={sim} />
       </Device>
     </div>

@@ -1,14 +1,15 @@
-import { Bank, Bell, CheckCircle, DeviceMobile, Hand, Hourglass, MagnifyingGlass, PlayCircle, SealCheck, ShieldCheck, Warning, WarningCircle, XCircle } from '@phosphor-icons/react';
-import { useState } from 'react';
+import { AppWindow, Bank, CheckCircle, DeviceMobile, Globe, Hourglass, MagnifyingGlass, PaperPlaneTilt, SealCheck, ShieldCheck, Warning, WarningCircle, XCircle } from '@phosphor-icons/react';
+import { useRef, useState } from 'react';
+import { BlockedPage, SafariBar, WarningBanner, pageFor, verdictFor } from './Browser.jsx';
 import { careAdvice } from '../logic/content.js';
-import { Row, Section, Sheet, Toggle } from './ui.jsx';
+import { Row, Section, Sheet } from './ui.jsx';
 
-// The protection as on the iPhone. The web can't read the screen, so Turn On and Test Alert play its states.
+// The protection as on the iPhone, after Lorenzo's live blocking. The web can't read the screen: Turn On plays its
+// states, and Browse Safely opens the made-up sites in ios/demo.
 
 const states = {
   off: { title: 'Not Protected', detail: 'Turn on protection to check shops and ads in any app before you buy.', tint: 'var(--label2)' },
-  on: { title: 'Protected', detail: "Checking shops and ads as you scroll, in any app. If a seller is illegal, you'll know right away.", tint: 'var(--blue)' },
-  simulating: { title: 'Test Coming Up', detail: 'A test alert arrives in 5 seconds. Open another app to see it.', tint: 'var(--blue)' },
+  on: { title: 'Protected', detail: "Checking shops and ads as you browse. You're warned only if a seller isn't on the Ministry of Health's list.", tint: 'var(--blue)' },
 };
 
 /** The threats flagged so far, in an arc that fills as the protection gets ready, like Health's Readiness. */
@@ -51,7 +52,7 @@ function Gauge({ threats, progress, tint, isActive }) {
 function Requirements({ met }) {
   const items = [
     ['Screen Reading', <DeviceMobile size={20} />],
-    ['Notifications', <Bell size={20} weight="fill" />],
+    ['Live Activities', <AppWindow size={20} weight="fill" />],
     ['Screen Time', <Hourglass size={20} />],
   ];
   return (
@@ -122,7 +123,8 @@ const time = (date) => date.toLocaleTimeString('en-GB', { hour: '2-digit', minut
 export function ProtectionView({ protection }) {
   const [article, setArticle] = useState(null);
   const [threat, setThreat] = useState(null);
-  const state = states[protection.state];
+  const [isBrowsing, setBrowsing] = useState(false);
+  const state = states[protection.isActive ? 'on' : 'off'];
   const today = protection.threats.filter((item) => item.date.toDateString() === new Date().toDateString()).length;
   return (
     <>
@@ -130,18 +132,14 @@ export function ProtectionView({ protection }) {
         <div className="chips">
           <SummaryChip icon={<Warning size={26} weight="fill" style={{ color: 'var(--orange)' }} />} title="Threats Today" value={today} />
           <SummaryChip icon={<SealCheck size={26} weight="fill" className="tint" />} title="Official Lists" value="AIFA and Ministry" onClick={() => setArticle(articles[2])} />
-          <SummaryChip
-            icon={<PlayCircle size={26} weight="fill" style={{ color: 'var(--purple)' }} />}
-            title="Test Alert"
-            value={protection.isSimulating ? 'Coming Up' : 'Try It'}
-            onClick={protection.isSimulating ? undefined : protection.simulate}
-          />
+          <SummaryChip icon={<PaperPlaneTilt size={26} weight="fill" style={{ color: '#5856d6' }} />} title="Sent to AIFA" value={protection.reportsSent} />
+          <SummaryChip icon={<Globe size={26} weight="fill" style={{ color: 'var(--green)' }} />} title="Browse Safely" value="Open" onClick={() => setBrowsing(true)} />
         </div>
       </div>
       <div className="protection">
         <div className="list">
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20, paddingTop: 8 }}>
-            <Gauge threats={protection.flagged} progress={protection.isActive ? 1 : 0} tint={state.tint} isActive={protection.state === 'on'} />
+            <Gauge threats={protection.flagged} progress={protection.isActive ? 1 : 0} tint={state.tint} isActive={protection.isActive} />
             <Requirements met={protection.isActive} />
           </div>
           <div style={{ padding: '28px 4px 24px' }}>
@@ -154,13 +152,6 @@ export function ProtectionView({ protection }) {
             {protection.isActive ? 'Turn Off Protection' : 'Turn On Protection'}
           </button>
 
-          <Section footer={protection.blocksIllegalSites ? "Safari won't open a site that sells medicine illegally. Uses Screen Time." : 'You get an alert, and the site stays open.'}>
-            <Row>
-              <Hand size={24} weight="fill" className="tint" />
-              <span style={{ flex: 1 }}>Block Illegal Sites</span>
-              <Toggle on={protection.blocksIllegalSites} onChange={protection.setBlocks} label="Block Illegal Sites" />
-            </Row>
-          </Section>
 
           <Section header="Recent Threats">
             {protection.threats.length === 0 ? (
@@ -175,7 +166,9 @@ export function ProtectionView({ protection }) {
                   </span>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="headline">{item.shortTitle}</div>
-                    <div className="subheadline secondary">{item.seller ?? 'Ad on screen'}</div>
+                    <div className="subheadline secondary" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {item.seller ?? 'Ad on screen'}
+                    </div>
                   </div>
                   <span className="subheadline secondary">{time(item.date)}</span>
                 </Row>
@@ -220,6 +213,8 @@ export function ProtectionView({ protection }) {
         )}
       </Sheet>
 
+      {isBrowsing && <Browser protection={protection} onClose={() => setBrowsing(false)} />}
+
       <Sheet open={!!threat} onClose={() => setThreat(null)} size="medium">
         {threat && (
           <div className="list">
@@ -254,5 +249,34 @@ function SummaryChip({ icon, title, value, onClick }) {
         <div className="bold">{value}</div>
       </div>
     </button>
+  );
+}
+
+/** Browse Safely: Lorenzo's browser with FarmacoSicuro built in, on the made-up sites. */
+function Browser({ protection, onClose }) {
+  const frame = useRef(null);
+  const [page, setPage] = useState(pageFor('/demo/index.html'));
+  const [warning, setWarning] = useState(null);
+  const loaded = () => {
+    const next = pageFor(frame.current?.contentWindow?.location.pathname ?? '');
+    setPage(next);
+    const verdict = verdictFor(next);
+    setWarning(verdict?.isIllegal ? verdict : null);
+    protection.check(verdict, { inBrowser: true });
+  };
+  return (
+    <div className="browser">
+      <div className="browser-page">
+        <iframe ref={frame} className="demo-frame" src="/demo/index.html" title="Browse Safely" onLoad={loaded} />
+        {page.blocked && <BlockedPage address={page.address} />}
+      </div>
+      {warning && !page.blocked && <WarningBanner verdict={warning} onClose={() => setWarning(null)} />}
+      <SafariBar
+        address={page.address}
+        onClose={onClose}
+        onBack={() => frame.current?.contentWindow?.history.back()}
+        onReload={() => frame.current?.contentWindow?.location.reload()}
+      />
+    </div>
   );
 }

@@ -1,17 +1,20 @@
+import { SealCheck, Warning } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
+import { careAdvice } from '../logic/content.js';
+import { HalfShield } from '../app/ui.jsx';
+import './device.css';
 
 // Apple's iPhone 18 Pro frame, when it's on this Mac (it stays out of the public repo): 1350 × 2760 px at 3×, with the
 // screen's 1206 × 2622 px, which is 402 × 874 points, starting 72 px from the left and 69 px from the top.
 const frames = import.meta.glob('./frame/*.png', { eager: true, query: '?url', import: 'default' });
 const frame = Object.values(frames)[0];
 
-const width = 450;
-const height = 920;
+export const deviceSize = { width: 450, height: 920 };
 const screen = { left: 24, top: 23, width: 402, height: 874, radius: 62 };
 
 /** The largest size that fits the window, never bigger than the real one. */
-function useFit() {
-  const fit = () => Math.min(1, (window.innerHeight - 48) / height, (window.innerWidth - 32) / width);
+function useWindowFit() {
+  const fit = () => Math.min(1, (window.innerHeight - 48) / deviceSize.height, (window.innerWidth - 32) / deviceSize.width);
   const [scale, setScale] = useState(fit);
   useEffect(() => {
     const resize = () => setScale(fit());
@@ -21,13 +24,58 @@ function useFit() {
   return scale;
 }
 
-/** An iPhone 18 Pro around the app: its screen and safe areas, the status bar and the home bar. */
-export function Device({ theme, children }) {
-  const scale = useFit();
+/**
+ * The protection's Live Activity in the Dynamic Island, as Lorenzo built it: a quiet shield while it checks,
+ * expanding over the page with a warning when a seller isn't on the Ministry of Health's list.
+ */
+function Island({ activity }) {
+  if (!activity) return null;
+  const { status, expanded } = activity;
+  const style = expanded
+    ? { top: 33, left: 33, width: 384, height: 'auto', borderRadius: 44, padding: '16px 22px 18px' }
+    : { top: 37, left: status === 'illegal' ? 122 : 132, width: status === 'illegal' ? 206 : 186, height: 36, borderRadius: 18, padding: '0 14px' };
+  const symbol =
+    status === 'checking' ? (
+      <span className="island-spinner" aria-label="Checking the Ministry of Health's list" />
+    ) : status === 'illegal' ? (
+      <Warning size={expanded ? 30 : 19} weight="fill" color="#ff453a" />
+    ) : status === 'authorised' ? (
+      <SealCheck size={19} weight="fill" color="#30d158" />
+    ) : (
+      <span style={{ color: '#30d158', display: 'flex' }}>
+        <HalfShield size={19} />
+      </span>
+    );
+  return (
+    <div className={`island-activity ${expanded ? 'expanded' : ''}`} style={style} aria-live="polite">
+      {expanded ? (
+        <>
+          <div className="island-head">
+            {symbol}
+            <span>{activity.title}</span>
+          </div>
+          {activity.seller && <div className="island-seller">{activity.seller}</div>}
+          <div className="island-detail">{activity.detail}</div>
+          <div className="island-advice">{careAdvice}</div>
+        </>
+      ) : (
+        <span className="island-compact">
+          {symbol}
+          {status === 'illegal' && <b style={{ marginLeft: 'auto', color: '#ff453a', fontSize: 12 }}>Illegal</b>}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** An iPhone 18 Pro around the app: its screen and safe areas, the status bar, the Dynamic Island and the home bar. */
+export function Device({ theme = 'light', scale: fixedScale, activity, children }) {
+  const windowScale = useWindowFit();
+  const scale = fixedScale ?? windowScale;
   const ink = theme === 'dark' ? '#fff' : '#000';
   return (
-    <div style={{ width: width * scale, height: height * scale }}>
-      <div className="device" style={{ width, height, transform: `scale(${scale})` }}>
+    <div style={{ width: deviceSize.width * scale, height: deviceSize.height * scale }}>
+      <div className="device" style={{ width: deviceSize.width, height: deviceSize.height, transform: `scale(${scale})` }}>
         <div
           className="device-screen"
           style={{ left: screen.left, top: screen.top, width: screen.width, height: screen.height, borderRadius: screen.radius, '--safe-top': '62px', '--safe-bottom': '34px' }}
@@ -56,6 +104,7 @@ export function Device({ theme, children }) {
           {!frame && <div className="island" />}
         </div>
         {frame ? <img className="device-frame" src={frame} alt="" draggable="false" /> : <div className="device-frame drawn" />}
+        <Island activity={activity} />
       </div>
     </div>
   );

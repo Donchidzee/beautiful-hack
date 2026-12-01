@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { careAdvice, loadJSON, normalize } from '../logic/content.js';
+import { useEffect, useState } from 'react';
+import { loadJSON, normalize } from '../logic/content.js';
 import { journeyFacts } from '../logic/journey.js';
 import { AssistantView } from './Assistant.jsx';
 import { Dock } from './Dock.jsx';
@@ -8,13 +8,12 @@ import { ProtectionView } from './Protection.jsx';
 import { ProfileSheet, WelcomeSheet } from './Sheets.jsx';
 import { useAssistant, useHeight, useProtection, useTrials } from './state.js';
 import { TrialsView } from './Trials.jsx';
-import { HalfShield } from './ui.jsx';
 import './theme.css';
 
 /**
  * FarmacoSicuro's three tabs over one bottom dock, as in the iPhone app: the assistant above the medicine the person
  * is waiting for, the clinical trial map, and the protection. The simulator around it sets the theme, the sample's
- * step, the profile, the location and the alerts.
+ * step, the profile, the location, and receives the Dynamic Island's Live Activity.
  */
 export default function FarmacoApp({ sim }) {
   const [content, setContent] = useState(null);
@@ -31,22 +30,13 @@ function App({ content, sim }) {
   const [tab, setTab] = useState(sim.initialTab ?? 'treatment');
   const [isJourneyShown, setJourneyShown] = useState(false);
   const [isProfileShown, setProfileShown] = useState(false);
-  const [banner, setBanner] = useState(null);
   const [dockRef, dockHeight] = useHeight();
 
   const trials = useTrials(content);
   const assistant = useAssistant(content, sim.locate);
-  const notify = useCallback((threat) => {
-    setBanner(threat);
-    setTimeout(() => setBanner((current) => (current === threat ? null : current)), 6000);
-  }, []);
-  const protection = useProtection(notify);
+  const protection = useProtection(sim.onActivity);
   const facts = journeyFacts(content, sim.stage);
   const { profile } = sim;
-
-  useEffect(() => {
-    if (sim.alertSignal) protection.simulate();
-  }, [sim.alertSignal]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const showMap = (illness) => {
     const isTheirs = normalize(illness) === normalize(profile.illness ?? '');
@@ -86,29 +76,6 @@ function App({ content, sim }) {
       <ProfileSheet open={isProfileShown} onClose={() => setProfileShown(false)} profile={profile} onSave={sim.setProfile} content={content} />
       <WelcomeSheet open={sim.isWelcomeShown} onClose={() => sim.setWelcomeShown(false)} />
 
-      <button
-        className={`banner glass ${banner ? 'shown' : ''}`}
-        onClick={() => {
-          setBanner(null);
-          setTab('protection');
-        }}
-      >
-        <span className="app-icon">
-          <HalfShield size={22} />
-        </span>
-        <span style={{ flex: 1 }}>
-          <span className="footnote secondary" style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span>FARMACOSICURO</span>
-            <span>now</span>
-          </span>
-          <span className="subheadline bold" style={{ display: 'block' }}>
-            {banner?.title}
-          </span>
-          <span className="subheadline" style={{ display: 'block' }}>
-            {banner && `${banner.detail} ${careAdvice}`}
-          </span>
-        </span>
-      </button>
     </div>
   );
 }
