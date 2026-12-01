@@ -1,9 +1,17 @@
 import SwiftUI
 
-/// The breathing rhythm: 4 seconds in, 6 out (about 6 breaths a minute, a pace often used to calm down).
+extension Color {
+    /// Text on the light calm ground: a deep teal ink, strong contrast without black.
+    static let inchiostro = Color(red: 0.06, green: 0.23, blue: 0.27)
+}
+
+/// The breathing rhythm shared by every calm animation: 4 seconds in, 6 out (about 6 breaths a minute).
+/// All views read the same clock, so the background, the road and Tappa breathe together.
 enum Respiro {
     static let inspira = 4.0, espira = 6.0
     static var ciclo: Double { inspira + espira }
+    static var adesso: Double { Date.now.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 10_000) }
+    static func tempo(_ d: Date) -> Double { d.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 10_000) }
     /// 0 = empty lungs, 1 = full, eased so the change never feels sudden.
     static func valore(_ t: Double) -> Double {
         let p = t.truncatingRemainder(dividingBy: ciclo)
@@ -13,22 +21,19 @@ enum Respiro {
     static func staInspirando(_ t: Double) -> Bool { t.truncatingRemainder(dividingBy: ciclo) < inspira }
 }
 
-/// The calm, moving background (Metal shader). With «Riduci movimento» it becomes a still gradient.
+/// The calm, moving background (Metal). With «Riduci movimento» it becomes a still gradient.
 struct CalmaSfondo: View {
     @Environment(\.accessibilityReduceMotion) private var riduciMovimento
-    private let inizio = Date()
-
     var body: some View {
         Group {
             if riduciMovimento {
-                LinearGradient(colors: [Color(red: 0.05, green: 0.42, blue: 0.37), Color(red: 0.04, green: 0.20, blue: 0.24)],
+                LinearGradient(colors: [Color(red: 0.80, green: 0.91, blue: 0.98), Color(red: 0.66, green: 0.91, blue: 0.88)],
                                startPoint: .top, endPoint: .bottom)
             } else {
                 TimelineView(.animation) { ctx in
-                    let t = ctx.date.timeIntervalSince(inizio)
+                    let t = Respiro.tempo(ctx.date)
                     GeometryReader { g in
-                        Rectangle()
-                            .fill(.black)
+                        Rectangle().fill(.black)
                             .colorEffect(ShaderLibrary.calma(.float2(g.size), .float(Float(t)), .float(Float(Respiro.valore(t)))))
                     }
                 }
@@ -39,71 +44,127 @@ struct CalmaSfondo: View {
     }
 }
 
-/// «Respira con Tappa»: a quiet minute for whoever is waiting, scared or tired. Not a therapy: a pause,
-/// and the number of people who are there to listen.
+/// Tappa drawn in Metal: breathes with the screen, floats, blinks, looks around slowly; smiling eyes for good news.
+struct TappaViva: View {
+    var felice = false
+    @Environment(\.accessibilityReduceMotion) private var riduciMovimento
+
+    var body: some View {
+        TimelineView(.animation(paused: riduciMovimento)) { ctx in
+            let t = Respiro.tempo(ctx.date)
+            GeometryReader { g in
+                Rectangle().fill(.white)
+                    .colorEffect(ShaderLibrary.tappaViva(.float2(g.size), .float(Float(t)),
+                                                         .float(riduciMovimento ? 0.5 : Float(Respiro.valore(t))),
+                                                         .float(felice ? 1 : 0), .float(riduciMovimento ? 0 : 1)))
+            }
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .accessibilityElement()
+        .accessibilityLabel("Tappa")
+    }
+}
+
+/// Where the eyes look, eased: 0.9 s from where they were to where they now look. Shared by the eyes and the screen.
+@MainActor final class Sguardo: ObservableObject {
+    private var da = CGPoint.zero, verso = CGPoint.zero, cambiato = Date.distantPast
+    func dove(_ ora: Date) -> CGPoint {
+        let k = min(1, max(0, ora.timeIntervalSince(cambiato) / 0.9)), e = 0.5 - 0.5 * cos(.pi * k)
+        return CGPoint(x: da.x + (verso.x - da.x) * e, y: da.y + (verso.y - da.y) * e)
+    }
+    func guarda(_ punto: CGPoint) { let ora = Date.now; da = dove(ora); verso = punto; cambiato = ora }
+    /// The whole screen guides the eyes: they follow the finger, then come back to you.
+    func seguiDito(in area: CGSize) -> some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged { [weak self] v in
+                self?.guarda(CGPoint(x: max(-1, min(1, v.location.x / area.width * 2 - 1)), y: max(-1, min(1, v.location.y / area.height * 2 - 1))))
+            }
+            .onEnded { [weak self] _ in DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { self?.guarda(.zero) } }
+    }
+}
+
+/// Two small eyes that keep you company: they blink like a person, rest on you, and turn toward your finger.
+struct OcchiView: View {
+    @ObservedObject var sguardo: Sguardo
+    @Environment(\.accessibilityReduceMotion) private var riduciMovimento
+
+    var body: some View {
+        GeometryReader { g in
+            TimelineView(.animation(paused: riduciMovimento)) { ctx in
+                let t = Respiro.tempo(ctx.date)
+                let s = sguardo.dove(ctx.date)
+                Rectangle().fill(.white)
+                    .colorEffect(ShaderLibrary.occhi(.float2(g.size), .float(Float(t)),
+                                                     .float(riduciMovimento ? 0.5 : Float(Respiro.valore(t))),
+                                                     .float2(Float(s.x), Float(s.y)), .float(riduciMovimento ? 0 : 1)))
+            }
+        }
+        .aspectRatio(1.7, contentMode: .fit)
+        .accessibilityElement()
+        .accessibilityLabel("Gli occhi di Tappa, qui con te")
+    }
+}
+
+/// «Respira con Tappa»: only Tappa, the breath, and one quiet line for whoever needs a person.
 struct RespiraView: View {
     @Environment(\.dismiss) private var chiudi
     @Environment(\.accessibilityReduceMotion) private var riduciMovimento
-    private let inizio = Date()
+    @State private var aiuto = false
 
     var body: some View {
+        GeometryReader { area in
         ZStack {
             CalmaSfondo()
-            VStack(spacing: 24) {
+            VStack(spacing: 0) {
                 HStack {
                     Spacer()
-                    Button("Chiudi") { chiudi() }
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 16).padding(.vertical, 10)
-                        .background(.white.opacity(0.18), in: Capsule())
+                    Button { chiudi() } label: { Image(systemName: "xmark").font(.headline) }
+                        .buttonStyle(.plain).foregroundStyle(Color.inchiostro)
+                        .frame(width: 44, height: 44).background(.white.opacity(0.55), in: Circle())
+                        .accessibilityLabel("Chiudi")
                 }
                 Spacer()
-                if riduciMovimento {
-                    MascotteView(umore: .attesa).frame(width: 130, height: 130)
-                    Text("Inspira piano per 4 secondi,\npoi espira per 6.")
-                        .font(.title2.weight(.semibold)).multilineTextAlignment(.center).foregroundStyle(.white)
-                } else {
-                    TimelineView(.animation) { ctx in
-                        let t = ctx.date.timeIntervalSince(inizio)
-                        let r = Respiro.valore(t)
-                        VStack(spacing: 28) {
-                            MascotteView(umore: .attesa)
-                                .frame(width: 130, height: 130)
-                                .scaleEffect(0.88 + 0.18 * r)
-                            Text(Respiro.staInspirando(t) ? "Inspira…" : "Espira…")
-                                .font(.system(size: 40, weight: .semibold, design: .rounded))
-                                .foregroundStyle(.white)
-                                .contentTransition(.opacity)
-                                .animation(.easeInOut(duration: 0.8), value: Respiro.staInspirando(t))
-                                // A soft tap at each turn of the breath, so you can follow it with closed eyes.
-                                .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.5), trigger: Respiro.staInspirando(t))
+                OcchiView(sguardo: sguardo).frame(width: 150)
+                TimelineView(.animation(paused: riduciMovimento)) { ctx in
+                    let t = Respiro.tempo(ctx.date)
+                    let dentro = riduciMovimento || Respiro.staInspirando(t)
+                    Text(riduciMovimento ? "Inspira per 4 secondi,\nespira per 6." : (dentro ? "Inspira…" : "Espira…"))
+                        .font(.system(size: riduciMovimento ? 28 : 42, weight: .semibold, design: .rounded))
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(Color.inchiostro)
+                        .contentTransition(.opacity)
+                        .animation(.easeInOut(duration: 1.2), value: dentro)
+                        .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.45), trigger: dentro)
+                        .padding(.top, 28)
+                        .accessibilityLabel("Respira con Tappa: inspira per 4 secondi, espira per 6.")
+                }
+                Spacer()
+                if aiuto {
+                    VStack(spacing: 10) {
+                        Link(destination: URL(string: "tel:+390223272327")!) {
+                            Label("Telefono Amico · 02 2327 2327", systemImage: "phone.fill").frame(maxWidth: .infinity, minHeight: 50)
                         }
+                        .buttonStyle(.borderedProminent).tint(Color.tappaCorpo)
+                        Text("Ti ascolta una persona, tutti i giorni dalle 9 a mezzanotte.").font(.footnote).foregroundStyle(Color.inchiostro.opacity(0.8))
+                        Link(destination: URL(string: "tel:112")!) {
+                            Label("In emergenza: 112", systemImage: "staroflife.fill").frame(maxWidth: .infinity, minHeight: 44)
+                        }
+                        .buttonStyle(.bordered).tint(Color.inchiostro)
                     }
-                    .accessibilityElement()
-                    .accessibilityLabel("Respira con Tappa: inspira per 4 secondi, espira per 6.")
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+                } else {
+                    Button { withAnimation(.easeInOut(duration: 0.6)) { aiuto = true } } label: {
+                        Text("Vuoi parlare con qualcuno?").font(.body.weight(.medium)).frame(minHeight: 44)
+                    }
+                    .buttonStyle(.plain).foregroundStyle(Color.inchiostro.opacity(0.85))
                 }
-                Text("Fai qualche respiro con Tappa.\nNon c'è fretta.")
-                    .font(.title3).multilineTextAlignment(.center).foregroundStyle(.white.opacity(0.9))
-                Spacer()
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Hai bisogno di parlare con qualcuno?").font(.headline)
-                    Link(destination: URL(string: "tel:+390223272327")!) {
-                        Label("Telefono Amico · 02 2327 2327", systemImage: "phone.fill").font(.body.weight(.semibold))
-                    }
-                    .tint(Color.tappaCorpoChiaro)
-                    Text("Ti ascolta una persona, tutti i giorni dalle 9 a mezzanotte.").font(.footnote).foregroundStyle(.secondary)
-                    Link(destination: URL(string: "tel:112")!) {
-                        Label("In emergenza chiama il 112", systemImage: "staroflife.fill").font(.body.weight(.semibold))
-                    }
-                    .tint(.red)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(18)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22))
             }
-            .padding(20)
+            .padding(24)
         }
-        .preferredColorScheme(.dark)
+        .contentShape(Rectangle())
+        .simultaneousGesture(sguardo.seguiDito(in: area.size))
+        }
+        .preferredColorScheme(.light)
     }
+    @StateObject private var sguardo = Sguardo()
 }
