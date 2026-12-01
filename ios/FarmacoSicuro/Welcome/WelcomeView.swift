@@ -7,7 +7,22 @@ struct WelcomeView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var symbolSize = 64
 
     var body: some View {
-        VStack(spacing: 40) {
+        ScrollView {
+            content
+                .padding(.horizontal, 32)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaBar(edge: .bottom) {
+            PrimaryButton(title: "Continue") {
+                dismiss()
+            }
+            .padding(.horizontal, 32)
+            .padding(.bottom, 16)
+        }
+    }
+
+    private var content: some View {
+        VStack(spacing: 32) {
             VStack(spacing: 12) {
                 Image(systemName: "shield.lefthalf.filled")
                     .font(.system(size: symbolSize))
@@ -15,39 +30,37 @@ struct WelcomeView: View {
                     .accessibilityHidden(true)
                 Text("FarmacoSicuro")
                     .font(.largeTitle.bold())
-                Text("Warns you before you buy medicine from an illegal seller.")
+                Text("Follows the medicine you're waiting for, and warns you before you buy from an illegal seller.")
                     .font(.title3)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
-            .padding(.top, 48)
+            .padding(.top, 36)
 
             VStack(alignment: .leading, spacing: 28) {
                 WelcomeRow(
-                    symbolName: "iphone",
-                    title: "Sees What You See",
-                    detail: "Reads shops and ads on screen, in any app. Nothing leaves your iPhone."
+                    symbolName: "pills",
+                    title: "Follows Your Treatment",
+                    detail: "Shows where a new medicine is on its way to you, from the studies to your doctor."
+                )
+                WelcomeRow(
+                    symbolName: "map",
+                    title: "Finds Clinical Trials",
+                    detail: "Shows where your illness is studied, from the official European and US registries."
+                )
+                WelcomeRow(
+                    symbolName: "bubble.left.and.text.bubble.right",
+                    title: "Answers From Official Sources",
+                    detail: "Ask anything about a new treatment. Your doctor always has the last word."
                 )
                 WelcomeRow(
                     symbolName: "checkmark.shield",
-                    title: "Checks the Official Lists",
-                    detail: "Compares every seller with the lists from AIFA and the Italian Ministry of Health."
-                )
-                WelcomeRow(
-                    symbolName: "exclamationmark.bubble",
                     title: "Stops Illegal Sites",
-                    detail: "If a seller is illegal, you get an alert, and Safari won't open the site."
+                    detail: "Checks shops and ads in any app against the official lists, and warns you before you buy."
                 )
-            }
-
-            Spacer()
-
-            PrimaryButton(title: "Continue") {
-                dismiss()
             }
         }
-        .padding(.horizontal, 32)
-        .padding(.bottom, 16)
+        .padding(.bottom, 24)
     }
 }
 

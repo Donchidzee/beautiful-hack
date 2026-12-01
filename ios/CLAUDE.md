@@ -13,7 +13,7 @@ An iPhone app for Beautiful Hack 2026, December 1, «Cure più veloci e sicure»
 ## The Rules
 | Rule | What it means here |
 |------|--------------------|
-| **1. Non commerciali**: «niente modelli di business, pubblicità, vendita, intermediazione o raccolta dati a fini di marketing» | No ads, purchases, subscriptions, accounts, analytics or tracking. Nothing leaves the iPhone |
+| **1. Non commerciali**: «niente modelli di business, pubblicità, vendita, intermediazione o raccolta dati a fini di marketing» | No ads, purchases, subscriptions, accounts, analytics or tracking. Nothing about the person leaves the iPhone: the trial search sends only the illness's English name to the public registries |
 | **2. Senza marchi**: «nessuna promozione di aziende, prodotti o brand, inclusi promotori e partner. Nessun nome commerciale di farmaci o prodotti sanitari» | Name a medicine by its active ingredient, never its trade name. Never name a company, product, brand, promoter or partner |
 | **3. Open source**: «il codice va pubblicato su GitHub con una licenza che esclude l'uso commerciale» | The repo is public on GitHub before the 16:00 submission, under a licence that excludes commercial use |
 | **4. Nel rispetto delle regole**: «non aiutano ad aggirare le valutazioni di sicurezza ed efficacia né a ottenere farmaci non autorizzati o senza ricetta» | Explain why a sale is illegal, never how to get around it. Never help get a prescription medicine without a prescription |
