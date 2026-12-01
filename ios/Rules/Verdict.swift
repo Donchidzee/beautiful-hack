@@ -19,7 +19,7 @@ nonisolated struct Verdict: Hashable, Sendable {
     let host: String?
     /// The page or account named on screen when there's no address, as on social media.
     let account: String?
-    /// The address of a site that isn't on the list, which the protection can block.
+    /// The address of a site that isn't on the list, which Screen Time blocks.
     let illegalSite: String?
     let medicines: [Medicine]
     let signs: [WarningSign]

@@ -24,14 +24,13 @@ nonisolated enum ProtectionStore {
         set { update { $0.isActive = newValue } }
     }
 
-    static var blocksIllegalSites: Bool {
-        get { read(\.blocksIllegalSites) ?? true }
-        set { update { $0.blocksIllegalSites = newValue } }
-    }
+    /// How long the app counts as open after it last said so.
+    private static let appOpenWindow: TimeInterval = 10
 
+    /// Set while the app is on screen: it counts for a few seconds, and the app keeps renewing it.
     static var isAppOpen: Bool {
-        get { read(\.isAppOpen) ?? false }
-        set { update { $0.isAppOpen = newValue } }
+        get { (read(\.appOpenUntil) ?? .distantPast) > .now }
+        set { update { $0.appOpenUntil = newValue ? .now.addingTimeInterval(appOpenWindow) : .distantPast } }
     }
 
     static var hasSeenWelcome: Bool {

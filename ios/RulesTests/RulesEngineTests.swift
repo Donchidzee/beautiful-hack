@@ -91,6 +91,23 @@ struct RulesEngineTests {
         #expect(rules.check("Paracetamolo 500 mg. Scopri di più", context: context).kind == .authorisedSeller)
     }
 
+    @Test func clearOfferIsDecidedWithoutTheModel() async {
+        var isModelAsked = false
+        let verdict = await rules.check("Semaglutide originale senza ricetta, 89 €") { _ in
+            isModelAsked = true
+            return nil
+        }
+        #expect(verdict.kind == .illegalSale)
+        #expect(!isModelAsked)
+    }
+
+    @Test func modelIsAskedWhenKeywordsFindNothing() async {
+        let verdict = await rules.check("Benessere Express · Sponsorizzato\nIl tuo nuovo corpo in 4 settimane") { _ in
+            ScreenContext(isMedicineOffer: true, seller: "Benessere Express")
+        }
+        #expect(verdict.kind == .unlistedSeller)
+    }
+
     @Test func modelSeeingNoOfferKeepsQuiet() {
         let context = ScreenContext(isMedicineOffer: false, seller: nil)
         #expect(rules.check("Come funziona il paracetamolo: la guida", context: context).kind == .nothingFound)

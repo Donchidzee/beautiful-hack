@@ -12,11 +12,14 @@ actor FrameReader {
     private static let interval = Duration.seconds(1.5)
     /// The same warning for the same site isn't repeated within this time.
     private static let quietPeriod = Duration.seconds(60)
+    /// How long the warning stays in the Dynamic Island before it goes back to the quiet shield.
+    private static let warningTime = Duration.seconds(30)
 
     private nonisolated let schedule = Mutex(Schedule())
     private let log = Logger(subsystem: "com.lorenzomatrullo.FarmacoSicuro", category: "ScreenReader")
     private var lastText = ""
     private var lastWarnings: [String: ContinuousClock.Instant] = [:]
+    private var quietTask: Task<Void, Never>?
 
     /// Keeps a frame only when no other is being read and the interval has passed: the rest are dropped.
     nonisolated func claimFrame() -> Bool {
@@ -36,9 +39,9 @@ actor FrameReader {
             let text = try await TextRecognizer.read(frame)
             guard !text.isEmpty, text != lastText else { return }
             lastText = text
-            // The model reads the context first; the official lists then decide on the seller it found.
-            let context = await ContextReader.read(text)
-            await report(RulesEngine.shared.check(text, context: context)) {
+            // Keywords first, the model when they find nothing; the official lists then judge the seller.
+            let verdict = await RulesEngine.shared.check(text) { await ContextReader.read($0) }
+            await report(verdict) {
                 Screenshot.jpeg(of: frame)
             }
         } catch {
@@ -46,20 +49,19 @@ actor FrameReader {
         }
     }
 
-    /// Saves a threat with a screenshot taken only then, blocks its site and alerts.
-    /// A seller on the list gets a quiet note instead.
+    /// Blocks the site, warns at the top of the screen, and saves the threat with a screenshot taken only then.
+    /// A seller on the list shows nothing.
     private func report(_ verdict: Verdict, screenshot: () -> Data?) async {
-        guard let status = ProtectionStatus(verdict), isNew("\(verdict.seller ?? "")|\(status.rawValue)") else { return }
-        guard status.isWarning else {
-            let body = verdict.seller.map { "\($0) · \(verdict.explanation)" } ?? verdict.explanation
-            await ThreatNotification.postAuthorised(title: verdict.title, body: body)
-            return
-        }
-        let threat = SavedThreat(verdict: verdict, screenshot: screenshot())
-        let id = threat.id
-        ProtectionStore.save(threat)
+        guard let status = ProtectionStatus(verdict), status.isWarning, isNew("\(verdict.seller ?? "")|\(status.rawValue)") else { return }
+        ProtectionStore.save(SavedThreat(verdict: verdict, screenshot: screenshot()))
         SiteBlocker.update()
-        await ThreatNotification.post(title: verdict.title, body: "\(verdict.explanation) \(CareAdvice.text)", threat: id)
+        await ProtectionActivity.warn(title: verdict.title, seller: verdict.seller, detail: verdict.explanation)
+        quietTask?.cancel()
+        quietTask = Task {
+            try? await Task.sleep(for: Self.warningTime)
+            guard !Task.isCancelled else { return }
+            await ProtectionActivity.start()
+        }
     }
 
     private func isNew(_ warning: String) -> Bool {

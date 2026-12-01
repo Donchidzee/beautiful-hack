@@ -9,6 +9,14 @@ nonisolated struct RulesEngine: Sendable {
 
     let lists: OfficialLists
 
+    /// Keywords first: a clear offer is decided at once, and the model is asked only when the keywords find nothing,
+    /// such as an ad with no medicine named.
+    func check(_ text: String, reading: (String) async -> ScreenContext?) async -> Verdict {
+        let quick = check(text)
+        guard quick.kind == .nothingFound else { return quick }
+        return check(text, context: await reading(text))
+    }
+
     /// Checks the screen's text, with what the on-device model read in it when it's available.
     func check(_ text: String, context: ScreenContext? = nil) -> Verdict {
         let screen = ScreenText(text)
