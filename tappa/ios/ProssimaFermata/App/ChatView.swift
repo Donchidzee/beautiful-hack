@@ -75,7 +75,7 @@ struct ChatView: View {
                 }
                 if chatbot.contenuti.suggerimenti.count > 2 {
                     Button(altre ? "Meno domande" : "Altre domande") { withAnimation(.easeInOut(duration: 0.5)) { altre.toggle() } }
-                        .font(.body.weight(.semibold)).foregroundStyle(Tavolozza.lavanda.accento).frame(minHeight: 44)
+                        .font(.body.weight(.semibold)).foregroundStyle(Color.tappaCorpo).frame(minHeight: 44)
                         .entrata(5)
                 }
             }
@@ -157,7 +157,7 @@ struct ChatView: View {
                 Button(action: invia) {
                     Image(systemName: "arrow.up").font(.title2.bold()).foregroundStyle(.white)
                         .frame(width: 54, height: 54)
-                        .background(Circle().fill(vuoto ? Color.inchiostro.opacity(0.25) : Tavolozza.lavanda.accento))
+                        .background(Circle().fill(vuoto ? Color.inchiostro.opacity(0.25) : Color.tappaCorpo))
                 }
                 .buttonStyle(PressioneCalma())
                 .disabled(vuoto)
@@ -187,7 +187,7 @@ private struct DomandaGrande: View {
         Button(action: azione) {
             HStack(spacing: 14) {
                 Image(systemName: icona).font(.title3.weight(.semibold))
-                    .foregroundStyle(principale ? .white : Tavolozza.lavanda.accento)
+                    .foregroundStyle(principale ? .white : Color.tappaCorpo)
                     .frame(width: 30)
                 Text(testo).font(.title3.weight(principale ? .bold : .regular)).multilineTextAlignment(.leading)
                     .foregroundStyle(principale ? .white : Color.inchiostro)

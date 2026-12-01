@@ -2,23 +2,25 @@ import SwiftUI
 
 // MARK: - Pastel worlds and liquid glass
 
-/// Each part of the app has its own pastel world: three colours for the aurora and an accent for buttons, glass tint
-/// and the top half of the capsule eyes. Text stays deep-teal ink everywhere.
+/// The calm ground's colours: three for the aurora and one accent (buttons, glass tint, the eyes, the road).
+/// Text stays deep-teal ink everywhere.
 struct Tavolozza: Equatable {
     let c1: Color, c2: Color, c3: Color, accento: Color
     private static func rgb(_ r: Double, _ g: Double, _ b: Double) -> Color { Color(red: r, green: g, blue: b) }
-    /// La tua cura: mint and aqua.
-    static let menta = Tavolozza(c1: rgb(0.80, 0.92, 0.98), c2: rgb(0.84, 0.96, 0.90), c3: rgb(0.58, 0.88, 0.86), accento: rgb(0.05, 0.49, 0.40))
-    /// Il viaggio: peach, apricot and rose.
-    static let pesca = Tavolozza(c1: rgb(1.00, 0.91, 0.86), c2: rgb(1.00, 0.86, 0.84), c3: rgb(0.99, 0.80, 0.66), accento: rgb(0.76, 0.33, 0.27))
-    /// Domande: lavender and periwinkle.
-    static let lavanda = Tavolozza(c1: rgb(0.90, 0.89, 0.99), c2: rgb(0.85, 0.89, 1.00), c3: rgb(0.80, 0.76, 0.96), accento: rgb(0.38, 0.32, 0.70))
-    /// Studi: sky and aqua.
-    static let cielo = Tavolozza(c1: rgb(0.83, 0.92, 1.00), c2: rgb(0.79, 0.94, 0.96), c3: rgb(0.66, 0.84, 0.98), accento: rgb(0.10, 0.40, 0.66))
-    /// Respira: aqua and lavender.
-    static let acqua = Tavolozza(c1: rgb(0.81, 0.95, 0.95), c2: rgb(0.87, 0.90, 0.99), c3: rgb(0.62, 0.90, 0.88), accento: rgb(0.05, 0.49, 0.40))
-    /// Benvenuto: blush, peach and mint.
-    static let alba = Tavolozza(c1: rgb(1.00, 0.91, 0.91), c2: rgb(0.86, 0.96, 0.91), c3: rgb(1.00, 0.88, 0.79), accento: rgb(0.05, 0.49, 0.40))
+    /// One calm family everywhere: mint, aqua and soft blue, the same teal accent. Sections differ only by a hint.
+    private static let teal = rgb(0.05, 0.49, 0.40)
+    /// La tua cura
+    static let menta = Tavolozza(c1: rgb(0.80, 0.92, 0.98), c2: rgb(0.84, 0.96, 0.90), c3: rgb(0.58, 0.88, 0.86), accento: teal)
+    /// Il viaggio: a touch more aqua
+    static let pesca = Tavolozza(c1: rgb(0.83, 0.95, 0.95), c2: rgb(0.80, 0.92, 0.98), c3: rgb(0.60, 0.89, 0.85), accento: teal)
+    /// Domande: a touch more blue
+    static let lavanda = Tavolozza(c1: rgb(0.81, 0.90, 0.99), c2: rgb(0.84, 0.95, 0.93), c3: rgb(0.64, 0.86, 0.91), accento: teal)
+    /// Studi
+    static let cielo = Tavolozza(c1: rgb(0.80, 0.91, 0.99), c2: rgb(0.83, 0.95, 0.92), c3: rgb(0.62, 0.86, 0.89), accento: teal)
+    /// Respira
+    static let acqua = Tavolozza(c1: rgb(0.81, 0.95, 0.95), c2: rgb(0.82, 0.91, 0.98), c3: rgb(0.62, 0.90, 0.88), accento: teal)
+    /// Benvenuto
+    static let alba = Tavolozza(c1: rgb(0.85, 0.95, 0.93), c2: rgb(0.81, 0.92, 0.98), c3: rgb(0.60, 0.88, 0.86), accento: teal)
 }
 private struct ChiaveTavolozza: EnvironmentKey { static let defaultValue = Tavolozza.menta }
 extension EnvironmentValues {
