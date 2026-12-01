@@ -12,6 +12,8 @@ final class Protection {
     /// Every threat the screen reader saved, newest first.
     private(set) var alerts = ProtectionStore.threats(ProtectionAlert.init)
     private(set) var threatsFlagged = ProtectionStore.threatsFlagged
+    /// Reports on their way to AIFA, so none is sent twice.
+    private var sendingIDs: Set<UUID> = []
     /// The warning shows in the Dynamic Island, so Live Activities must be on.
     private(set) var liveActivitiesAllowed = ActivityAuthorizationInfo().areActivitiesEnabled
     /// Blocking illegal sites needs Screen Time.
@@ -26,6 +28,10 @@ final class Protection {
         guard isActive else { return 0 }
         let met = ProtectionRequirement.allCases.filter(isMet)
         return Double(met.count) / Double(ProtectionRequirement.allCases.count)
+    }
+
+    var reportsSent: Int {
+        alerts.count { $0.reportNumber != nil }
     }
 
     var recentAlerts: [ProtectionAlert] {
@@ -46,9 +52,13 @@ final class Protection {
 
     /// Follows the screen reader for as long as the view is shown.
     func follow() async {
+        // The content filter skips the Ministry's sellers: it reads them from the app group, not from the app.
+        SiteList.authorised.write(RulesEngine.shared.lists.sellers)
         refresh()
+        await sendReports()
         for await _ in ProtectionStore.changes() {
             refresh()
+            await sendReports()
         }
     }
 
@@ -71,12 +81,6 @@ final class Protection {
         await ProtectionActivity.start()
     }
 
-    /// A threat just saved, read fresh for its AIFA report.
-    func alert(_ id: UUID) -> ProtectionAlert? {
-        refresh()
-        return alerts.first { $0.id == id }
-    }
-
     /// Takes a threat off the history, which unblocks its site.
     func delete(_ alert: ProtectionAlert) {
         ProtectionStore.delete(alert.id)
@@ -89,14 +93,20 @@ final class Protection {
         delete(alert)
     }
 
-    /// Asks the history, not the alert: a detail screen keeps the alert it opened with.
-    func isReported(_ alert: ProtectionAlert) -> Bool {
-        alerts.first { $0.id == alert.id }?.isReported ?? alert.isReported
+    /// The alert as the history has it now: a detail screen keeps the one it opened with.
+    func current(_ alert: ProtectionAlert) -> ProtectionAlert {
+        alerts.first { $0.id == alert.id } ?? alert
     }
 
-    func markReported(_ alert: ProtectionAlert) {
-        ProtectionStore.markReported(alert.id)
-        refresh()
+    /// Sends every new threat to AIFA on its own, filled in like the official form.
+    private func sendReports() async {
+        let reporter = ProtectionStore.reporter
+        for alert in alerts where alert.reportNumber == nil && !sendingIDs.contains(alert.id) {
+            sendingIDs.insert(alert.id)
+            let number = await AIFASubmission.send(AIFAReport(alert: alert, reporter: reporter))
+            ProtectionStore.markReported(alert.id, number: number)
+            sendingIDs.remove(alert.id)
+        }
     }
 
     func clearAlerts() {

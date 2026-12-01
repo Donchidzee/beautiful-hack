@@ -1,6 +1,6 @@
 #!/bin/sh
 # Checks each target in Swift 6, data races included, without building (never run xcodebuild).
-# Usage: sh scripts/check.sh [app|reader|activity|filter]   (no argument: all four)
+# Usage: sh scripts/check.sh [app|reader|activity|filter|rules]   (no argument: all five)
 set -eu
 cd "$(dirname "$0")/.."
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
@@ -37,10 +37,16 @@ filter() {
   check SiteFilter -application-extension $(find SiteFilter Shared -name '*.swift')
 }
 
+rules() {
+  # shellcheck disable=SC2046
+  check SiteRules -application-extension $(find SiteRules Shared -name '*.swift')
+}
+
 case "${1:-all}" in
   app) app ;;
   reader) reader ;;
   activity) activity ;;
   filter) filter ;;
-  *) app; reader; activity; filter ;;
+  rules) rules ;;
+  *) app; reader; activity; filter; rules ;;
 esac

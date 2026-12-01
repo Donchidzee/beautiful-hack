@@ -33,6 +33,11 @@ nonisolated enum ProtectionStore {
         set { update { $0.appOpenUntil = newValue ? .now.addingTimeInterval(appOpenWindow) : .distantPast } }
     }
 
+    static var isContentFilterOn: Bool {
+        get { read(\.isContentFilterOn) ?? false }
+        set { update { $0.isContentFilterOn = newValue } }
+    }
+
     static var hasSeenWelcome: Bool {
         get { read(\.hasSeenWelcome) ?? false }
         set { update { $0.hasSeenWelcome = newValue } }
@@ -65,9 +70,12 @@ nonisolated enum ProtectionStore {
         try? ModelContext(container).fetch(descriptor(for: threat)).first?.screenshot
     }
 
-    static func markReported(_ threat: UUID) {
+    static func markReported(_ threat: UUID, number: String) {
         write { context in
-            try context.fetch(descriptor(for: threat)).first?.isReported = true
+            guard let saved = try context.fetch(descriptor(for: threat)).first else { return }
+            saved.isReported = true
+            saved.reportNumber = number
+            saved.reportedAt = .now
         }
     }
 

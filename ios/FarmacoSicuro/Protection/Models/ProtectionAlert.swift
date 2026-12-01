@@ -14,7 +14,9 @@ nonisolated struct ProtectionAlert: Identifiable, Hashable, Sendable {
     /// The active ingredients on screen, never trade names.
     let medicines: [String]
     let signs: [WarningSign]
-    let isReported: Bool
+    /// The number AIFA gave the report, once it's sent.
+    let reportNumber: String?
+    let reportedAt: Date?
     /// A Test Alert: no real site, so its report never reaches AIFA.
     let isMadeUp: Bool
 
@@ -33,7 +35,8 @@ nonisolated struct ProtectionAlert: Identifiable, Hashable, Sendable {
         seller = threat.seller
         medicines = threat.medicines
         signs = threat.signs.compactMap(WarningSign.init(rawValue:))
-        isReported = threat.isReported
+        reportNumber = threat.reportNumber
+        reportedAt = threat.reportedAt
         isMadeUp = threat.isMadeUp
     }
 }

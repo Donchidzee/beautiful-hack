@@ -5,16 +5,13 @@ import SwiftUI
 struct ReportView: View {
     @Environment(\.dismiss) private var dismiss
 
-    let onSent: () -> Void
-
     @State private var report: AIFAReport
     @State private var previewURL: URL?
     @State private var mailAttachment: URL?
     @State private var isFailureShown = false
 
-    init(alert: ProtectionAlert, onSent: @escaping () -> Void) {
+    init(alert: ProtectionAlert) {
         _report = State(initialValue: AIFAReport(alert: alert, reporter: ProtectionStore.reporter))
-        self.onSent = onSent
     }
 
     private var isMailShown: Binding<Bool> {
@@ -132,7 +129,6 @@ struct ReportView: View {
     private func finish(isSent: Bool) {
         mailAttachment = nil
         guard isSent else { return }
-        onSent()
         dismiss()
     }
 

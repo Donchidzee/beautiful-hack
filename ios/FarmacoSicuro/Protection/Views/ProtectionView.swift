@@ -104,6 +104,12 @@ struct ProtectionView: View {
                     openArticle = .officialLists
                 }
                 SummaryChip(
+                    symbolName: "paperplane.fill",
+                    title: "Sent to AIFA",
+                    value: protection.reportsSent.formatted(),
+                    tint: .indigo
+                )
+                SummaryChip(
                     symbolName: "globe",
                     title: "Browse Safely",
                     value: "Open",

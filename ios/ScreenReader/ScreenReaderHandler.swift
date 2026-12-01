@@ -8,7 +8,7 @@ final class ScreenReaderHandler: RPBroadcastSampleHandler {
 
     override func broadcastStarted(withSetupInfo setupInfo: [String: NSObject]?) {
         ProtectionStore.isActive = true
-        _ = RulesEngine.shared
+        SiteList.authorised.write(RulesEngine.shared.lists.sellers)
         ContextReader.prewarm()
         Task { await ProtectionActivity.start() }
     }

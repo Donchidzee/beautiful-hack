@@ -3,8 +3,8 @@ import Foundation
 import ManagedSettings
 import os
 
-/// Blocks illegal sites twice: Screen Time shows the system's restricted page when a page loads,
-/// and the content filter drops every later request to the site, in any browser or app.
+/// Blocks illegal sites in any browser: the content filter shows a block page with a button to the Ministry's list,
+/// and Screen Time's restricted page takes over when the filter isn't running.
 nonisolated enum SiteBlocker {
     private static let log = Logger(subsystem: "com.lorenzomatrullo.FarmacoSicuro", category: "SiteBlocker")
 
@@ -30,8 +30,10 @@ nonisolated enum SiteBlocker {
     /// Blocks every illegal site in the history. Taking a threat off the history unblocks its site.
     static func update() {
         let sites = Set(ProtectionStore.threats(\.illegalSite))
-        BlockList.write(sites)
-        store.webContent.blockedByFilter = sites.isEmpty ? nil : .specific(Set(sites.map(WebDomain.init(domain:))))
+        SiteList.illegal.write(sites)
+        // Screen Time's page would show before the filter's, hiding its button.
+        let screenTimeSites = ProtectionStore.isContentFilterOn ? [] : sites
+        store.webContent.blockedByFilter = screenTimeSites.isEmpty ? nil : .specific(Set(screenTimeSites.map(WebDomain.init(domain:))))
         log.info("Blocking \(sites.count) sites, Screen Time \(isAllowed ? "allowed" : "not allowed", privacy: .public)")
     }
 }

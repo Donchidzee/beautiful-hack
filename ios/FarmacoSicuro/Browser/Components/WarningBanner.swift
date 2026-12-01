@@ -3,7 +3,6 @@ import SwiftUI
 /// The warning on the page: calm, but clear about who sells, what's wrong, and what to do.
 struct WarningBanner: View {
     let verdict: Verdict
-    let report: () -> Void
     let close: () -> Void
 
     var body: some View {
@@ -28,9 +27,9 @@ struct WarningBanner: View {
             Text(CareAdvice.text)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
-            Button("Report to AIFA", systemImage: "exclamationmark.bubble", action: report)
-                .buttonStyle(.bordered)
-                .tint(.red)
+            Label("Reported to AIFA for you", systemImage: "paperplane.fill")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
                 .padding(.top, 4)
         }
         .padding(16)
@@ -42,7 +41,6 @@ struct WarningBanner: View {
 #Preview {
     WarningBanner(
         verdict: Verdict(kind: .unlistedSeller, host: "pillole-veloci.example", account: nil, illegalSite: "pillole-veloci.example", medicines: [], signs: []),
-        report: {},
         close: {}
     )
     .padding()

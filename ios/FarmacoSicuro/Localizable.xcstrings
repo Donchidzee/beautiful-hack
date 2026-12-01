@@ -40,6 +40,9 @@
     "AIFA asks who's reporting, so it can contact you. FarmacoSicuro keeps these on your iPhone for next time." : {
 
     },
+    "AIFA Report" : {
+
+    },
     "All Threats" : {
 
     },
@@ -92,7 +95,7 @@
     "FarmacoSicuro filled in AIFA's official form for this threat. Check it, add your details, and send it." : {
 
     },
-    "FarmacoSicuro fills in AIFA's official form for you." : {
+    "FarmacoSicuro fills in AIFA's official form and sends it for you, so AIFA learns of every illegal site." : {
 
     },
     "FarmacoSicuro won't flag %@ again." : {
@@ -155,10 +158,13 @@
     "Reload" : {
 
     },
+    "Report Number" : {
+
+    },
     "Report to AIFA" : {
 
     },
-    "Reported to AIFA" : {
+    "Reported to AIFA for you" : {
 
     },
     "SCHEDA DI SEGNALAZIONE PER CASI SOSPETTI\nDI PRODOTTI CONTRAFFATTI E/O ILLEGALI" : {
@@ -177,6 +183,12 @@
 
     },
     "Send" : {
+
+    },
+    "Sending to AIFA" : {
+
+    },
+    "Sent to AIFA" : {
 
     },
     "Show All Threats" : {
@@ -216,6 +228,9 @@
 
     },
     "Use this if FarmacoSicuro flagged a safe site by mistake." : {
+
+    },
+    "View Report" : {
 
     },
     "Warns you before you buy medicine from an illegal seller." : {

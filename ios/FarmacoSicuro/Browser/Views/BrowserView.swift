@@ -10,7 +10,6 @@ struct BrowserView: View {
 
     @AppStorage("browserAddress") private var address = ""
     @State private var pageGuard = PageGuard()
-    @State private var alertToReport: ProtectionAlert?
     @FocusState private var isEditing: Bool
 
     var body: some View {
@@ -32,21 +31,12 @@ struct BrowserView: View {
             .onAppear {
                 pageGuard.open(address)
             }
-            .sheet(item: $alertToReport) { alert in
-                ReportView(alert: alert) {
-                    protection.markReported(alert)
-                }
-            }
     }
 
     @ViewBuilder
     private var warning: some View {
-        if case .warning(let verdict, let threat) = pageGuard.phase {
-            WarningBanner(
-                verdict: verdict,
-                report: { alertToReport = protection.alert(threat) },
-                close: pageGuard.dismiss
-            )
+        if case .warning(let verdict) = pageGuard.phase {
+            WarningBanner(verdict: verdict, close: pageGuard.dismiss)
             .transition(.move(edge: .top).combined(with: .opacity))
         }
     }

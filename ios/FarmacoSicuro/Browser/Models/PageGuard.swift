@@ -10,8 +10,8 @@ import WebKit
 final class PageGuard {
     enum Phase: Equatable {
         case idle
-        /// An illegal seller, with its saved threat for the AIFA report.
-        case warning(Verdict, threat: UUID)
+        /// An illegal seller, saved and reported to AIFA.
+        case warning(Verdict)
     }
 
     /// What the AI reads: a screenful.
@@ -25,8 +25,8 @@ final class PageGuard {
 
     let page = WebPage()
     private(set) var phase = Phase.idle
-    /// Each seller saved during this browsing, with its threat, for the report.
-    private var savedThreats: [String: (date: Date, id: UUID)] = [:]
+    /// When each seller was saved during this browsing.
+    private var savedSellers: [String: Date] = [:]
 
     init() {
         ContextReader.prewarm()
@@ -66,7 +66,8 @@ final class PageGuard {
         Self.log.info("Verdict: \(verdict.kind.rawValue, privacy: .public), seller \(verdict.seller ?? "none", privacy: .public)")
         guard page.url?.host() == host, ProtectionStatus(verdict)?.isWarning == true else { return }
         let evidence = screenshot.flatMap(UIImage.init(data:))?.jpegData(compressionQuality: 0.6)
-        phase = .warning(verdict, threat: save(verdict, host: host, screenshot: evidence))
+        save(verdict, host: host, screenshot: evidence)
+        phase = .warning(verdict)
     }
 
     /// What's on screen: the visible part of the page, not all of it.
@@ -85,16 +86,13 @@ final class PageGuard {
     }
 
     /// Saves an illegal seller for the history and its AIFA report, once per visit.
-    private func save(_ verdict: Verdict, host: String, screenshot: Data?) -> UUID {
+    private func save(_ verdict: Verdict, host: String, screenshot: Data?) {
         let seller = verdict.seller ?? host
-        if let saved = savedThreats[seller], Date.now.timeIntervalSince(saved.date) < Self.quietPeriod { return saved.id }
+        if let saved = savedSellers[seller], Date.now.timeIntervalSince(saved) < Self.quietPeriod { return }
         // The test site and made-up .example sites never reach AIFA.
         let isMadeUp = host.hasSuffix(".trycloudflare.com") || host.hasSuffix(".example")
-        let threat = SavedThreat(verdict: verdict, isMadeUp: isMadeUp, screenshot: screenshot)
-        let id = threat.id
-        ProtectionStore.save(threat)
+        ProtectionStore.save(SavedThreat(verdict: verdict, isMadeUp: isMadeUp, screenshot: screenshot))
         SiteBlocker.update()
-        savedThreats[seller] = (.now, id)
-        return id
+        savedSellers[seller] = .now
     }
 }

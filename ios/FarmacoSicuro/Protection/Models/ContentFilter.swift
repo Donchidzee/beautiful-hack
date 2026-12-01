@@ -19,9 +19,12 @@ enum ContentFilter {
             manager.localizedDescription = "FarmacoSicuro"
             manager.isEnabled = true
             try await manager.saveToPreferences()
-            log.info("Content filter on")
+            ProtectionStore.isContentFilterOn = manager.isEnabled
+            log.info("Content filter \(manager.isEnabled ? "on" : "off", privacy: .public)")
         } catch {
+            ProtectionStore.isContentFilterOn = false
             log.error("Content filter not turned on: \(error.localizedDescription, privacy: .public)")
         }
+        SiteBlocker.update()
     }
 }
