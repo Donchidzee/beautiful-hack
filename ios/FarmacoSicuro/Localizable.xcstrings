@@ -1,0 +1,228 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+
+    },
+    "%@: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "•" : {
+
+    },
+    "Ad on screen" : {
+
+    },
+    "Address (Optional)" : {
+
+    },
+    "AIFA asks who's reporting, so it can contact you. FarmacoSicuro keeps these on your iPhone for next time." : {
+
+    },
+    "All Threats" : {
+
+    },
+    "Articles" : {
+
+    },
+    "Block Illegal Sites" : {
+
+    },
+    "Clear" : {
+
+    },
+    "Clear All Threats" : {
+
+    },
+    "Clear All Threats?" : {
+
+    },
+    "Compilata con FarmacoSicuro il %@. Da inviare a %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Compilata con FarmacoSicuro il %1$@. Da inviare a %2$@."
+          }
+        }
+      }
+    },
+    "Continue" : {
+
+    },
+    "Couldn't Create the Form" : {
+
+    },
+    "Delete" : {
+
+    },
+    "Details" : {
+
+    },
+    "Email" : {
+
+    },
+    "FarmacoSicuro" : {
+
+    },
+    "FarmacoSicuro filled in AIFA's official form for this threat. Check it, add your details, and send it." : {
+
+    },
+    "FarmacoSicuro fills in AIFA's official form for you." : {
+
+    },
+    "FarmacoSicuro won't flag %@ again." : {
+
+    },
+    "Found" : {
+
+    },
+    "Mark as Safe" : {
+
+    },
+    "Mark as Safe?" : {
+
+    },
+    "Medicine" : {
+
+    },
+    "Mod. 336/01: Scheda di Segnalazione Standard" : {
+
+    },
+    "Name" : {
+
+    },
+    "No Threats" : {
+
+    },
+    "No threats flagged yet" : {
+
+    },
+    "Not named" : {
+
+    },
+    "Not shown" : {
+
+    },
+    "Off" : {
+
+    },
+    "OK" : {
+
+    },
+    "On" : {
+
+    },
+    "Open Settings" : {
+
+    },
+    "Opens the system panel to share your screen with FarmacoSicuro." : {
+
+    },
+    "Payment Method" : {
+
+    },
+    "Phone (Optional)" : {
+
+    },
+    "Preview Form" : {
+
+    },
+    "Recent Threats" : {
+
+    },
+    "Report to AIFA" : {
+
+    },
+    "Reported to AIFA" : {
+
+    },
+    "Safari won't open a site that sells medicine illegally. Uses Screen Time." : {
+
+    },
+    "SCHEDA DI SEGNALAZIONE PER CASI SOSPETTI\nDI PRODOTTI CONTRAFFATTI E/O ILLEGALI" : {
+
+    },
+    "Screenshot" : {
+
+    },
+    "Screenshot of the offer" : {
+
+    },
+    "Seller" : {
+
+    },
+    "Send" : {
+
+    },
+    "Show All Threats" : {
+
+    },
+    "Sites and ads that FarmacoSicuro flags appear here." : {
+
+    },
+    "Sites and Threats" : {
+
+    },
+    "The form goes to AIFA's certified email address. If your email provider can't send to it, send it from a certified mailbox." : {
+
+    },
+    "This threat is made up, so the email goes to you instead of AIFA." : {
+
+    },
+    "This threat will leave your history." : {
+
+    },
+    "Threats flagged" : {
+
+    },
+    "Threats Flagged" : {
+
+    },
+    "Today" : {
+
+    },
+    "Try again in a moment." : {
+
+    },
+    "Turn Off Protection" : {
+
+    },
+    "Turn On Protection" : {
+
+    },
+    "Use this if FarmacoSicuro flagged a safe site by mistake." : {
+
+    },
+    "Warns you before you buy medicine from an illegal seller." : {
+
+    },
+    "What You Found" : {
+
+    },
+    "When" : {
+
+    },
+    "Yesterday" : {
+
+    },
+    "You get an alert, and the site stays open." : {
+
+    },
+    "Your Details" : {
+
+    },
+    "Your history will be empty. The number of threats flagged stays the same." : {
+
+    }
+  },
+  "version" : "1.0"
+}
