@@ -39,12 +39,13 @@ enum Viaggi {
     /// The illness in the registries' English («breast cancer») → EMA's therapeutic areas (MeSH: «breast neoplasms»).
     static func per(_ inglese: String?) -> [Viaggio] {
         guard let inglese, let file else { return [] }
-        let parole = inglese.lowercased()
-            .replacingOccurrences(of: "cancer", with: "neoplasms").replacingOccurrences(of: "tumour", with: "neoplasms")
-            .replacingOccurrences(of: "tumor", with: "neoplasms")
-            .split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
-            .filter { $0.count > 2 && !["disease", "the", "and", "type", "of"].contains($0) }
-            .map { $0 == "neoplasms" ? $0 : String($0.prefix(6)) }   // word stems: «prostate» finds «prostatic»
+        var testo = inglese.lowercased()
+        for parola in ["cancer", "tumour", "tumor"] { testo = testo.replacingOccurrences(of: parola, with: "neoplasms") }
+        let vuote: Set<String> = ["disease", "the", "and", "type", "of"]
+        let separate: [String] = testo.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
+        // Word stems: «prostate» finds «prostatic».
+        let parole: [String] = separate.filter { $0.count > 2 && !vuote.contains($0) }
+            .map { $0 == "neoplasms" ? $0 : String($0.prefix(6)) }
         guard !parole.isEmpty else { return [] }
         // «neoplasms» (from cancer/tumour) also matches how EMA names some cancers: «carcinoma, non-small-cell lung».
         let tumori = ["neoplasm", "carcinoma", "cancer", "tumo"]
