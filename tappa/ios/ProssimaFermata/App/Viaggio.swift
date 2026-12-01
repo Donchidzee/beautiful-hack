@@ -45,7 +45,10 @@ enum Viaggi {
             .split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
             .filter { $0.count > 2 && !["disease", "the", "and", "type", "of"].contains($0) }
         guard !parole.isEmpty else { return [] }
-        return file.viaggi.filter { v in v.aree.contains { area in parole.allSatisfy { area.contains($0) } } }
+        // «neoplasms» (from cancer/tumour) also matches how EMA names some cancers: «carcinoma, non-small-cell lung».
+        let tumori = ["neoplasm", "carcinoma", "cancer", "tumo"]
+        return file.viaggi.filter { v in v.aree.contains { area in
+            parole.allSatisfy { p in p == "neoplasms" ? tumori.contains { area.contains($0) } : area.contains(p) } } }
     }
 }
 
@@ -56,7 +59,12 @@ struct ViaggioView: View {
     @State private var scelto: Viaggio?
 
     private var malattia: String { profili.profilo.malattia ?? "la tua malattia" }
-    private var tutte: [Viaggio] { Viaggi.per(profili.profilo.malattiaInglese) }
+    /// The registries' English name: from the onboarding, or from the shared dictionary (demo profiles have only the Italian).
+    private var inglese: String? {
+        if let en = profili.profilo.malattiaInglese, !en.isEmpty { return en }
+        return profili.profilo.malattia.flatMap { Contenuti.shared.dalDizionario($0)?.1 }
+    }
+    private var tutte: [Viaggio] { Viaggi.per(inglese) }
     private var recenti: [Viaggio] { tutte.filter { $0.mesiDallEuropa <= 60 } }
 
     var body: some View {
@@ -118,8 +126,8 @@ struct ViaggioView: View {
                          "Uso compassionevole: il produttore fornisce la cura gratis, con il parere del comitato etico"], id: \.self) {
                     Label($0, systemImage: "checkmark.circle").font(.callout).fixedSize(horizontal: false, vertical: true)
                 }
-                Link("Le strade di accesso precoce su AIFA ↗", destination: URL(string: "https://www.aifa.gov.it/accesso-precoce-uso-off-label")!)
-                    .font(.callout.weight(.semibold))
+                Text("Fonte: AIFA, «Accesso precoce e uso off-label».")
+                    .font(.footnote).foregroundStyle(.secondary)
             }
             ShareLink(item: messaggioMedico(v)) {
                 Label("Manda al tuo medico", systemImage: "paperplane.fill").frame(maxWidth: .infinity, minHeight: 44)
