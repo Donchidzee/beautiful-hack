@@ -280,10 +280,9 @@
     "eta": "Età",
     "inizio": "Inizio",
     "condizione": "Malattia studiata",
-    "apri": "Apri la pagina ufficiale",
     "medico": "Se uno studio fa per te lo decide il tuo medico, insieme al centro dello studio. Porta il codice alla prossima visita.",
     "condividi": "Manda al tuo medico",
-    "messaggioMedico": "Ho trovato questo studio clinico nel registro ufficiale: {codice}, con un centro a {luogo}. {link} Possiamo parlarne alla prossima visita?",
+    "messaggioMedico": "Ho trovato questo studio clinico nel {registro}: codice {codice}, con un centro a {luogo}. Possiamo parlarne alla prossima visita?",
     "privacy": "Ai registri arriva solo il nome della malattia, in inglese. Nessun dato su di te.",
     "vediMappa": "Vedi sulla mappa",
     "stati": {
@@ -314,6 +313,95 @@
         "nome": "ClinicalTrials.gov, registro pubblico degli studi clinici",
         "url": "https://clinicaltrials.gov/"
       }
+    ],
+    "paroleGeneriche": [
+      "cancer",
+      "carcinoma",
+      "disease",
+      "diseases",
+      "disorder",
+      "disorders",
+      "syndrome",
+      "tumor",
+      "tumour",
+      "tumors",
+      "neoplasm",
+      "neoplasms",
+      "chronic",
+      "acute",
+      "multiple",
+      "primary",
+      "type",
+      "malignant",
+      "benign",
+      "infection",
+      "deficiency"
+    ],
+    "registri": {
+      "CTIS": "registro europeo degli studi clinici (CTIS)",
+      "ClinicalTrials.gov": "registro pubblico ClinicalTrials.gov"
+    }
+  },
+  "doveSiStudia": {
+    "titolo": "Dove si studia una cura per {malattia}",
+    "passi": [
+      "Nel mondo",
+      "In Europa",
+      "In Italia",
+      "Vicino a te"
+    ],
+    "titoli": [
+      "Nessuno studio aperto",
+      "Si studia nel mondo",
+      "Si studia in Europa",
+      "Si studia in Italia",
+      "Si studia vicino a te"
+    ],
+    "frasi": [
+      "Oggi non trovo studi aperti su «{malattia}» nei registri ufficiali.",
+      "Ci sono studi aperti fuori dall'Europa: {paesi}. In Europa per ora no.",
+      "Ci sono studi aperti in Europa: {paesi}. In Italia per ora no.",
+      "Ci sono studi aperti in Italia: {luoghi}.",
+      "C'è uno studio aperto vicino a te: {luogo}, circa {km} km."
+    ],
+    "conteggio": "Nei registri ufficiali: {studi} studi aperti, {centri} centri.",
+    "cerca": "Cerco dove si studia «{malattia}»…",
+    "errore": "Non riesco a raggiungere i registri. Riprova più tardi.",
+    "medico": "Uno studio clinico è il modo legale per provare una cura nuova. Se uno studio fa per te lo decide il tuo medico, insieme al centro dello studio.",
+    "europa": [
+      "Italy",
+      "France",
+      "Germany",
+      "Spain",
+      "Portugal",
+      "Belgium",
+      "Netherlands",
+      "Luxembourg",
+      "Austria",
+      "Switzerland",
+      "Ireland",
+      "Denmark",
+      "Sweden",
+      "Norway",
+      "Finland",
+      "Iceland",
+      "Estonia",
+      "Latvia",
+      "Lithuania",
+      "Poland",
+      "Czechia",
+      "Czech Republic",
+      "Slovakia",
+      "Hungary",
+      "Slovenia",
+      "Croatia",
+      "Romania",
+      "Bulgaria",
+      "Greece",
+      "Cyprus",
+      "Malta",
+      "Liechtenstein",
+      "United Kingdom"
     ]
   },
   "vietate": "sei idone|puoi partecipare|puoi entrare|ti consiglio|ti suggerisco|dovresti prendere|smetti|sospendi|\\bdos[ei]\\b|\\beuro\\b|€",
@@ -787,7 +875,9 @@
     "epatite b": "hepatitis b",
     "epatite c": "hepatitis c",
     "malattia renale cronica": "chronic kidney disease",
-    "insufficienza renale": "kidney failure"
+    "insufficienza renale": "kidney failure",
+    "ampolla di vater": "ampulla of vater",
+    "tumore dell ampolla di vater": "ampulla of vater"
   },
   "ai": {
     "capisci": "Leggi la domanda e indica solo di quale malattia o disturbo parla. Non dare consigli, non fare diagnosi, non nominare farmaci né aziende.",

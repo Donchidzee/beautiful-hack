@@ -78,6 +78,11 @@ class MainActivity : ComponentActivity() {
             vm.schermata = Schermata.CHAT
             vm.chiedi(it)
         }
+        // `--es profiloMalattia "tumore dell'ampolla di Vater"`: a demo profile (Lazio, within 300 km) on the home.
+        e.getString("profiloMalattia")?.let {
+            vm.concludiOnboarding(Profilo(malattia = it, regione = "Lazio", distanza = 1))
+            vm.schermata = Schermata.CURA
+        }
         // `--es cercaMappa "sclerosi multipla"`: the trial map on that illness (a demo profile if there is none yet).
         e.getString("cercaMappa")?.let {
             if (vm.profilo == null) vm.concludiOnboarding(Profilo(malattia = it))

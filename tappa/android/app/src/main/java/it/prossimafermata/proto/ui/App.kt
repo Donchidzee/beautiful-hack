@@ -159,13 +159,22 @@ fun FonteLink(fonte: Fonte, modifier: Modifier = Modifier) {
     }
 }
 
-/** One open study's site: city, country, distance and code; it opens the study's public page in the registry. */
+/** «Fonte: …» as plain text: the name of the official registry, not a link (no links to trials or third parties). */
+@Composable
+fun FonteTesto(fonte: Fonte, modifier: Modifier = Modifier) {
+    Text(
+        "${stringResource(R.string.fonte)} ${fonte.nome}",
+        modifier.fillMaxWidth().padding(vertical = 4.dp),
+        style = MaterialTheme.typography.bodySmall,
+        color = Colori.TestoTenue,
+    )
+}
+
+/** One open study's site: city, country, distance and code. A row to read, not a link: Tappa opens no study's page. */
 @Composable
 fun SitoLink(sito: SitoStudio) {
-    val ctx = LocalContext.current
     val distanza = sito.km?.let { if (it < 10) stringResource(R.string.sito_zona) else stringResource(R.string.sito_km, it) }
     Surface(
-        onClick = { apriLink(ctx, "https://clinicaltrials.gov/study/${sito.nct}") },
         shape = RoundedCornerShape(14.dp),
         color = Color.White,
         border = BorderStroke(1.dp, Colori.Bordo),
@@ -180,7 +189,6 @@ fun SitoLink(sito: SitoStudio) {
                     listOfNotNull(distanza, sito.nct).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = Colori.TealScuro,
-                    textDecoration = TextDecoration.Underline,
                 )
             }
         }

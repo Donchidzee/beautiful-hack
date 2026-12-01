@@ -250,7 +250,10 @@ test("trial map texts (rules 2, 7, 8): plain Italian, never eligibility or advic
   const vietate = new RegExp(C.vietate);
   for (const t of testi) assert.doesNotMatch(normalizza(t), vietate, t);
   for (const t of testi) assert.doesNotMatch(t, /sponsor|azienda|farmaco da|ti consiglio|puoi partecipare|sei adatt/i, t);
-  assert.match(M.medico, /medico/); assert.match(M.messaggioMedico, /\{codice\}/); assert.match(M.messaggioMedico, /\{link\}/);
+  assert.match(M.medico, /medico/); assert.match(M.messaggioMedico, /\{codice\}/); assert.match(M.messaggioMedico, /\{registro\}/);
+  // No links to a specific study or therapy, and no third-party links to follow: the code is for the doctor.
+  assert.doesNotMatch(M.messaggioMedico, /\{link\}|https?:/); assert.strictEqual(M.apri, undefined);
+  assert.deepStrictEqual(Object.keys(M.registri).sort(), ["CTIS", "ClinicalTrials.gov"]);
   assert.deepStrictEqual(M.fonti.map((f) => new URL(f.url).hostname), ["euclinicaltrials.eu", "clinicaltrials.gov"]);
   assert.deepStrictEqual(Object.keys(M.fasi).sort(), ["1", "1-2", "2", "2-3", "3", "4", "altro"]);
 });
@@ -274,4 +277,75 @@ test("trial map: Italian towns written by the registries land on the right town"
   assert.strictEqual(comuneItaliano("Napoli"), "Napoli");
   assert.strictEqual(comuneItaliano("Nowhere"), null);
   assert.ok(L.paesi.France[0] === "Francia" && L.paesi.Italy.length === 3);
+});
+
+// «Dove si studia»: the home's tracker comes from the same places as the map, so the two always agree.
+// luoghi: [{paese (Italian), lat, lon, studi: n}] as the map shows them (solo aperti); regione: {lat, lon} or null.
+const DS = C.doveSiStudia;
+const europei = new Set(DS.europa.map((en) => L.paesi[en][0]));
+function livello(luoghi, regione, limiteKm) {
+  if (!luoghi.length) return { livello: 0 };
+  const italia = luoghi.filter((l) => l.paese === "Italia");
+  if (italia.length) {
+    if (regione && limiteKm) {
+      // Only real towns: a whole-country dot (tuttoIlPaese, a CTIS site whose town is unknown) is never «vicino a te».
+      const vicini = italia.filter((l) => !l.tuttoIlPaese).map((l) => [l, km(regione.lat, regione.lon, l.lat, l.lon)]).sort((a, b) => a[1] - b[1]);
+      if (vicini.length && vicini[0][1] <= limiteKm) return { livello: 4, luogo: vicini[0][0].nome, km: Math.round(vicini[0][1]) };
+    }
+    return { livello: 3 };
+  }
+  const perPaese = new Map();
+  for (const l of luoghi) perPaese.set(l.paese, (perPaese.get(l.paese) ?? 0) + l.studi);
+  const ordinati = [...perPaese].sort((a, b) => b[1] - a[1]).map(([p]) => p);
+  const inEuropa = ordinati.filter((p) => europei.has(p));
+  if (inEuropa.length) return { livello: 2, paesi: inEuropa.slice(0, 4) };
+  return { livello: 1, paesi: ordinati.slice(0, 4) };
+}
+
+test("dove si studia: the home's step follows the map (Europe only → «In Europa», never «Italia»)", () => {
+  assert.strictEqual(DS.passi.length, 4); assert.strictEqual(DS.titoli.length, 5); assert.strictEqual(DS.frasi.length, 5);
+  // Ampulla of Vater, 1 December: one CTIS trial in France, others in the USA → Europe wins over the world.
+  const vater = [{ nome: "Francia", paese: "Francia", lat: 46.6, lon: 2.4, studi: 1 }, { nome: "Houston", paese: "Stati Uniti", lat: 29.7, lon: -95.4, studi: 3 }];
+  assert.deepStrictEqual(livello(vater, { lat: 41.9, lon: 12.5 }, 300), { livello: 2, paesi: ["Francia"] });
+  assert.strictEqual(livello([{ nome: "Boston", paese: "Stati Uniti", lat: 42.4, lon: -71.1, studi: 2 }], null, null).livello, 1);
+  const roma = [{ nome: "Roma", paese: "Italia", lat: 41.88, lon: 12.5, studi: 2 }, { nome: "Milano", paese: "Italia", lat: 45.45, lon: 9.22, studi: 5 }];
+  assert.strictEqual(livello(roma, { lat: 41.9, lon: 12.5 }, 100).livello, 4);
+  assert.strictEqual(livello(roma, { lat: 45.0, lon: 7.7 }, 100).livello, 3);
+  assert.strictEqual(livello(roma, null, null).livello, 3);
+  assert.strictEqual(livello([{ nome: "Italia", paese: "Italia", lat: 41.9, lon: 12.5, studi: 1, tuttoIlPaese: true }], { lat: 41.9, lon: 12.5 }, 100).livello, 3);
+  assert.strictEqual(livello([], null, null).livello, 0);
+  for (const t of [...DS.titoli, ...DS.frasi, DS.medico]) {
+    assert.doesNotMatch(normalizza(t), new RegExp(C.vietate), t);
+    assert.doesNotMatch(t, /disponibil|puoi partecipare|fa per te\b(?!.*medico)/i, t);
+  }
+  assert.match(DS.medico, /medico/);
+  for (const en of DS.europa) assert.ok(L.paesi[en], en);
+});
+
+// CTIS searches the words of its own condition text: when the full English term finds nothing, each specific word
+// (≥ 5 letters, not generic) is tried, in order. «ampulla of vater» → «ampulla», «vater».
+function paroleCtis(termine) {
+  return termine.toLowerCase().split(/[^a-z0-9]+/).filter((p) => p.length >= 5 && !M.paroleGeneriche.includes(p));
+}
+test("trial map: CTIS fallback words are specific, never generic", () => {
+  assert.deepStrictEqual(paroleCtis("ampulla of vater"), ["ampulla", "vater"]);
+  assert.deepStrictEqual(paroleCtis("multiple sclerosis"), ["sclerosis"]);
+  assert.deepStrictEqual(paroleCtis("breast cancer"), ["breast"]);
+  assert.strictEqual(C.dizionario["ampolla di vater"], "ampulla of vater");
+});
+
+// ClinicalTrials.gov matches through its own synonyms («ampulla of vater» → a duodenum cancer study in Milan). A study
+// counts only if its conditions or keywords contain a specific word of the term; a term with no specific word keeps all.
+function pertinente(termine, condizioniEParole) {
+  const parole = paroleCtis(termine);
+  if (!parole.length) return true;
+  const testo = condizioniEParole.join(" ").toLowerCase();
+  return parole.some((p) => testo.includes(p));
+}
+test("trial map: a ClinicalTrials.gov study counts only if it names the illness", () => {
+  assert.strictEqual(pertinente("ampulla of vater", ["Duodenum Cancer", "Familial Adenomatous Polyposis", "Duodenal Polyposis"]), false);
+  assert.strictEqual(pertinente("ampulla of vater", ["Ampullary Carcinoma", "Ampulla of Vater Cancer"]), true);
+  assert.strictEqual(pertinente("multiple sclerosis", ["Relapsing Multiple Sclerosis"]), true);
+  assert.strictEqual(pertinente("breast cancer", ["Breast Neoplasms"]), true);
+  assert.strictEqual(pertinente("cancer", ["Lung Cancer"]), true);
 });

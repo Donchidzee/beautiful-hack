@@ -174,9 +174,7 @@ private struct DettaglioLuogo: View {
                 Section {
                     Label(testi.medico, systemImage: "stethoscope").font(.subheadline)
                     Text(testi.privacy).font(.caption).foregroundStyle(.secondary)
-                    ForEach(testi.fonti, id: \.url) { f in
-                        if let u = URL(string: f.url) { Link("Fonte: \(f.nome)", destination: u).font(.caption) }
-                    }
+                    ForEach(testi.fonti, id: \.url) { f in Text("Fonte: \(f.nome)").font(.caption).foregroundStyle(.secondary) }
                     Avvertenza()
                 }
             }
@@ -204,17 +202,14 @@ private struct DettaglioLuogo: View {
             riga(testi.condizione, s.condizione)
             riga(testi.eta, s.eta)
             riga(testi.inizio, s.inizio)
-            if let link = s.link {
-                Link(destination: link) { Label(testi.apri, systemImage: "arrow.up.right.square").frame(maxWidth: .infinity, minHeight: 36) }
-                    .buttonStyle(.bordered).tint(.tappaCorpo)
-                ShareLink(item: testi.messaggioMedico
-                    .replacingOccurrences(of: "{codice}", with: s.codice)
-                    .replacingOccurrences(of: "{luogo}", with: luogo.tuttoIlPaese ? luogo.paese : "\(luogo.nome) (\(luogo.paese))")
-                    .replacingOccurrences(of: "{link}", with: link.absoluteString)) {
-                    Label(testi.condividi, systemImage: "paperplane.fill").frame(maxWidth: .infinity, minHeight: 36)
-                }
-                .buttonStyle(.borderedProminent).tint(.tappaCorpo)
+            // No link to the study (Tappa never directs to a specific therapy): the code and the registry, for the doctor.
+            ShareLink(item: testi.messaggioMedico
+                .replacingOccurrences(of: "{registro}", with: testi.registri[s.fonte] ?? s.fonte)
+                .replacingOccurrences(of: "{codice}", with: s.codice)
+                .replacingOccurrences(of: "{luogo}", with: luogo.tuttoIlPaese ? luogo.paese : "\(luogo.nome) (\(luogo.paese))")) {
+                Label(testi.condividi, systemImage: "paperplane.fill").frame(maxWidth: .infinity, minHeight: 36)
             }
+            .buttonStyle(.borderedProminent).tint(.tappaCorpo)
         }
         .padding(.vertical, 4)
     }

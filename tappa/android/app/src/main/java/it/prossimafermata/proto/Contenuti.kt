@@ -22,6 +22,7 @@ data class Contenuti(
     val ricerca: Ricerca? = null,
     val farmacie: DatiFarmacie? = null,
     val mappa: DatiMappa? = null,
+    val doveSiStudia: DatiDoveSiStudia? = null,
     val vietate: String,
     val conoscenza: List<Voce>,
     val nonSo: String,
@@ -43,6 +44,23 @@ data class Contenuti(
 }
 
 @Serializable data class Fonte(val nome: String, val url: String)
+
+/**
+ * «Dove si studia»: the home's tracker (Nel mondo → In Europa → In Italia → Vicino a te), computed from the same
+ * places the trial map shows ([DoveSiStudia]). `titoli` and `frasi` are indexed by the level, 0 (no open study) to 4.
+ */
+@Serializable data class DatiDoveSiStudia(
+    val titolo: String,
+    val passi: List<String>,
+    val titoli: List<String>,
+    val frasi: List<String>,
+    val conteggio: String,
+    val cerca: String,
+    val errore: String,
+    val medico: String,
+    /** English country names (as in luoghi.json) that count as Europe. */
+    val europa: List<String>,
+)
 
 /** «Studi sulla mappa»: texts, status and phase labels, sources ([StudiMappa]). Shared with iOS and the Node test. */
 @Serializable data class DatiMappa(
@@ -70,7 +88,8 @@ data class Contenuti(
     val eta: String,
     val inizio: String,
     val condizione: String,
-    val apri: String,
+    /** No longer shown: Tappa never opens a study's page (no links to trials or third parties). */
+    val apri: String = "",
     val medico: String,
     val condividi: String,
     val messaggioMedico: String,
@@ -79,6 +98,8 @@ data class Contenuti(
     val stati: Map<String, String>,
     val fasi: Map<String, String>,
     val fonti: List<Fonte>,
+    /** Words too generic to search CTIS with alone («cancer», «disease»…): see [StudiMappa.paroleCtis]. */
+    val paroleGeneriche: List<String> = emptyList(),
 )
 
 /** «Dov'è la farmacia più vicina?»: texts and limits, shared with iOS and the Node test ([Farmacie]). */

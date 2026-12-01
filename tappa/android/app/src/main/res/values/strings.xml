@@ -44,4 +44,5 @@
     <string name="notifica_testo">%1$s · autorizzata in Europa %2$s fa · dati di prova</string>
     <string name="notifica_testo_breve">%1$s · dati di prova</string>
     <string name="notifica_medico">Chiedi al tuo medico</string>
+    <string name="riprova">Riprova</string>
 </resources>

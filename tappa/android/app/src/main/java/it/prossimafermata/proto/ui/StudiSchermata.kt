@@ -79,6 +79,7 @@ import it.prossimafermata.proto.ProtoViewModel
 import it.prossimafermata.proto.R
 import it.prossimafermata.proto.StatoMappa
 import it.prossimafermata.proto.StudioMappa
+import it.prossimafermata.proto.StudiMappa
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
@@ -143,7 +144,7 @@ fun StudiSchermata(vm: ProtoViewModel, m: DatiMappa, modifier: Modifier = Modifi
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(m.medico, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                 Text(m.privacy, style = MaterialTheme.typography.bodySmall, color = Colori.TestoTenue)
-                m.fonti.forEach { FonteLink(it) }
+                m.fonti.forEach { FonteTesto(it) }
             }
         }
     }
@@ -352,7 +353,7 @@ private fun SchedaLuogo(l: LuogoMappa, m: DatiMappa, avvertenza: String) {
         l.studi.forEach { CartaStudio(it, dove, m) }
         Text(m.medico, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
         Text(m.privacy, style = MaterialTheme.typography.bodySmall, color = Colori.TestoTenue)
-        m.fonti.forEach { FonteLink(it) }
+        m.fonti.forEach { FonteTesto(it) }
         Surface(shape = RoundedCornerShape(14.dp), color = Colori.Avviso, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(avvertenza, style = MaterialTheme.typography.bodyMedium)
@@ -394,18 +395,9 @@ private fun CartaStudio(s: StudioMappa, dove: String, m: DatiMappa) {
             Campo(m.condizione, s.condizione)
             Campo(m.eta, s.eta)
             Campo(m.inizio, s.inizio)
-            OutlinedButton(
-                onClick = { apriLink(ctx, s.link) },
-                border = BorderStroke(1.5.dp, Colori.TealScuro),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-            ) {
-                Text(m.apri, style = MaterialTheme.typography.labelLarge, color = Colori.TealScuro)
-            }
+            // No link to the study's page: the code goes to the doctor, who looks it up.
             Button(
-                onClick = {
-                    val testo = m.messaggioMedico.replace("{codice}", s.codice).replace("{luogo}", dove).replace("{link}", s.link)
-                    condividi(ctx, testo, m.condividi)
-                },
+                onClick = { condividi(ctx, StudiMappa.messaggioMedico(m, s, dove), m.condividi) },
                 colors = ButtonDefaults.buttonColors(containerColor = Colori.TealScuro),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             ) {

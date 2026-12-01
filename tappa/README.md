@@ -28,8 +28,13 @@ prima»: the code from 30 November is shown or reused **only if the organisers c
   pazienti» is on by default. The map opens on Italy: yellow dots look for patients, dark blue dots don't right now;
   CTIS sites in Italy are placed on their town (`shared/luoghi.json`), elsewhere grouped by country like the EMA map's
   «View sites by: Country». A dot opens its studies: code and registry, status, phase in plain Italian, condition,
-  ages, start date, «Apri la pagina ufficiale» and **«Manda al tuo medico»** (a ready message with the code and the
-  link). Never a title, sponsor, product, investigator or hospital name (rule 2); never whether the person fits
+  ages, start date and **«Manda al tuo medico»** (a ready message with the registry and the code). **No links to a
+  study or a therapy and no third-party links to follow**: sources are named in plain text. A ClinicalTrials.gov study
+  counts only if its conditions or keywords name the illness (the registry's synonyms reach further); when CTIS finds
+  nothing for the full term, its specific words are tried one by one («ampulla of vater» → «vater»).
+- **«Dove si studia», on the home, from the same search as the map:** Tappa on four steps (nel mondo, in Europa, in
+  Italia, vicino a te, within the distance chosen in the onboarding), so the home and the map always agree: studies only
+  in France and the USA → «In Europa», never «Italia». Never a title, sponsor, product, investigator or hospital name (rule 2); never whether the person fits
   (rule 7): «se uno studio fa per te lo decide il tuo medico» (rule 8). Only the illness's English name leaves the
   phone. The chat's «C'è una cura per…?» answers have a «Vedi sulla mappa» button.
 - **«Dov'è la farmacia più vicina?» (added on 1 December):** in the person's own words («mi serve un farmacista a

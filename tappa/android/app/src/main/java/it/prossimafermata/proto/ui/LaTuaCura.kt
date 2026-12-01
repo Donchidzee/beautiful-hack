@@ -89,6 +89,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import it.prossimafermata.proto.Contenuti
+import it.prossimafermata.proto.DatiDoveSiStudia
+import it.prossimafermata.proto.StatoDove
 import it.prossimafermata.proto.DatiOnboarding
 import it.prossimafermata.proto.Profilo
 import it.prossimafermata.proto.Ricerche
@@ -129,6 +131,13 @@ fun LaTuaCura(vm: ProtoViewModel, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Intestazione(ultimo = vm.passo == vm.viaggio.ultimoPasso, vm::passoSuccessivo, vm::ricomincia, { vm.rifaiOnboarding() })
+        // «Dove si studia»: the same search as the map, so the home and the map always say the same thing.
+        val ds = c.doveSiStudia
+        val malattiaProfilo = vm.profilo?.malattia
+        if (ds != null && malattiaProfilo != null) {
+            LaunchedEffect(vm.profilo) { vm.caricaDoveSiStudia() }
+            SchedaDoveSiStudia(ds, malattiaProfilo, vm.doveSiStudia, c.mappa?.vediMappa, onRiprova = vm::caricaDoveSiStudia, onMappa = vm::apriMappaDaCasa)
+        }
         c.onboarding?.let { o ->
             LaunchedEffect(vm.profilo) { vm.caricaPerTe() }
             PerTeScheda(
@@ -267,8 +276,13 @@ private class Fumetto(private val codaX: Float) : Shape {
 /** The parcel-tracker bar: four stations, the track teal up to the current one, Tappa standing on it. */
 @Composable
 private fun BarraPassi(passi: List<Passo>, indice: Int) {
-    val n = passi.size
-    val descrizione = stringResource(R.string.passo_di, indice + 1, n, passi[indice].breve)
+    Binario(passi.map { it.breve }, indice, Umore.da(passi[indice].umore), stringResource(R.string.passo_di, indice + 1, passi.size, passi[indice].breve))
+}
+
+/** The track itself, for any list of stations; [indice] −1 = no station reached yet (no mascot on the track). */
+@Composable
+private fun Binario(etichette: List<String>, indice: Int, umore: Umore, descrizione: String) {
+    val n = etichette.size
     Column(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = descrizione }) {
         BoxWithConstraints(Modifier.fillMaxWidth().height(BINARIO)) {
             val colonna = maxWidth / n
@@ -290,25 +304,27 @@ private fun BarraPassi(passi: List<Passo>, indice: Int) {
                 }
             }
             // The wheels (the bottom 7% of the drawing) rest on the track.
-            Mascotte(
-                Umore.da(passi[indice].umore),
-                Modifier
-                    .size(TAPPA)
-                    .offset(x = colonna * (indice + 0.5f) - TAPPA / 2, y = BINARIO - 8.dp - 2.dp - TAPPA * 0.93f),
-            )
+            if (indice >= 0) {
+                Mascotte(
+                    umore,
+                    Modifier
+                        .size(TAPPA)
+                        .offset(x = colonna * (indice + 0.5f) - TAPPA / 2, y = BINARIO - 8.dp - 2.dp - TAPPA * 0.93f),
+                )
+            }
         }
-        EtichettePassi(passi, indice)
+        EtichettePassi(etichette, indice)
     }
 }
 
 /** The step names under their stations, centred, never cut: the first and last stay inside the bar. */
 @Composable
-private fun EtichettePassi(passi: List<Passo>, indice: Int) {
+private fun EtichettePassi(etichette: List<String>, indice: Int) {
     Layout(
         content = {
-            passi.forEachIndexed { i, p ->
+            etichette.forEachIndexed { i, p ->
                 Text(
-                    p.breve,
+                    p,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = if (i == indice) FontWeight.Bold else FontWeight.Normal,
                     color = when {
@@ -366,16 +382,8 @@ private fun PerTeScheda(
                     style = MaterialTheme.typography.headlineSmall,
                     color = Colori.Inchiostro,
                 )
-                if (carica) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 3.dp, color = Colori.Teal)
-                        Spacer(Modifier.width(10.dp))
-                        Text(o.perTe.cerca.replace("{malattia}", malattia), style = MaterialTheme.typography.bodyLarge)
-                    }
-                } else if (esito != null) {
-                    Text(esito.testo, style = MaterialTheme.typography.bodyLarge)
-                    esito.siti.forEach { SitoLink(it) }
-                }
+                // The open studies are in «Dove si studia» above (both registries, like the map): no second list here
+                // that could say something different.
                 Text(o.perTe.medico, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = Colori.TealScuro)
                 val domanda = if (regione != null) stringResource(R.string.cura_per_regione, malattia, regione)
                 else stringResource(R.string.cura_per, malattia)
@@ -599,6 +607,65 @@ private fun FoglioIntanto(intanto: Intanto, onChiudi: () -> Unit) {
             ) {
                 Text(stringResource(R.string.chiudi), style = MaterialTheme.typography.labelLarge)
             }
+        }
+    }
+}
+
+/**
+ * «Dove si studia una cura per…»: Nel mondo → In Europa → In Italia → Vicino a te, with Tappa on the step reached,
+ * computed from the very places the trial map shows. Studies only in France: «In Europa», never «Italia».
+ */
+@Composable
+private fun SchedaDoveSiStudia(
+    d: DatiDoveSiStudia,
+    malattia: String,
+    stato: StatoDove?,
+    vediMappa: String?,
+    onRiprova: () -> Unit,
+    onMappa: () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = Color.White,
+        border = BorderStroke(1.dp, Colori.TealScuro),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(d.titolo.replace("{malattia}", malattia), style = MaterialTheme.typography.titleLarge, color = Colori.TealScuro)
+            when (stato) {
+                null, StatoDove.Carica -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 3.dp, color = Colori.Teal)
+                    Spacer(Modifier.width(10.dp))
+                    Text(d.cerca.replace("{malattia}", malattia), style = MaterialTheme.typography.bodyLarge)
+                }
+                StatoDove.Errore -> {
+                    Text(d.errore, style = MaterialTheme.typography.bodyLarge)
+                    OutlinedButton(
+                        onClick = onRiprova,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        border = BorderStroke(1.5.dp, Colori.TealScuro),
+                    ) { Text(stringResource(R.string.riprova), style = MaterialTheme.typography.labelLarge, color = Colori.TealScuro) }
+                }
+                is StatoDove.Pronto -> {
+                    val e = stato.esito
+                    Text(e.titolo, style = MaterialTheme.typography.headlineSmall, color = Colori.Inchiostro)
+                    val indice = e.livello - 1
+                    val descrizione = if (indice >= 0) "${d.passi[indice]}, ${indice + 1} di ${d.passi.size}" else e.titolo
+                    Binario(d.passi, indice, if (e.livello >= 3) Umore.FESTA else Umore.VIAGGIO, descrizione)
+                    Text(e.frase, style = MaterialTheme.typography.bodyLarge)
+                    if (e.livello > 0) Text(e.conteggio, style = MaterialTheme.typography.bodyMedium, color = Colori.TestoTenue)
+                    if (vediMappa != null && e.livello > 0) {
+                        OutlinedButton(
+                            onClick = onMappa,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                            shape = RoundedCornerShape(18.dp),
+                            border = BorderStroke(1.5.dp, Colori.TealScuro),
+                        ) { Text(vediMappa, style = MaterialTheme.typography.labelLarge, color = Colori.TealScuro) }
+                    }
+                }
+            }
+            Text(d.medico, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = Colori.TealScuro)
         }
     }
 }

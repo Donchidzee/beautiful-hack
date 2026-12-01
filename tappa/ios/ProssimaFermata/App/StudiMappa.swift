@@ -13,7 +13,6 @@ struct StudioMappa: Identifiable, Hashable {
     var id: String { fonte + codice }
     let codice: String
     let fonte: String
-    let link: URL?
     let stato: String
     let aperto: Bool
     let fase: String
@@ -141,15 +140,38 @@ enum StudiMappa {
 
     /// CTIS: the search gives each trial's countries with their number of sites; for trials in Italy one more call gives
     /// the towns. Outside Italy the sites are grouped by country, like the EMA map's «View sites by: Country».
+    /// CTIS searches the words of its own condition text: «ampulla of vater» finds nothing, «vater» finds the trial.
+    /// When the full term finds nothing, each specific word is tried (≥ 5 letters, not in `mappa.paroleGeneriche`).
+    static func paroleCtis(_ termine: String, generiche: [String]) -> [String] {
+        termine.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init).filter { $0.count >= 5 && !generiche.contains($0) }
+    }
+
+    /// A ClinicalTrials.gov study counts only if its conditions or keywords contain a specific word of the term
+    /// (shared/test/contenuti.test.js `pertinente`); a term with no specific word keeps every study.
+    static func pertinente(_ termine: String, _ condizioni: [String], generiche: [String]) -> Bool {
+        let parole = paroleCtis(termine, generiche: generiche)
+        if parole.isEmpty { return true }
+        let testo = condizioni.joined(separator: " ").lowercased()
+        return parole.contains { testo.contains($0) }
+    }
+
     private static func ctis(_ termine: String, soloAperti: Bool, testi t: MappaTesti) async -> ([LuogoStudi], Int)? {
         guard let url = URL(string: "https://euclinicaltrials.eu/ctis-public-api/search") else { return nil }
-        let corpo: [String: Any] = [
-            "pagination": ["page": 1, "size": 100],
-            "sort": ["property": "decisionDate", "direction": "DESC"],
-            "searchCriteria": ["medicalCondition": termine, "status": soloAperti ? [4] : [2, 3, 4, 5]],
-        ]
-        guard let json = try? await richiesta(url, corpo: corpo) as? [String: Any] else { return nil }
-        let prove = json["data"] as? [[String: Any]] ?? []
+        func cerca(_ parole: String) async -> [[String: Any]]? {
+            let corpo: [String: Any] = [
+                "pagination": ["page": 1, "size": 100],
+                "sort": ["property": "decisionDate", "direction": "DESC"],
+                "searchCriteria": ["medicalCondition": parole, "status": soloAperti ? [4] : [2, 3, 4, 5]],
+            ]
+            return (try? await richiesta(url, corpo: corpo) as? [String: Any])?["data"] as? [[String: Any]]
+        }
+        guard var prove = await cerca(termine) else { return nil }
+        if prove.isEmpty {
+            var visti = Set<String>()
+            for parola in paroleCtis(termine, generiche: t.paroleGeneriche) {
+                for p in await cerca(parola) ?? [] where visti.insert(p["ctNumber"] as? String ?? "").inserted { prove.append(p) }
+            }
+        }
         let luoghi = Luoghi.shared
         var perChiave: [String: LuogoStudi] = [:]
         var centri = 0
@@ -160,7 +182,6 @@ enum StudiMappa {
             let eta = (p["ageGroup"] as? String ?? "").replacingOccurrences(of: "years", with: "anni")
             let studio = StudioMappa(
                 codice: codice, fonte: "CTIS",
-                link: URL(string: "https://euclinicaltrials.eu/search-for-clinical-trials/?lang=it&EUCT=\(codice)"),
                 stato: t.stati["ctis\(codiceStato)"] ?? "", aperto: codiceStato == 4,
                 fase: t.fasi[fase(p["trialPhase"] as? String ?? "")] ?? "", condizione: breve(p["conditions"] as? String ?? ""),
                 eta: eta, inizio: p["startDateEU"] as? String ?? "")
@@ -218,7 +239,7 @@ enum StudiMappa {
             URLQueryItem(name: "query.cond", value: termine),
             URLQueryItem(name: "filter.overallStatus", value: stati),
             URLQueryItem(name: "pageSize", value: "200"),
-            URLQueryItem(name: "fields", value: "NCTId,OverallStatus,Phase,Condition,MinimumAge,MaximumAge,StartDate,LocationCountry,LocationCity,LocationStatus,LocationGeoPoint"),
+            URLQueryItem(name: "fields", value: "NCTId,OverallStatus,Phase,Condition,Keyword,MinimumAge,MaximumAge,StartDate,LocationCountry,LocationCity,LocationStatus,LocationGeoPoint"),
         ]
         guard let url = c?.url, let json = try? await richiesta(url) as? [String: Any] else { return nil }
         let luoghi = Luoghi.shared
@@ -228,7 +249,11 @@ enum StudiMappa {
             let sezione = s["protocolSection"] as? [String: Any] ?? [:]
             guard let nct = (sezione["identificationModule"] as? [String: Any])?["nctId"] as? String else { continue }
             let fasi = ((sezione["designModule"] as? [String: Any])?["phases"] as? [String] ?? []).joined(separator: ",")
-            let condizioni = ((sezione["conditionsModule"] as? [String: Any])?["conditions"] as? [String] ?? []).joined(separator: ", ")
+            let moduloCondizioni = sezione["conditionsModule"] as? [String: Any] ?? [:]
+            let elenco = moduloCondizioni["conditions"] as? [String] ?? []
+            // The registry's synonyms reach further than the illness: keep the study only if it names it.
+            guard pertinente(termine, elenco + (moduloCondizioni["keywords"] as? [String] ?? []), generiche: t.paroleGeneriche) else { continue }
+            let condizioni = elenco.joined(separator: ", ")
             let idoneita = sezione["eligibilityModule"] as? [String: Any] ?? [:]
             let minima = (idoneita["minimumAge"] as? String)?.replacingOccurrences(of: " Years", with: "")
             let massima = (idoneita["maximumAge"] as? String)?.replacingOccurrences(of: " Years", with: "")
@@ -246,7 +271,7 @@ enum StudiMappa {
                 else if let it = Registro.cittaItaliano[citta] { nome = it }
                 let paese = luoghi.paesi[paeseEN]?.0 ?? paeseEN
                 let chiave = (paeseEN == "Italy" ? "Italia" : paeseEN) + "|" + Testo.normalizza(nome)
-                let studio = StudioMappa(codice: nct, fonte: "ClinicalTrials.gov", link: URL(string: "https://clinicaltrials.gov/study/\(nct)"),
+                let studio = StudioMappa(codice: nct, fonte: "ClinicalTrials.gov",
                                          stato: t.stati[statoSito] ?? statoSito, aperto: statoSito == "RECRUITING",
                                          fase: t.fasi[fase(fasi)] ?? "", condizione: breve(condizioni), eta: eta, inizio: inizio)
                 centri += 1

@@ -127,21 +127,20 @@ private struct Bolla: View {
                 MascotteView(umore: .attesa).frame(width: 34, height: 34)
                 VStack(alignment: .leading, spacing: 10) {
                     Text(messaggio.testo).fixedSize(horizontal: false, vertical: true)
+                    // Where the open studies are: city, country, distance, code. No link to a study (Tappa never directs
+                    // to a specific therapy): the doctor decides, with the code.
                     ForEach(messaggio.siti) { sito in
-                        if let url = URL(string: "https://clinicaltrials.gov/study/\(sito.nct)") {
-                            Link(destination: url) {
-                                HStack(spacing: 10) {
-                                    Image(systemName: "mappin.circle.fill").font(.title2)
-                                    VStack(alignment: .leading, spacing: 1) {
-                                        Text("\(sito.citta), \(sito.paese)").font(.subheadline.bold())
-                                        Text(sito.km.map { ($0 < 10 ? "nella tua zona" : "circa \($0) km") + " · \(sito.nct)" } ?? sito.nct).font(.caption)
-                                    }
-                                    Spacer()
-                                }
-                                .padding(10)
-                                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(.systemBackground)))
+                        HStack(spacing: 10) {
+                            Image(systemName: "mappin.circle.fill").font(.title2).foregroundStyle(Color.tappaCorpo)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("\(sito.citta), \(sito.paese)").font(.subheadline.bold())
+                                Text(sito.km.map { ($0 < 10 ? "nella tua zona" : "circa \($0) km") + " · \(sito.nct)" } ?? sito.nct).font(.caption)
                             }
+                            Spacer()
                         }
+                        .padding(10)
+                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(.systemBackground)))
+                        .accessibilityElement(children: .combine)
                     }
                     if let malattia = messaggio.malattiaCercata {
                         Button {

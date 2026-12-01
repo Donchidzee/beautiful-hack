@@ -1,14 +1,17 @@
 import SwiftUI
 
 /// The home's first card, built from the onboarding:
-/// 1. the open studies on the person's illness, nearest first, within the distance they chose (public trial registry);
+/// 1. «Dove si studia»: Tappa on a four-step road (nel mondo, in Europa, in Italia, vicino a te), computed from the
+///    SAME search as «Studi sulla mappa» (CTIS and ClinicalTrials.gov, studies looking for patients), so the home and the
+///    map always agree: studies only in France → «In Europa», never «Italia». No link to a study;
 /// 2. «Dove ci si cura in Italia»: which specialty usually follows the illness and how many hospitals have that ward,
 ///    in the person's region and in which towns (Ministry of Health open data). No hospital and no therapy is named.
 /// Always «decide il tuo medico». Only the illness's name leaves the phone, for the registry search.
 struct PerTeCard: View {
     @EnvironmentObject private var profili: ProfiloStore
-    @State private var stato: String?
-    @State private var siti: [SitoStudio] = []
+    @EnvironmentObject private var mappa: MappaStudi
+    @State private var dove: EsitoDove?
+    @State private var errore = false
     @State private var carica = false
     private var c: Contenuti { Contenuti.shared }
     private var t: PerTeTesti { Contenuti.shared.onboarding.perTe }
@@ -25,16 +28,32 @@ struct PerTeCard: View {
                 }
             }
             if let malattia = p.malattia {
-                Text("Studi clinici aperti").font(.headline)
+                let d = c.doveSiStudia
+                Text(d.titolo.replacingOccurrences(of: "{malattia}", with: malattia)).font(.headline)
                 if carica {
                     HStack(spacing: 8) {
                         ProgressView()
-                        Text(t.cerca.replacingOccurrences(of: "{malattia}", with: malattia)).font(.body)
+                        Text(d.cerca.replacingOccurrences(of: "{malattia}", with: malattia)).font(.body)
                     }
-                } else if let stato {
-                    Text(stato).font(.body).fixedSize(horizontal: false, vertical: true)
+                } else if errore {
+                    Text(d.errore).font(.body)
+                } else if let dove {
+                    if dove.livello > 0 {
+                        PassiBar(passi: DoveSiStudia.passi(d), attuale: dove.livello - 1, mascotte: 40)
+                    }
+                    Text(d.titoli[dove.livello]).font(.title2.bold()).fixedSize(horizontal: false, vertical: true)
+                    Text(dove.testo).font(.body).fixedSize(horizontal: false, vertical: true)
+                    Text(dove.conteggio).font(.caption).foregroundStyle(.secondary)
+                    Button {
+                        mappa.cerca(malattia)
+                        mappa.apri = true
+                    } label: {
+                        Label(c.mappa.vediMappa, systemImage: "map.fill").frame(maxWidth: .infinity).padding(.vertical, 4)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.tappaCorpo)
+                    Label(d.medico, systemImage: "stethoscope").font(.footnote).foregroundStyle(.secondary)
                 }
-                ForEach(siti) { sito in RigaSito(sito: sito) }
 
                 Divider().padding(.vertical, 2)
                 Text(c.trattamenti.titolo).font(.headline)
@@ -68,13 +87,13 @@ struct PerTeCard: View {
         .task(id: p) { await cerca(p) }
     }
 
-    /// The registry is searched with the English term from the on-device model or the dictionary; failing both, with
-    /// the name as typed (gene names and acronyms are the same in every language). Zero results is an answer, not an
-    /// error: «errore» only when the network or the registry fails.
+    /// The English term from the profile, the on-device model or the dictionary (then saved in the profile); failing
+    /// those, the name as typed. Then the map's own search, so the home and the map show the same places.
     private func cerca(_ p: Profilo) async {
-        guard let malattia = p.malattia else { stato = nil; siti = []; return }
+        guard let malattia = p.malattia else { dove = nil; return }
         carica = true
         defer { carica = false }
+        errore = false
         var termine = p.malattiaInglese
         if termine == nil {
             let dalModello = await ModelloSulTelefono.capisci(domanda: c.ai.prefissoMalattia + malattia)?.inglese
@@ -84,66 +103,54 @@ struct PerTeCard: View {
                 profili.salva(aggiornato)      // the card's task runs again with the new profile
                 return
             }
+            termine = OnboardingView.soloNome(malattia)
         }
+        let esito = await StudiMappa.cerca(termine ?? malattia, soloAperti: true, testi: c.mappa)
+        if esito.errori == 2 { errore = true; return }
         let regione = Regioni.tutte.first { $0.nome == p.regione }
-        do {
-            let cercato = termine ?? malattia
-            var esito = try await Registro.cerca(cercato, campo: "query.cond", da: regione)
-            if esito.totale == 0 { esito = try await Registro.cerca(cercato, campo: "query.term", da: regione) }
-            if termine == nil, esito.totale > 0 {
-                termine = malattia
-                var aggiornato = p
-                aggiornato.malattiaInglese = malattia
-                profili.salva(aggiornato)
-            }
-            mostra(esito, malattia: malattia, profilo: p)
-        } catch {
-            stato = c.ricerca.errore
-            siti = []
-        }
-    }
-
-    private func mostra(_ esito: EsitoRegistro, malattia: String, profilo p: Profilo) {
-        var scelti = esito.siti.filter { !p.soloItalia || $0.inItalia }
-        if let limite = p.limiteKm { scelti = scelti.filter { ($0.km ?? Int.max) <= limite } }
-        var righe: [String] = []
-        if esito.totale == 0 {
-            righe.append(t.nessuno.replacingOccurrences(of: "{malattia}", with: malattia))
-        } else if esito.studiItalia > 0 {
-            righe.append(t.trovati.replacingOccurrences(of: "{n}", with: "\(esito.studiItalia)").replacingOccurrences(of: "{malattia}", with: malattia))
-            if p.limiteKm != nil { righe.append(t.entro.replacingOccurrences(of: "{n}", with: "\(scelti.count)")) }
-        } else {
-            let paesi = esito.paesi.prefix(4).map { "\($0.nome) (\($0.studi))" }.joined(separator: ", ")
-            righe.append(t.nessunoItalia.replacingOccurrences(of: "{malattia}", with: malattia).replacingOccurrences(of: "{paesi}", with: paesi))
-        }
-        let mostrati = scelti.isEmpty && !p.soloItalia ? esito.siti : scelti
-        if let primo = mostrati.first ?? esito.siti.first, let km = primo.km, km < 10 {
-            righe.append(t.vicinoZona.replacingOccurrences(of: "{luogo}", with: primo.citta))
-        } else if let primo = mostrati.first ?? esito.siti.first, let km = primo.km {
-            righe.append(t.vicino.replacingOccurrences(of: "{luogo}", with: "\(primo.citta), \(primo.paese)").replacingOccurrences(of: "{km}", with: "\(km)"))
-        }
-        stato = righe.joined(separator: " ")
-        siti = Array(mostrati.prefix(3))
+        dove = DoveSiStudia.calcola(esito, malattia: malattia, regione: regione, limiteKm: p.limiteKm, testi: c.doveSiStudia)
     }
 }
 
-private struct RigaSito: View {
-    let sito: SitoStudio
+struct EsitoDove: Equatable {
+    /// 0 none, 1 world, 2 Europe, 3 Italy, 4 near the person (within the distance chosen in the onboarding).
+    let livello: Int
+    let testo: String
+    let conteggio: String
+}
 
-    var body: some View {
-        if let url = URL(string: "https://clinicaltrials.gov/study/\(sito.nct)") {
-            Link(destination: url) {
-                HStack(spacing: 10) {
-                    Image(systemName: "mappin.circle.fill").font(.title2)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("\(sito.citta), \(sito.paese)").font(.subheadline.bold())
-                        Text(sito.km.map { ($0 < 10 ? "nella tua zona" : "circa \($0) km") + " · \(sito.nct)" } ?? sito.nct).font(.caption)
-                    }
-                    Spacer()
-                }
-                .padding(10)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(.systemBackground)))
+/// Same algorithm as `livello()` in shared/test/contenuti.test.js and DoveSiStudia.kt.
+enum DoveSiStudia {
+    static func passi(_ t: DoveSiStudiaTesti) -> [PassoInfo] {
+        t.passi.enumerated().map { PassoInfo(id: "\($0.offset)", breve: $0.element, titolo: $0.element, frase: "", umore: "festa", tappe: []) }
+    }
+
+    static func calcola(_ e: EsitoMappa, malattia: String, regione: Regioni.Regione?, limiteKm: Int?, testi t: DoveSiStudiaTesti) -> EsitoDove {
+        let europei = Set(t.europa.compactMap { Luoghi.shared.paesi[$0]?.0 })
+        var livello = 0
+        var valori = ["malattia": malattia]
+        let italia = e.luoghi.filter { $0.paese == "Italia" }
+        if !italia.isEmpty {
+            livello = 3
+            let citta = italia.filter { !$0.tuttoIlPaese }.sorted { $0.studi.count > $1.studi.count }.prefix(3).map(\.nome)
+            valori["luoghi"] = citta.isEmpty ? "Italia" : citta.joined(separator: ", ")
+            if let r = regione, let limite = limiteKm,
+               // Only real towns: a whole-country dot (a CTIS site whose town is unknown) is never «vicino a te».
+               let v = italia.filter({ !$0.tuttoIlPaese }).map({ ($0, Registro.distanza(r.lat, r.lon, $0.lat, $0.lon)) }).min(by: { $0.1 < $1.1 }), v.1 <= limite {
+                livello = 4
+                valori["luogo"] = v.0.nome
+                valori["km"] = "\(v.1)"
             }
+        } else if !e.luoghi.isEmpty {
+            var perPaese: [String: Int] = [:]
+            for l in e.luoghi { perPaese[l.paese, default: 0] += l.studi.count }
+            let ordinati = perPaese.sorted { $0.value > $1.value }.map(\.key)
+            let inEuropa = ordinati.filter { europei.contains($0) }
+            livello = inEuropa.isEmpty ? 1 : 2
+            valori["paesi"] = (inEuropa.isEmpty ? ordinati : inEuropa).prefix(4).joined(separator: ", ")
         }
+        let testo = valori.reduce(t.frasi[livello]) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) }
+        let conteggio = t.conteggio.replacingOccurrences(of: "{studi}", with: "\(e.studi)").replacingOccurrences(of: "{centri}", with: "\(e.centri)")
+        return EsitoDove(livello: livello, testo: testo, conteggio: conteggio)
     }
 }

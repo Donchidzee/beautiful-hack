@@ -26,6 +26,13 @@ sealed interface StatoMappa {
     data object NonCapito : StatoMappa
 }
 
+/** The home's «Dove si studia» card: searching, ready (with the map's result, reused by «Vedi sulla mappa»), error. */
+sealed interface StatoDove {
+    data object Carica : StatoDove
+    data class Pronto(val esito: DoveSiStudia.Esito, val mappa: EsitoMappa?, val malattia: String, val inglese: String?) : StatoDove
+    data object Errore : StatoDove
+}
+
 sealed interface Messaggio {
     data class DallaPersona(val testo: String) : Messaggio
     data class DaTappa(val risposta: Risposta, val domanda: String) : Messaggio
@@ -225,6 +232,57 @@ class ProtoViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
+    }
+
+    /**
+     * «Dove si studia» on the home: the SAME search as the map (both registries, solo aperti), once per illness,
+     * region and distance, so the home's step always agrees with the dots on the map.
+     */
+    var doveSiStudia by mutableStateOf<StatoDove?>(null)
+        private set
+    private var doveDi: Triple<String, String?, Int?>? = null
+
+    fun caricaDoveSiStudia() {
+        val p = profilo
+        val malattia = p?.malattia
+        val d = contenuti.doveSiStudia
+        val m = contenuti.mappa
+        if (p == null || malattia == null || d == null || m == null) {
+            doveSiStudia = null
+            doveDi = null
+            return
+        }
+        val chiave = Triple(malattia, p.regione, p.limiteKm)
+        if (chiave == doveDi && doveSiStudia != StatoDove.Errore) return
+        doveDi = chiave
+        doveSiStudia = StatoDove.Carica
+        viewModelScope.launch {
+            doveSiStudia = try {
+                val inglese = p.malattiaInglese ?: capisciMalattia(malattia)?.inglese?.takeIf { it.isNotBlank() }
+                    ?: Malattia.soloNome(malattia).takeIf { it.isNotBlank() }
+                val l = withContext(Dispatchers.Default) { luoghi }
+                val esito = if (inglese == null) EsitoMappa(emptyList(), 0, 0) else StudiMappa.cerca(inglese, true, m, l, StudiMappa.rete)
+                val regione = Regioni.TUTTE.firstOrNull { it.nome == p.regione }?.let { it.lat to it.lon }
+                StatoDove.Pronto(DoveSiStudia.esito(esito, malattia, regione, p.limiteKm, d, l), esito, malattia, inglese)
+            } catch (e: Exception) {
+                if (e is kotlin.coroutines.cancellation.CancellationException) throw e
+                StatoDove.Errore
+            }
+        }
+    }
+
+    /** «Vedi sulla mappa» from the home: the map tab with the very result the home used (same dots, same totals). */
+    fun apriMappaDaCasa() {
+        val s = doveSiStudia as? StatoDove.Pronto ?: return
+        val esito = s.mappa
+        if (esito == null || s.inglese == null) {
+            apriMappa(s.malattia)
+            return
+        }
+        testoMappa = s.malattia
+        soloAperti = true
+        mappa = if (esito.studi == 0) StatoMappa.Nessuno(s.malattia) else StatoMappa.Pronta(esito, s.malattia, s.inglese)
+        schermata = Schermata.STUDI
     }
 
     /** «Vedi sulla mappa» from the chat: the map tab, searching the same illness. */

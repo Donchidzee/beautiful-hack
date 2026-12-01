@@ -104,6 +104,17 @@ object StudiMappa {
         "genoa" to "genova", "venice" to "venezia", "padua" to "padova", "syracuse" to "siracusa", "mantua" to "mantova",
     )
 
+    /**
+     * «Manda al tuo medico»: the registry and the code, never a link. Tappa does not send people to a trial's page:
+     * the doctor looks it up with the code (`mappa.messaggioMedico`: {registro}, {codice}, {luogo}).
+     */
+    fun messaggioMedico(m: DatiMappa, s: StudioMappa, luogo: String): String =
+        m.messaggioMedico
+            .replace("{registro}", if (s.fonte == FONTE_CTIS) "registro europeo CTIS" else "ClinicalTrials.gov")
+            .replace("{codice}", s.codice)
+            .replace("{luogo}", luogo)
+            .replace("{link}", "")
+
     fun linkCtis(codice: String) = "https://euclinicaltrials.eu/search-for-clinical-trials/?lang=it&EUCT=$codice"
     fun linkCtgov(codice: String) = "https://clinicaltrials.gov/study/$codice"
 
@@ -132,7 +143,7 @@ object StudiMappa {
     fun urlCtgov(termine: String, soloAperti: Boolean): String {
         fun c(v: String) = URLEncoder.encode(v, "UTF-8").replace("+", "%20")
         val stati = if (soloAperti) "RECRUITING|NOT_YET_RECRUITING" else "RECRUITING|NOT_YET_RECRUITING|ACTIVE_NOT_RECRUITING|ENROLLING_BY_INVITATION"
-        val campi = "NCTId,OverallStatus,Phase,Condition,MinimumAge,MaximumAge,StartDate,LocationCountry,LocationCity,LocationStatus,LocationGeoPoint"
+        val campi = "NCTId,OverallStatus,Phase,Condition,MinimumAge,MaximumAge,StartDate,Keyword,LocationCountry,LocationCity,LocationStatus,LocationGeoPoint"
         return "$CTGOV?query.cond=${c(termine)}&filter.overallStatus=${c(stati)}&pageSize=200&fields=${c(campi)}"
     }
 
@@ -205,8 +216,24 @@ object StudiMappa {
         )
     }
 
+    /**
+     * CTIS matches the condition as written: «ampulla of vater» finds nothing where «vater» finds the French trial.
+     * The fallback words: lowercase, split on anything but letters and digits, at least 5 letters, not generic
+     * (`mappa.paroleGeneriche`). Same as `paroleCtis()` in shared/test/contenuti.test.js.
+     */
+    fun paroleCtis(termine: String, generiche: List<String>): List<String> =
+        termine.lowercase().split(Regex("[^a-z0-9]+")).filter { it.length >= 5 && it !in generiche }
+
     private suspend fun ctis(termine: String, soloAperti: Boolean, m: DatiMappa, r: Raccolta, scarica: Scarica) = coroutineScope {
-        val prove = analizzaCtis(scarica("$CTIS/search", corpoCtis(termine, soloAperti)), m)
+        var prove = analizzaCtis(scarica("$CTIS/search", corpoCtis(termine, soloAperti)), m)
+        // Nothing for the whole term: once per specific word, merged without repeats (same trial, same code).
+        if (prove.isEmpty()) {
+            val trovate = LinkedHashMap<String, ProvaCtis>()
+            for (parola in paroleCtis(termine, m.paroleGeneriche).filter { it != termine.lowercase() }) {
+                for (p in analizzaCtis(scarica("$CTIS/search", corpoCtis(parola, soloAperti)), m)) trovate.putIfAbsent(p.studio.codice, p)
+            }
+            prove = trovate.values.toList()
+        }
         val italia = r.luoghi.paesi[ITALIA]
         // The Italian sites' towns, for at most MAX_RETRIEVE trials, all at once; a failed record falls back to Italy.
         val citta = prove.filter { p -> p.paesi.any { it.first == ITALIA } }.take(MAX_RETRIEVE).map { p ->
@@ -238,7 +265,26 @@ object StudiMappa {
     }
 
     /** ClinicalTrials.gov: every site with a point; with «solo aperti» only the sites that recruit or will soon. */
-    fun analizzaCtgov(testo: String, soloAperti: Boolean, m: DatiMappa, luoghi: Luoghi, aggiungi: (LuogoMappa) -> Unit): Int {
+    /**
+     * ClinicalTrials.gov also matches synonyms: «ampulla of vater» brought a duodenum-cancer study in Milan. A study
+     * counts only if its conditions and keywords name one of the term's specific words ([paroleCtis]); a term with no
+     * specific word keeps everything. Same as `pertinente()` in shared/test/contenuti.test.js.
+     */
+    fun pertinente(termine: String, condizioniEParole: List<String>, generiche: List<String>): Boolean {
+        val parole = paroleCtis(termine, generiche)
+        if (parole.isEmpty()) return true
+        val testo = condizioniEParole.joinToString(" ").lowercase()
+        return parole.any { testo.contains(it) }
+    }
+
+    fun analizzaCtgov(
+        testo: String,
+        soloAperti: Boolean,
+        m: DatiMappa,
+        luoghi: Luoghi,
+        termine: String = "",
+        aggiungi: (LuogoMappa) -> Unit,
+    ): Int {
         val studi = (Json.parseToJsonElement(testo) as? JsonObject)?.get("studies") as? JsonArray ?: return 0
         var centri = 0
         for (s in studi) {
@@ -248,8 +294,11 @@ object StudiMappa {
             val inizio = ((sezione["statusModule"] as? JsonObject)?.get("startDateStruct") as? JsonObject)?.testo("date").orEmpty()
             val fasi = ((sezione["designModule"] as? JsonObject)?.get("phases") as? JsonArray).orEmpty()
                 .mapNotNull { (it as? JsonPrimitive)?.content }.joinToString(",")
-            val condizioni = ((sezione["conditionsModule"] as? JsonObject)?.get("conditions") as? JsonArray).orEmpty()
-                .mapNotNull { (it as? JsonPrimitive)?.content }.joinToString(", ").take(120)
+            val moduloCondizioni = sezione["conditionsModule"] as? JsonObject
+            val elencoCondizioni = (moduloCondizioni?.get("conditions") as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }
+            val parole = (moduloCondizioni?.get("keywords") as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content }
+            if (termine.isNotBlank() && !pertinente(termine, elencoCondizioni + parole, m.paroleGeneriche)) continue
+            val condizioni = elencoCondizioni.joinToString(", ").take(120)
             val eleggibilita = sezione["eligibilityModule"] as? JsonObject
             val eta = eta(eleggibilita?.testo("minimumAge"), eleggibilita?.testo("maximumAge"))
             val posti = ((sezione["contactsLocationsModule"] as? JsonObject)?.get("locations") as? JsonArray).orEmpty()
@@ -263,14 +312,16 @@ object StudiMappa {
                 val paeseInglese = o.testo("country").orEmpty()
                 val paese = luoghi.paesi[paeseInglese]?.nome ?: paeseInglese
                 var citta = o.testo("city").orEmpty()
+                var punto = lat to lon
                 if (paeseInglese == ITALIA) {
+                    // In Italy the town's own point wins: the registry put a Milan site in Umbria (NCT07199127, 1 Dec).
                     val n = Testo.normalizza(citta)
-                    citta = luoghi.comuneItaliano(cittaInglese[n] ?: n)?.nome ?: citta
+                    luoghi.comuneItaliano(cittaInglese[n] ?: n)?.let { citta = it.nome; punto = it.lat to it.lon }
                 }
                 centri++
                 aggiungi(
                     LuogoMappa(
-                        citta, paese, lat, lon, Livello.CITTA,
+                        citta, paese, punto.first, punto.second, Livello.CITTA,
                         listOf(
                             StudioMappa(
                                 codice, FONTE_CTGOV, linkCtgov(codice), m.stati[stato].orEmpty(), stato == "RECRUITING",
@@ -315,7 +366,7 @@ object StudiMappa {
             guasti++
         }
         try {
-            r.centri += analizzaCtgov(scarica(urlCtgov(termine, soloAperti), null), soloAperti, m, luoghi) { l ->
+            r.centri += analizzaCtgov(scarica(urlCtgov(termine, soloAperti), null), soloAperti, m, luoghi, termine) { l ->
                 r.aggiungi(l.nome, l.paese, l.lat, l.lon, l.livello, l.studi.first())
             }
         } catch (e: Exception) {

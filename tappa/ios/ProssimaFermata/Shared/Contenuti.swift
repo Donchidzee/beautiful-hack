@@ -57,11 +57,19 @@ struct FarmacieTesti: Codable {
 /// «Studi sulla mappa»: the trial map's texts (CTIS and ClinicalTrials.gov), shared with Android and the Node test.
 struct MappaTesti: Codable {
     let tab, titolo, intro, campo, esempio, cerca, soloAperti, studi, centri, legendaAperto, legendaAltro, caricamento, cercato,
-        nessuno, errore, nonCapito, unoQui, tantiQui, paeseNota, codice, fase, eta, inizio, condizione, apri, medico, condividi,
+        nessuno, errore, nonCapito, unoQui, tantiQui, paeseNota, codice, fase, eta, inizio, condizione, medico, condividi,
         messaggioMedico, privacy, vediMappa: String
+    let paroleGeneriche: [String]
+    /// The registry's name for «Manda al tuo medico»: the code and the registry, never a link.
+    let registri: [String: String]
     let stati: [String: String]
     let fasi: [String: String]
     let fonti: [Fonte]
+}
+/// «Dove si studia»: the home's tracker, from the same places as the map (livello 0…4 indexes titoli and frasi).
+struct DoveSiStudiaTesti: Codable {
+    let titolo, conteggio, cerca, errore, medico: String
+    let passi, titoli, frasi, europa: [String]
 }
 struct Guardia: Codable { let id: String; let schema: String; let risposta: String; let azione: String?; let fonte: Fonte?; let altreFonti: [Fonte]? }
 struct Voce: Codable { let id: String; let parole: [String]; let risposta: String; let fonte: Fonte?; let altreFonti: [Fonte]? }
@@ -84,6 +92,7 @@ struct Contenuti: Codable {
     let ricerca: Ricerca
     let farmacie: FarmacieTesti
     let mappa: MappaTesti
+    let doveSiStudia: DoveSiStudiaTesti
     let onboarding: Onboarding
     let dizionario: [String: String]
     let ai: IstruzioniAI

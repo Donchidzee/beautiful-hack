@@ -50,9 +50,17 @@ struct RadiceView: View {
         .task { await argomentiDiAvvio() }
     }
 
-    /// Launch arguments for demos and checks: -avviaLive YES, -avanzaDopo 6, -domanda "…", -autotest YES, -cercaMappa "…".
+    /// Launch arguments for demos and checks: -avviaLive YES, -avanzaDopo 6, -domanda "…", -autotest YES, -cercaMappa "…", -profiloMalattia "…".
     private func argomentiDiAvvio() async {
         let d = UserDefaults.standard
+        // -profiloMalattia "…": a demo profile with that illness (onboarding done), for screenshots and the jury demo.
+        if let malattia = d.string(forKey: "profiloMalattia"), !malattia.isEmpty {
+            var p = profili.profilo
+            p.malattia = malattia
+            p.malattiaInglese = nil
+            p.completato = true
+            profili.salva(p)
+        }
         if d.bool(forKey: "autotest") {
             let errori = chatbot.autotest()
             let esito = "AUTOTEST \(chatbot.contenuti.prove.count - errori.count)/\(chatbot.contenuti.prove.count)\n" + errori.joined(separator: "\n")

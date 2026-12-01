@@ -192,6 +192,7 @@ struct PassiBar: View {
                         .font(.footnote.weight(i == corrente ? .bold : .regular))
                         .foregroundStyle(chiaro ? Color.white.opacity(i == corrente ? 1 : 0.7) : (i == corrente ? Color.primary : Color.secondary))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .frame(width: 2 * margine)
                         .position(x: margine + passo * CGFloat(i), y: yLinea + 20)
                 }
