@@ -5,7 +5,7 @@ Follows the medicine you're waiting for, finds clinical trials for your illness,
 
 ## The Idea
 - **Problem**: in Italy the health service usually starts paying for a new medicine about 393 days after Europe approves it. Meanwhile, 69% of Italians have bought medicine online, but only 43% of illegal ads are recognized as illegal
-- **Solution**: FarmacoSicuro shows where the medicine you're waiting for is, where your illness is studied, and answers your questions from official sources. Meanwhile it reads your screen on your iPhone, checks every shop and ad against Italy's official lists, warns you before you buy, and blocks illegal sites in Safari
+- **Solution**: FarmacoSicuro shows where the medicine you're waiting for is, where your illness is studied, and answers your questions from official sources. Meanwhile it reads your screen on your iPhone, checks every shop and ad against Italy's official lists, warns you before you buy, and blocks illegal sites in any browser
 
 <br>
 
@@ -33,8 +33,9 @@ Beautiful Hack 2026, December 1: **Farmaci Online Sicuri – il clic giusto**.
 ## How It Works
 - **It sees what you see.** A broadcast extension reads the screen of any app, about every second and a half
 - **AI reads, the lists decide.** Apple Intelligence, on your iPhone, spots shops and ads that sell medicine, and who sells. The official lists decide: a seller on the list is OK, any other is illegal
-- **It stops illegal sites.** With Screen Time, Safari won't open a site that sells medicine illegally. Mark it as safe to unblock it, or choose alerts only
-- **One tap to report.** Each alert opens AIFA's official form, filled in, with a screenshot of the offer
+- **Illegal sites are blocked live.** A content filter reads each page from a site that isn't on the Ministry's list as it loads, and blocks it before it shows if it sells prescription drugs. Sites the AI flags later are blocked on every visit. Mark as Safe unblocks a site
+- **Quiet until it matters.** While you browse, only a small shield sits in the Dynamic Island. On a seller that isn't on the Ministry's list, it expands at the top with a warning, in any browser or app
+- **Reported to AIFA for you.** Each illegal site is filled into AIFA's official form, with a screenshot, and sent on its own, to raise the 43% of illegal ads recognized. In this concept the sending is simulated
 - **Safety comes first in the assistant.** An emergency gets 112; doses, diagnoses, whether a study suits you and buying online get your doctor, your pharmacist or AIFA. Otherwise it answers from a knowledge base built on the challenge's resources, with the source. The on-device model only rephrases that answer, and its text is checked: no advice, no number that isn't in the source
 - **Nothing about you leaves your iPhone.** There's no account, no server, and no tracking. The trial search sends only the illness's English name to the public registries, and your location, if you share it to find a pharmacy, stays on your iPhone
 - **You stay in control.** If a site is flagged by mistake, you can mark it as safe
@@ -57,7 +58,7 @@ Medicines are named by their active ingredient, never by their brand.
 ## Try It
 1. **Open** `FarmacoSicuro.xcodeproj` in Xcode 27
 2. **Run** on an iPhone with iOS 26 or later. The screen reader doesn't run in Simulator
-3. **Protect**: tap Turn On Protection, then open an ad. On stage, tap Test Alert and leave the app: a made-up ad is checked with the real rules
+3. **Browse**: tap Browse Safely and open a shop. The page is read on screen, the on-device model understands it, and the Ministry's list judges the seller
 4. **Follow a treatment**: on Your Treatment, tap Details, then Edit to add an illness such as «sclerosi multipla» and a region. Its studies appear on the Clinical Trials map. On stage, the Demo menu in Details moves the sample medicine to its next step
 ```sh
 swift test                                # test the rules engine, without Xcode
@@ -89,6 +90,8 @@ Built with Claudia's Tappa tools, in `FarmacoSicuro/Content/Data/`. No medicine,
 |--------|----------|
 | `FarmacoSicuro/` | The app: your treatment, the assistant, the trial map, the protection, the threat history, and the articles |
 | `ScreenReader/` | The broadcast upload extension that reads the screen |
+| `SiteFilter/` | The content filter that blocks illegal sites in any browser |
+| `SiteRules/` | The words and link on the page a blocked site shows |
 | `Rules/` | The rules engine and the official lists |
 | `Shared/` | The protection's state, shared by the app and the screen reader |
 | `RulesTests/` | The rules engine's tests |

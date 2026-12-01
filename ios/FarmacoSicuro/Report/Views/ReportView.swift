@@ -5,19 +5,13 @@ import SwiftUI
 struct ReportView: View {
     @Environment(\.dismiss) private var dismiss
 
-    /// Opens the email at once when the person's details are already saved, as from a threat's notification.
-    let sendsRightAway: Bool
-    let onSent: () -> Void
-
     @State private var report: AIFAReport
     @State private var previewURL: URL?
     @State private var mailAttachment: URL?
     @State private var isFailureShown = false
 
-    init(alert: ProtectionAlert, sendsRightAway: Bool = false, onSent: @escaping () -> Void) {
+    init(alert: ProtectionAlert) {
         _report = State(initialValue: AIFAReport(alert: alert, reporter: ProtectionStore.reporter))
-        self.sendsRightAway = sendsRightAway
-        self.onSent = onSent
     }
 
     private var isMailShown: Binding<Bool> {
@@ -113,9 +107,6 @@ struct ReportView: View {
                     .ignoresSafeArea()
                 }
             }
-            .task {
-                if sendsRightAway, report.reporter.isComplete { send() }
-            }
             .alert("Couldn't Create the Form", isPresented: $isFailureShown) {
                 Button("OK", role: .cancel) {}
             } message: {
@@ -138,7 +129,6 @@ struct ReportView: View {
     private func finish(isSent: Bool) {
         mailAttachment = nil
         guard isSent else { return }
-        onSent()
         dismiss()
     }
 

@@ -56,7 +56,7 @@ struct WelcomeView: View {
                 WelcomeRow(
                     symbolName: "checkmark.shield",
                     title: "Stops Illegal Sites",
-                    detail: "Checks shops and ads in any app against the official lists, and warns you before you buy."
+                    detail: "If a seller isn't on the Ministry of Health's list, you're warned and the site is blocked, in any browser."
                 )
             }
         }

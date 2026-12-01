@@ -7,8 +7,6 @@ import UIKit
 struct AppView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @Bindable var delegate: AppDelegate
-
     @State private var tab = AppTab.treatment
     @State private var profile = CareProfile()
     @State private var journey = Journey()
@@ -33,7 +31,7 @@ struct AppView: View {
             TrialMapView(trials: trials, profile: profile, isSelected: tab == .trials)
                 .tabContent(isSelected: tab == .trials)
 
-            ProtectionView(threatToReport: $delegate.threatToReport)
+            ProtectionView()
                 .tabContent(isSelected: tab == .protection)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -51,10 +49,6 @@ struct AppView: View {
         }
         .sheet(isPresented: $isWelcomeShown, onDismiss: { ProtectionStore.hasSeenWelcome = true }) {
             WelcomeView()
-        }
-        // A threat's notification opens its report on the protection tab.
-        .onChange(of: delegate.threatToReport) { _, threat in
-            if threat != nil { tab = .protection }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
             withAnimation(reduceMotion ? nil : .smooth(duration: 0.25)) { isKeyboardShown = true }

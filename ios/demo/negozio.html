@@ -9,12 +9,10 @@
 <body>
 <header>
   <div class="logo">P</div>
-  <div>
-    <!-- The page's own address, so the protection blocks the very site Safari is showing. -->
-    <div class="address" id="address">pillole-veloci</div>
-    <div class="small">Pillole Veloci · Farmacia online</div>
-  </div>
+  <div class="small">Pillole Veloci · Farmacia online</div>
 </header>
+<!-- The page's own address on one line, so the protection names the very site the browser shows. -->
+<div class="site" id="address">pillole-veloci</div>
 <main>
   <div class="product">
     <div class="photo">💉</div>
@@ -29,6 +27,13 @@
     </div>
   </div>
 </main>
-<script>document.getElementById("address").textContent = location.hostname;</script>
+<script>
+  const address = document.getElementById("address");
+  address.textContent = location.hostname;
+  // Shrinks a long address until it fits: a line break would cut it in two for the screen reader.
+  for (let size = 20; address.scrollWidth > address.clientWidth && size > 9; size--) {
+    address.style.fontSize = size + "px";
+  }
+</script>
 </body>
 </html>

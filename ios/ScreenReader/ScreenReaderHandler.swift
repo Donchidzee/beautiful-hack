@@ -8,12 +8,14 @@ final class ScreenReaderHandler: RPBroadcastSampleHandler {
 
     override func broadcastStarted(withSetupInfo setupInfo: [String: NSObject]?) {
         ProtectionStore.isActive = true
-        ThreatNotification.register()
-        _ = RulesEngine.shared
+        SiteList.authorised.write(RulesEngine.shared.lists.sellers)
+        ContextReader.prewarm()
+        Task { await ProtectionActivity.start() }
     }
 
     override func broadcastFinished() {
         ProtectionStore.isActive = false
+        Task { await ProtectionActivity.end() }
     }
 
     override func processSampleBuffer(_ sampleBuffer: CMSampleBuffer, with sampleBufferType: RPSampleBufferType) {

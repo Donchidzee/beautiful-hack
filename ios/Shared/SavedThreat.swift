@@ -16,6 +16,9 @@ nonisolated final class SavedThreat {
     /// The warning signs by name.
     var signs: [String] = []
     var isReported = false
+    /// The number AIFA's reporting desk gave the report, and when it was sent.
+    var reportNumber: String?
+    var reportedAt: Date?
     /// A sample or a Test Alert: no real site, so its report never reaches AIFA.
     var isMadeUp = false
     /// What was on screen, attached to the AIFA report.

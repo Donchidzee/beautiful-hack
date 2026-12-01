@@ -4,6 +4,12 @@
     "" : {
 
     },
+    "%@" : {
+
+    },
+    "%@ Every medicine has its own timing, so no one can predict the day for a single one. The usual wait is Italy's median in the EFPIA Patients W.A.I.T. Indicator 2025." : {
+
+    },
     "%@ · %lld min on foot" : {
       "localizations" : {
         "en" : {
@@ -17,8 +23,15 @@
     "%@ · Sample Data" : {
 
     },
-    "%@ Every medicine has its own timing, so no one can predict the day for a single one. The usual wait is Italy's median in the EFPIA Patients W.A.I.T. Indicator 2025." : {
-
+    "%@%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@"
+          }
+        }
+      }
     },
     "%@, %@" : {
       "localizations" : {
@@ -31,6 +44,7 @@
       }
     },
     "%@: %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "it" : {
           "stringUnit" : {
@@ -44,9 +58,6 @@
 
     },
     "%lld studies here" : {
-
-    },
-    "•" : {
 
     },
     "1 study" : {
@@ -85,6 +96,9 @@
     "AIFA asks who's reporting, so it can contact you. FarmacoSicuro keeps these on your iPhone for next time." : {
 
     },
+    "AIFA Report" : {
+
+    },
     "All Threats" : {
 
     },
@@ -98,6 +112,9 @@
 
     },
     "Authorised Treatments" : {
+
+    },
+    "Back" : {
 
     },
     "Block Illegal Sites" : {
@@ -125,6 +142,9 @@
 
     },
     "Clinical Trials" : {
+
+    },
+    "Close" : {
 
     },
     "Coming Up" : {
@@ -186,6 +206,9 @@
 
     },
     "FarmacoSicuro filled in AIFA's official form for this threat. Check it, add your details, and send it." : {
+
+    },
+    "FarmacoSicuro fills in AIFA's official form and sends it for you, so AIFA learns of every illegal site." : {
 
     },
     "FarmacoSicuro fills in AIFA's official form for you." : {
@@ -375,16 +398,25 @@
     "Region" : {
 
     },
+    "Reload" : {
+
+    },
     "Rephrased on your iPhone, from the source only." : {
 
     },
     "Report an Offer to AIFA" : {
 
     },
+    "Report Number" : {
+
+    },
     "Report to AIFA" : {
 
     },
     "Reported to AIFA" : {
+
+    },
+    "Reported to AIFA for you" : {
 
     },
     "Safari won't open a site that sells medicine illegally. Uses Screen Time." : {
@@ -405,6 +437,9 @@
     "Search an Illness" : {
 
     },
+    "Search or enter website" : {
+
+    },
     "Searches another illness." : {
 
     },
@@ -421,6 +456,12 @@
 
     },
     "Send to Your Doctor" : {
+
+    },
+    "Sending to AIFA" : {
+
+    },
+    "Sent to AIFA" : {
 
     },
     "Share the Questions" : {
@@ -532,10 +573,16 @@
     "Usual Wait in Italy" : {
 
     },
+    "View Report" : {
+
+    },
     "Waiting Time" : {
 
     },
     "Waiting Times" : {
+
+    },
+    "Warns you before you buy medicine from an illegal seller." : {
 
     },
     "What can I help you with?" : {
@@ -578,6 +625,9 @@
 
     },
     "Your Treatment" : {
+
+    },
+    "•" : {
 
     }
   },

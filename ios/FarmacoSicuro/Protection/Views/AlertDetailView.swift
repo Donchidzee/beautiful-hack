@@ -10,6 +10,11 @@ struct AlertDetailView: View {
     @State private var alertToMarkSafe: ProtectionAlert?
     @State private var isReportShown = false
 
+    /// The report as it stands now: it's sent while this screen may be open.
+    private var report: ProtectionAlert {
+        protection.current(alert)
+    }
+
     var body: some View {
         List {
             Section {
@@ -35,20 +40,21 @@ struct AlertDetailView: View {
             }
 
             Section {
-                if protection.isReported(alert) {
-                    Label {
-                        Text("Reported to AIFA")
-                    } icon: {
-                        Image(systemName: "checkmark.circle.fill")
-                            .foregroundStyle(.green)
-                    }
+                if let number = report.reportNumber, let sent = report.reportedAt {
+                    LabeledContent("Sent to AIFA", value: sent.formatted(date: .abbreviated, time: .shortened))
+                    LabeledContent("Report Number", value: number)
                 } else {
-                    Button("Report to AIFA", systemImage: "exclamationmark.bubble") {
-                        isReportShown = true
+                    LabeledContent("Sending to AIFA") {
+                        ProgressView()
                     }
                 }
+                Button("View Report", systemImage: "doc.text") {
+                    isReportShown = true
+                }
+            } header: {
+                Text("AIFA Report")
             } footer: {
-                Text("FarmacoSicuro fills in AIFA's official form for you.")
+                Text("FarmacoSicuro fills in AIFA's official form and sends it for you, so AIFA learns of every illegal site.")
             }
 
             Section {
@@ -66,9 +72,7 @@ struct AlertDetailView: View {
             dismiss()
         }
         .sheet(isPresented: $isReportShown) {
-            ReportView(alert: alert) {
-                protection.markReported(alert)
-            }
+            ReportView(alert: alert)
         }
     }
 }

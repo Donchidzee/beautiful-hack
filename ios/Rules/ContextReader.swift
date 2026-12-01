@@ -7,8 +7,10 @@ nonisolated enum ContextReader {
     /// The default guardrails refuse the very ads the protection looks for, so the model answers in plain text,
     /// which reading a screen's own text is allowed to produce.
     private static let model = SystemLanguageModel(guardrails: .permissiveContentTransformations)
-    /// A screenful, not a whole page: the model's context window is small.
-    private static let longestText = 1_500
+    /// A screenful, not a whole page: less to read is a faster answer.
+    private static let longestText = 1_000
+    /// Two short lines: a longer answer only costs time.
+    private static let longestAnswer = 40
     private static let instructions = """
         You classify the text of an iPhone screen, recognised from a screenshot and usually in Italian, \
         for a tool that protects people from illegal online pharmacies. Answer in exactly two lines:
@@ -25,6 +27,26 @@ nonisolated enum ContextReader {
         model.isAvailable
     }
 
+    /// Loads the model ahead of the first screen, so that one isn't slower than the rest.
+    static func prewarm() {
+        guard isAvailable else { return }
+        LanguageModelSession(model: model, instructions: instructions).prewarm()
+    }
+
+    /// The context, or nil when the model takes longer than a person would wait: the keywords then read it alone.
+    static func read(_ text: String, within limit: Duration) async -> ScreenContext? {
+        await withTaskGroup(of: ScreenContext?.self) { group in
+            group.addTask { await read(text) }
+            group.addTask {
+                try? await Task.sleep(for: limit)
+                return nil
+            }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first
+        }
+    }
+
     /// The context of the screen, or nil when the model is unavailable or declines: the keywords then read it alone.
     static func read(_ text: String) async -> ScreenContext? {
         guard isAvailable else { return nil }
@@ -32,7 +54,7 @@ nonisolated enum ContextReader {
         do {
             let answer = try await session.respond(
                 to: String(text.prefix(longestText)),
-                options: GenerationOptions(samplingMode: .greedy)
+                options: GenerationOptions(samplingMode: .greedy, maximumResponseTokens: longestAnswer)
             ).content
             return context(from: answer)
         } catch {
