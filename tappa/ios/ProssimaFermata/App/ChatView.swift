@@ -13,7 +13,10 @@ struct ChatView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 14) {
                             if chatbot.messaggi.isEmpty { benvenuto }
-                            ForEach(chatbot.messaggi) { m in Bolla(messaggio: m).id(m.id) }
+                            ForEach(chatbot.messaggi) { m in
+                                Bolla(messaggio: m).id(m.id)
+                                    .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 14)), removal: .opacity))
+                            }
                             if chatbot.staPensando {
                                 HStack(spacing: 10) {
                                     VoltoTappa(umore: .pensiero).frame(width: 36, height: 36)
@@ -24,6 +27,8 @@ struct ChatView: View {
                             }
                         }
                         .padding()
+                        .animation(.easeOut(duration: 0.55), value: chatbot.messaggi.count)
+                        .animation(.easeOut(duration: 0.4), value: chatbot.staPensando)
                     }
                     .onChange(of: chatbot.messaggi.count) { _, _ in
                         withAnimation { lettore.scrollTo(chatbot.messaggi.last?.id, anchor: .bottom) }
@@ -69,7 +74,7 @@ struct ChatView: View {
     private var benvenuto: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                VoltoTappa(umore: .festa).frame(width: 84, height: 84)
+                VoltoTappa(umore: .festa).frame(width: 84, height: 84).entrata(0)
                 Text("Ciao, sono Tappa! Cosa vuoi sapere?").font(.title2.bold()).foregroundStyle(Color.inchiostro)
             }
             if let malattia = profili.profilo.malattia {
@@ -81,7 +86,7 @@ struct ChatView: View {
                 .buttonStyle(.borderedProminent)
                 .tint(.tappaCorpo)
             }
-            ForEach(chatbot.contenuti.suggerimenti, id: \.self) { s in
+            ForEach(Array(chatbot.contenuti.suggerimenti.enumerated()), id: \.element) { i, s in
                 Button { chatbot.chiedi(s) } label: {
                     HStack {
                         Text(s).multilineTextAlignment(.leading)
@@ -91,10 +96,11 @@ struct ChatView: View {
                     .font(.body)
                     .padding(.vertical, 6)
                 }
-                .buttonStyle(.plain)
                 .foregroundStyle(Color.inchiostro)
                 .padding(.horizontal, 16).padding(.vertical, 10)
                 .background(.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .buttonStyle(PressioneCalma())
+                .entrata(2 + i)
             }
             Text("Oppure scrivi: «C'è una cura per…» e la tua regione. Cerco negli studi clinici aperti.")
                 .font(.footnote)

@@ -7,11 +7,11 @@ struct PraticoView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
-                NavigationLink { DaPortare() } label: { Tessera(icona: "checklist", titolo: "Da portare alla visita", sotto: "Quattro cose da non dimenticare") }
-                NavigationLink { Rinnovi() } label: { Tessera(icona: "calendar.badge.clock", titolo: "Rinnovi", sotto: "Ti avviso un mese prima della scadenza") }
-                NavigationLink { LontanoDaCasa() } label: { Tessera(icona: "car.fill", titolo: "Se ti curi lontano da casa", sotto: "Cosa chiedere prima di partire") }
+                NavigationLink { DaPortare() } label: { Tessera(icona: "checklist", titolo: "Da portare alla visita", sotto: "Quattro cose da non dimenticare") }.entrata(0)
+                NavigationLink { Rinnovi() } label: { Tessera(icona: "calendar.badge.clock", titolo: "Rinnovi", sotto: "Ti avviso un mese prima della scadenza") }.entrata(1)
+                NavigationLink { LontanoDaCasa() } label: { Tessera(icona: "car.fill", titolo: "Se ti curi lontano da casa", sotto: "Cosa chiedere prima di partire") }.entrata(2)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressioneCalma())
             .padding(20)
         }
         .background(Color(.systemGroupedBackground))
@@ -35,6 +35,8 @@ private struct DaPortare: View {
                 } label: {
                     Label(cosa, systemImage: fatto ? "checkmark.circle.fill" : "circle")
                         .foregroundStyle(fatto ? Color.tappaCorpo : .primary).frame(minHeight: 44)
+                        .contentTransition(.symbolEffect(.replace))
+                        .animation(.easeInOut(duration: 0.35), value: fatto)
                 }
                 .sensoryFeedback(.selection, trigger: fatto)
             }

@@ -98,32 +98,28 @@ struct ViaggioView: View {
                 VStack(spacing: 26) {
                     Spacer(minLength: 0)
                     if let v = attuale {
-                        VoltoTappa(umore: v.italia != "no" ? .festa : .attesa).frame(width: 200, height: 200)
+                        VoltoTappa(umore: v.italia != "no" ? .festa : .attesa).frame(width: 200, height: 200).entrata(0)
                         Text(frase(v))
                             .font(.title2.weight(.semibold))
                             .multilineTextAlignment(.center)
                             .foregroundStyle(Color.inchiostro)
                             .fixedSize(horizontal: false, vertical: true)
+                            .entrata(1)
                         StradaCalma(v: v) { fermata = $0 }
                             .padding(.top, 6)
+                            .entrata(2)
                         Spacer(minLength: 0)
-                        Button { intanto = true } label: {
-                            Text("Cosa posso fare intanto?").font(.title3.bold()).frame(maxWidth: .infinity, minHeight: 56)
-                        }
-                        .buttonStyle(.borderedProminent).tint(.tappaCorpo).foregroundStyle(.white)
+                        BottoneCalmo(titolo: "Cosa posso fare intanto?") { intanto = true }.entrata(3)
                         if recenti.count > 1 {
                             Button("Altre \(recenti.count - 1) cure nuove") { altre = true }
                                 .font(.callout.weight(.medium)).foregroundStyle(Color.inchiostro.opacity(0.8))
                         }
                     } else {
-                        VoltoTappa(umore: .pensiero).frame(width: 200, height: 200)
+                        VoltoTappa(umore: .pensiero).frame(width: 200, height: 200).entrata(0)
                         Text("Dimmi per quale malattia, e ti mostro il viaggio vero delle cure nuove.")
                             .font(.title2.weight(.semibold)).multilineTextAlignment(.center).foregroundStyle(Color.inchiostro)
                         Spacer(minLength: 0)
-                        Button { profili.rifai() } label: {
-                            Text("Rispondi alle domande").font(.title3.bold()).frame(maxWidth: .infinity, minHeight: 56)
-                        }
-                        .buttonStyle(.borderedProminent).tint(.tappaCorpo).foregroundStyle(.white)
+                        BottoneCalmo(titolo: "Rispondi alle domande") { profili.rifai() }.entrata(2)
                     }
                 }
                 .padding(24)
@@ -176,8 +172,15 @@ struct StradaCalma: View {
     let v: Viaggio
     var tocca: (Fermata) -> Void
     @Environment(\.accessibilityReduceMotion) private var riduciMovimento
+    @State private var arrivo = Date.distantFuture
 
     private var inItalia: Bool { v.italia != "no" }
+    /// On arrival the road fills slowly (2.4 s, easing) up to where the cure is now.
+    private func riempito(_ ora: Date) -> Double {
+        if riduciMovimento { return progresso }
+        let k = min(1, max(0, ora.timeIntervalSince(arrivo) / 2.4))
+        return progresso * (1 - pow(1 - k, 3))
+    }
     private var progresso: Double { inItalia ? 0.75 : 0.38 }
     private var fermate: [Fermata] {
         let segni = v.percorsi.compactMap { ["orfano": "Per una malattia rara", "condizionata": "Approvata in anticipo, con controlli in più",
@@ -202,7 +205,7 @@ struct StradaCalma: View {
                         let t = Respiro.tempo(ctx.date)
                         Rectangle().fill(.white)
                             .colorEffect(ShaderLibrary.strada(.float2(CGSize(width: g.size.width, height: 14)), .float(Float(t)),
-                                                              .float(Float(progresso)), .float(Float(Respiro.valore(t)))))
+                                                              .float(Float(riempito(ctx.date))), .float(Float(Respiro.valore(t)))))
                             .frame(height: 14)
                     }
                     ForEach(Array(fermate.enumerated()), id: \.element.id) { i, f in
@@ -230,6 +233,8 @@ struct StradaCalma: View {
             .font(.footnote.weight(.semibold)).foregroundStyle(Color.inchiostro.opacity(0.8))
             .accessibilityHidden(true)
         }
+        .onAppear { if arrivo == .distantFuture { arrivo = .now } }
+        .onChange(of: v.id) { _, _ in arrivo = .now }
     }
 }
 
@@ -278,15 +283,15 @@ private struct IntantoTessere: View {
             ScrollView {
                 VStack(spacing: 12) {
                     Button(action: apriStudi) { Tessera(icona: "map.fill", titolo: "Studi aperti", sotto: "Dove si studia una cura per \(malattia)") }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PressioneCalma()).entrata(0)
                     NavigationLink { StradeConIlMedico(v: v, malattia: malattia) } label: {
                         Tessera(icona: "stethoscope", titolo: "Con il tuo medico", sotto: v.italia == "no" ? "Le strade previste dalla legge" : "Le domande da fargli")
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressioneCalma()).entrata(1)
                     NavigationLink { PraticoView() } label: {
                         Tessera(icona: "folder.fill", titolo: "Il lato pratico", sotto: "Carte, rinnovi e viaggi")
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressioneCalma()).entrata(2)
                 }
                 .padding(20)
             }

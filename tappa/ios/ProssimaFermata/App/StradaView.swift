@@ -20,6 +20,7 @@ struct StradaView: View {
                     // One question, one answer: Tappa's eyes, the step in big type, one plain sentence.
                     VoltoTappa(umore: live.passo >= 3 ? .festa : (live.passo <= 1 ? .pensiero : .attesa))
                         .frame(width: 150, height: 150)
+                        .entrata(0)
                     VStack(spacing: 10) {
                         Text(passo.titolo).font(.largeTitle.bold())
                         Text(vero.map(Viaggi.fraseTempo) ?? passo.frase).font(.title3)
@@ -27,20 +28,23 @@ struct StradaView: View {
                     .multilineTextAlignment(.center)
                     .foregroundStyle(Color.inchiostro)
                     .fixedSize(horizontal: false, vertical: true)
+                    .contentTransition(.opacity)
+                    .animation(.easeInOut(duration: 0.9), value: live.passo)
+                    .entrata(1)
                     PassiBar(passi: c.passi, attuale: live.passo, mascotte: 0)
                         .padding(.horizontal, 4)
+                        .animation(.easeInOut(duration: 0.9), value: live.passo)
+                        .entrata(2)
 
-                    Button { mostraIntanto = true } label: {
-                        Text(c.intanto.titolo).font(.title3.bold()).frame(maxWidth: .infinity, minHeight: 56)
-                    }
-                    .buttonStyle(.borderedProminent).tint(.tappaCorpo)
+                    BottoneCalmo(titolo: c.intanto.titolo) { mostraIntanto = true }.entrata(3)
 
                     // Everything else is one row away.
                     Button { perTe = true } label: {
                         Tessera(icona: "person.fill.checkmark", titolo: "Per te" + (profili.profilo.malattia.map { ": \($0)" } ?? ""),
                                 sotto: "Dove si studia, cure autorizzate, ospedali")
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressioneCalma())
+                    .entrata(4)
 
                     Toggle(isOn: Binding(get: { live.attiva }, set: { accendi in
                         Task { if accendi { await live.avvia() } else { await live.ferma() } }
@@ -53,6 +57,7 @@ struct StradaView: View {
                     .tint(.tappaCorpo)
                     .padding(16)
                     .background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .entrata(5)
                     if let messaggio = live.messaggio {
                         Text(messaggio).font(.footnote).foregroundStyle(.secondary)
                     }

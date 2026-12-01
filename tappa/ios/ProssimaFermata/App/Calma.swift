@@ -5,6 +5,62 @@ extension Color {
     static let inchiostro = Color(red: 0.06, green: 0.23, blue: 0.27)
 }
 
+// MARK: - Calm motion: one gentle entrance per screen, soft presses, a button that breathes
+
+/// A screen's pieces arrive one after the other, once: a fade with a slight rise while a soft blur clears.
+/// With «Riduci movimento», a plain fade.
+struct Entrata: ViewModifier {
+    let ordine: Int
+    @State private var visibile = false
+    @Environment(\.accessibilityReduceMotion) private var riduciMovimento
+    func body(content: Content) -> some View {
+        content
+            .opacity(visibile ? 1 : 0)
+            .offset(y: visibile || riduciMovimento ? 0 : 14)
+            .blur(radius: visibile || riduciMovimento ? 0 : 6)
+            .onAppear {
+                guard !visibile else { return }
+                withAnimation(.easeOut(duration: riduciMovimento ? 0.3 : 0.85).delay(Double(ordine) * 0.1)) { visibile = true }
+            }
+    }
+}
+extension View {
+    func entrata(_ ordine: Int = 0) -> some View { modifier(Entrata(ordine: ordine)) }
+}
+
+/// A soft press for tiles and rows: they sink a little and come back.
+struct PressioneCalma: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.975 : 1)
+            .opacity(configuration.isPressed ? 0.88 : 1)
+            .animation(.spring(response: 0.4, dampingFraction: 0.85), value: configuration.isPressed)
+    }
+}
+
+/// The one main action of a screen: teal, large, with a glow that follows the breath and a soft haptic.
+struct BottoneCalmo: View {
+    let titolo: String
+    var azione: () -> Void
+    @State private var tocchi = 0
+    @Environment(\.accessibilityReduceMotion) private var riduciMovimento
+    var body: some View {
+        Button { tocchi += 1; azione() } label: {
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: riduciMovimento)) { ctx in
+                let r = riduciMovimento ? 0.4 : Respiro.valore(Respiro.tempo(ctx.date))
+                Text(titolo)
+                    .font(.title3.bold())
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, minHeight: 58)
+                    .background(Capsule().fill(Color.tappaCorpo))
+                    .shadow(color: Color.tappaCorpo.opacity(0.16 + 0.16 * r), radius: 8 + 10 * r, y: 4)
+            }
+        }
+        .buttonStyle(PressioneCalma())
+        .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.5), trigger: tocchi)
+    }
+}
+
 /// The breathing rhythm shared by every calm animation: 4 seconds in, 6 out (about 6 breaths a minute).
 /// All views read the same clock, so the background, the road and Tappa breathe together.
 enum Respiro {
@@ -172,6 +228,7 @@ struct RespiraView: View {
                     Aureola().frame(width: 300)
                     OcchiView(sguardo: sguardo).frame(width: 150)
                 }
+                .entrata(0)
                 TimelineView(.animation(paused: riduciMovimento)) { ctx in
                     let t = Respiro.tempo(ctx.date)
                     let dentro = riduciMovimento || Respiro.staInspirando(t)
