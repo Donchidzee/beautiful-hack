@@ -64,6 +64,10 @@ export default function App() {
     return (
       <div className="public" style={{ '--safe-top': 'max(12px, env(safe-area-inset-top))', '--safe-bottom': 'max(10px, env(safe-area-inset-bottom))' }}>
         <div className="public-screen">
+          <header className="public-brand">
+            <strong>FarmacoSicuro</strong>
+            <span>Where the medicine you're waiting for is, where your illness is studied, and how to buy medicines online safely. Official sources only; nothing leaves your device.</span>
+          </header>
           <FarmacoApp sim={sim} />
         </div>
       </div>
