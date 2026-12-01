@@ -126,10 +126,10 @@ static float4 over(float4 dst, float3 c, float a) { float oa = a + dst.a * (1.0 
     return half4(half3(out.rgb * out.a), half(out.a));   // premultiplied
 }
 
-// ─────────────────────────────── 4. Occhi: two eyes shaped like the capsules patients take
-// Each eye is a glossy two-tone capsule: the top half in the section's colour («colore»), the bottom half cream, a thin
-// seam, cylinder shading, a gloss stripe, a soft outline and shadow. They blink (the capsule squashes) at irregular
-// moments, drift, glow with the breath and look where the finger is. umore: 0 calm, 1 happy (they tilt inward like a
+// ─────────────────────────────── 4. Occhi: two eyes inspired by a pill
+// Each eye is a pill shape: the top half filled with the section's colour («colore»), the bottom half only outlined.
+// Flat and soft, no gloss. They blink (the shape squashes) at irregular moments, drift, glow with the breath and look
+// where the finger is. umore: 0 calm, 1 happy (they tilt inward like a
 // smile), 2 thinking (they glance up and aside).
 static float apertura(float t) {
     float seg = floor(t / 4.6);
@@ -150,7 +150,7 @@ static float apertura(float t) {
     float2 sposta = float2(guarda.x * 0.30, -guarda.y * 0.22) + deriva;
     if (umore > 1.5) { sposta += float2(0.14, 0.12) * (0.8 + 0.2 * sin(t * 0.4)); aperto = mix(1.0, aperto, 0.5); }
     float felice = (umore > 0.5 && umore < 1.5) ? 1.0 : 0.0;
-    float3 sopra = float3(colore.rgb), sotto = float3(1.0, 0.97, 0.92), inchiostro = float3(0.06, 0.23, 0.27);
+    float3 sopra = float3(colore.rgb);
     float4 out = float4(0.0);
     for (int i = -1; i <= 1; i += 2) {
         float2 c = float2(0.62 * float(i), 0.0) + sposta;
@@ -161,20 +161,13 @@ static float apertura(float t) {
         float alto = 0.46 * aperto * (1.0 - 0.18 * felice);
         float raggio = 0.20 * min(1.0, aperto * 2.2);
         float d = sdRoundBox(qr, float2(0.20, alto), raggio);
-        // shadow and glow behind
-        float ombra = exp(-max(sdRoundBox(qr - float2(0.03, -0.06), float2(0.20, alto), raggio), 0.0) * 12.0) * 0.20;
-        out = over(out, inchiostro, ombra);
-        out = over(out, float3(1.0), exp(-max(d, 0.0) * 7.0) * (0.18 + 0.22 * respiro));
-        // the capsule: two halves, a seam, round shading, a gloss stripe
-        float meta = smoothstep(-aa, aa, qr.y);
-        float3 col = mix(sotto, sopra, meta);
-        col = mix(col, sopra * 0.55, (1.0 - smoothstep(0.0, 0.02, abs(qr.y))) * 0.55 * step(0.25, aperto));
-        float lato = clamp(qr.x / 0.20, -1.0, 1.0);
-        col *= 0.80 + 0.20 * sqrt(max(1.0 - lato * lato, 0.0));
-        float lucido = exp(-pow((qr.x + 0.08) / 0.035, 2.0)) * (1.0 - smoothstep(alto * 0.35, alto * 0.85, abs(qr.y - alto * 0.15))) * 0.65;
-        col = mix(col, float3(1.0), lucido);
-        out = over(out, col, fill(d, aa));
-        out = over(out, inchiostro, (1.0 - smoothstep(0.0, 0.018, abs(d))) * 0.35);
+        // a soft glow behind, with the breath
+        out = over(out, float3(1.0), exp(-max(d, 0.0) * 7.0) * (0.16 + 0.20 * respiro));
+        // inspired by a pill: the top half filled with the section's colour, the bottom half only outlined
+        float pienoSopra = fill(d, aa) * smoothstep(-aa, aa, qr.y);
+        float tratto = 0.045;
+        float contorno = 1.0 - smoothstep(tratto - aa, tratto + aa, abs(d + tratto * 0.5));
+        out = over(out, sopra, max(pienoSopra, contorno));
     }
     return half4(half3(out.rgb * out.a), half(out.a));
 }
