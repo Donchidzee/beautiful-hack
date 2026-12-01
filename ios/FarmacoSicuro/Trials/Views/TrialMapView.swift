@@ -40,6 +40,10 @@ struct TrialMapView: View {
         .safeAreaInset(edge: .top) {
             header
         }
+        .overlay(alignment: .bottomTrailing) {
+            DoctorButton(message: DoctorMessage.trials(illness: trials.illness ?? profile.details.illness, result: trials.result))
+                .padding(16)
+        }
         .sheet(item: $selectedPlace) { place in
             NavigationStack {
                 TrialPlaceView(place: place)

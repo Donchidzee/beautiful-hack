@@ -10,10 +10,10 @@ import { HalfShield, Row, Section, Sheet } from './ui.jsx';
 /** What FarmacoSicuro does, on first launch. */
 export function WelcomeSheet({ open, onClose }) {
   const rows = [
-    [<Pill size={30} />, 'Follows Your Treatment', 'Shows where a new medicine is on its way to you, from the studies to your doctor.'],
-    [<MapTrifold size={30} />, 'Finds Clinical Trials', 'Shows where your illness is studied, from the official European and US registries.'],
-    [<ChatsCircle size={30} />, 'Answers From Official Sources', 'Ask anything about a new treatment. Your doctor always has the last word.'],
-    [<ShieldCheck size={30} />, 'Stops Illegal Sites', 'Checks shops and ads in any app against the official lists, and warns you before you buy.'],
+    [<Pill size={30} />, 'Segue la tua cura', 'Mostra a che punto è un nuovo farmaco nel suo percorso verso di te, dagli studi al tuo medico.'],
+    [<MapTrifold size={30} />, 'Trova gli studi clinici', 'Mostra dove si studia la tua malattia, dai registri ufficiali europei e statunitensi.'],
+    [<ChatsCircle size={30} />, 'Risponde da fonti ufficiali', "Chiedi quello che vuoi su una nuova cura. L'ultima parola spetta sempre al tuo medico."],
+    [<ShieldCheck size={30} />, 'Ferma i siti illegali', 'Controlla negozi e annunci in qualsiasi app sugli elenchi ufficiali, e ti avvisa prima che compri.'],
   ];
   return (
     <Sheet open={open} onClose={onClose} leading={<span />}>
@@ -23,7 +23,7 @@ export function WelcomeSheet({ open, onClose }) {
             <HalfShield size={64} />
           </span>
           <div className="large-title">FarmacoSicuro</div>
-          <div className="title3 secondary">Follows the medicine you're waiting for, and warns you before you buy from an illegal seller.</div>
+          <div className="title3 secondary">Segue il farmaco che aspetti e ti avvisa prima che compri da un venditore illegale.</div>
         </div>
         {rows.map(([icon, title, detail]) => (
           <div key={title} style={{ display: 'flex', gap: 16 }}>
@@ -39,7 +39,7 @@ export function WelcomeSheet({ open, onClose }) {
       </div>
       <div style={{ position: 'absolute', left: 32, right: 32, bottom: 'calc(var(--safe-bottom) + 16px)' }}>
         <button className="prominent full" onClick={onClose}>
-          Continue
+          Continua
         </button>
       </div>
     </Sheet>
@@ -100,32 +100,32 @@ export function ProfileSheet({ open, onClose, profile, onSave, content }) {
 
   const footer =
     warning === 'emergency'
-      ? "If it's an emergency, call 112 now."
+      ? 'Se è un\'emergenza, chiama subito il 112.'
       : warning === 'notAnIllness'
-        ? "FarmacoSicuro can't tell an illness from symptoms: that's your doctor's job. If your doctor told you its name, write it here."
-        : 'Write it as your doctor names it. Only its English name goes to the public trial registries, never anything about you.';
+        ? 'FarmacoSicuro non riconosce una malattia dai sintomi: è compito del tuo medico. Se il medico ti ha detto il nome, scrivilo qui.'
+        : 'Scrivila come la chiama il tuo medico. Ai registri pubblici degli studi va solo il suo nome inglese, mai niente su di te.';
 
   return (
     <Sheet
       open={open}
       onClose={onClose}
-      title="Your Illness"
+      title="La tua malattia"
       trailing={
         <button className="prominent" style={{ minHeight: 44 }} onClick={save}>
-          Save
+          Salva
         </button>
       }
     >
       <div className="list">
-        <Section header="Your Illness" footer={footer}>
+        <Section header="La tua malattia" footer={footer}>
           <Row>
-            <input className="field" value={text} placeholder="For example, sclerosi multipla" onChange={(event) => (setText(event.target.value), setWarning(null))} />
+            <input className="field" value={text} placeholder="Per esempio, sclerosi multipla" onChange={(event) => (setText(event.target.value), setWarning(null))} />
           </Row>
           {found.map((suggestion) => (
             <Row key={suggestion.name} onClick={() => (setChosen(suggestion), setText(suggestion.name))}>
               <div>
                 <div>{suggestion.name}</div>
-                {suggestion.synonym && <div className="footnote secondary">Also called {suggestion.synonym}</div>}
+                {suggestion.synonym && <div className="footnote secondary">Detta anche {suggestion.synonym}</div>}
               </div>
             </Row>
           ))}
@@ -133,13 +133,13 @@ export function ProfileSheet({ open, onClose, profile, onSave, content }) {
         {warning === 'emergency' && (
           <Section>
             <a className="row" href="tel:112" style={{ color: 'var(--red)' }}>
-              Call 112
+              Chiama il 112
             </a>
           </Section>
         )}
-        <Section footer="To find the studies and the wards nearest to you.">
+        <Section footer="Per trovare gli studi e i reparti più vicini a te.">
           <Row>
-            Region
+            Regione
             <select
               className="value"
               style={{ border: 0, background: 'none', textAlign: 'right' }}
@@ -149,14 +149,14 @@ export function ProfileSheet({ open, onClose, profile, onSave, content }) {
                 setDraft((current) => ({ ...current, region, distance: !region && ['within100km', 'within300km'].includes(current.distance) ? 'anywhereInItaly' : current.distance }));
               }}
             >
-              <option value="">Prefer Not to Say</option>
+              <option value="">Preferisco non dirlo</option>
               {regions.map((region) => (
                 <option key={region.name}>{region.name}</option>
               ))}
             </select>
           </Row>
         </Section>
-        <Section header="How Far Could You Travel?">
+        <Section header="Fin dove potresti spostarti?">
           {choices.map((distance) => (
             <Row key={distance.id} onClick={() => setDraft((current) => ({ ...current, distance: distance.id }))}>
               <span style={{ flex: 1 }}>{distance.title}</span>

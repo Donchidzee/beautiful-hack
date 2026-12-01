@@ -4,10 +4,10 @@ import { fromDictionary, illnessName, normalize } from '../logic/content.js';
 import { searchTrials } from '../logic/trials.js';
 
 export const distances = [
-  { id: 'within100km', title: 'Close to Home, Within 100 km', limitKm: 100 },
-  { id: 'within300km', title: 'Up to 300 km', limitKm: 300 },
-  { id: 'anywhereInItaly', title: 'Anywhere in Italy', limitKm: null },
-  { id: 'abroadToo', title: 'Abroad Too', limitKm: null },
+  { id: 'within100km', title: 'Vicino a casa, entro 100 km', limitKm: 100 },
+  { id: 'within300km', title: 'Fino a 300 km', limitKm: 300 },
+  { id: 'anywhereInItaly', title: 'Ovunque in Italia', limitKm: null },
+  { id: 'abroadToo', title: 'Anche all\'estero', limitKm: null },
 ];
 export const distanceNamed = (id) => distances.find((distance) => distance.id === id) ?? distances[1];
 
@@ -28,9 +28,9 @@ export function useTrials(content) {
         const result = await searchTrials(english, recruiting, content.mappa.paroleGeneriche);
         const note =
           result.failures === 2
-            ? "Can't reach the registries. Check your connection and try again."
+            ? 'Non riesco a raggiungere i registri. Controlla la connessione e riprova.'
             : result.places.length === 0
-              ? `No open studies found for «${illness}». Try a broader name, or ask your doctor.`
+              ? `Nessuno studio aperto trovato per «${illness}». Prova un nome più generico, o chiedi al tuo medico.`
               : null;
         setState((current) => ({ ...current, result, illness, english, searching: false, message: note, onlyRecruiting: recruiting }));
       } finally {
@@ -128,7 +128,7 @@ export function useProtection(onActivity = () => {}) {
     timers.current = [setTimeout(() => onActivity({ status: 'illegal' }), 4500), setTimeout(() => quiet(isActive), 9000)];
     if (reported.current.has(verdict.seller)) return;
     reported.current.add(verdict.seller);
-    setThreats((current) => [{ id: Date.now(), date: new Date(), title: verdict.title, shortTitle: verdict.title === 'Illegal Sale in Italy' ? 'Illegal Sale' : 'Illegal Seller', detail: verdict.explanation, seller: verdict.seller }, ...current]);
+    setThreats((current) => [{ id: Date.now(), date: new Date(), title: verdict.title, shortTitle: /sale|vendita/i.test(verdict.title) ? 'Vendita illegale' : 'Venditore illegale', detail: verdict.explanation, seller: verdict.seller }, ...current]);
     setFlagged((count) => count + 1);
     setReportsSent((count) => count + 1);
   };

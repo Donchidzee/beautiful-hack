@@ -36,7 +36,7 @@ function Island({ activity }) {
     : { top: 37, left: status === 'illegal' ? 122 : 132, width: status === 'illegal' ? 206 : 186, height: 36, borderRadius: 18, padding: '0 14px' };
   const symbol =
     status === 'checking' ? (
-      <span className="island-spinner" aria-label="Checking the Ministry of Health's list" />
+      <span className="island-spinner" aria-label="Verifico l'elenco del Ministero della Salute" />
     ) : status === 'illegal' ? (
       <Warning size={expanded ? 30 : 19} weight="fill" color="#ff453a" />
     ) : status === 'authorised' ? (
@@ -61,7 +61,7 @@ function Island({ activity }) {
       ) : (
         <span className="island-compact">
           {symbol}
-          {status === 'illegal' && <b style={{ marginLeft: 'auto', color: '#ff453a', fontSize: 12 }}>Illegal</b>}
+          {status === 'illegal' && <b style={{ marginLeft: 'auto', color: '#ff453a', fontSize: 12 }}>Illegale</b>}
         </span>
       )}
     </div>

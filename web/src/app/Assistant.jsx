@@ -5,16 +5,17 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { mapURL, walkMinutes } from '../logic/assistant.js';
 import { careAdvice } from '../logic/content.js';
+import { DoctorButton, treatmentMessage } from './Doctor.jsx';
 import { useHeight } from './state.js';
 import { Orb } from './ui.jsx';
 
 /** Short labels, and the questions they ask in Italian, the knowledge base's language. The first four float. */
 const suggestions = [
-  { title: 'Clinical Trials', icon: <TestTube size={15} />, question: "Che cos'è uno studio clinico?" },
-  { title: 'Waiting Times', icon: <Hourglass size={15} />, question: 'Perché ci vuole così tanto?' },
-  { title: 'Buying Online', icon: <ShoppingCart size={15} />, question: 'Posso comprarla online?' },
-  { title: 'Nearby Pharmacy', icon: <FirstAidKit size={15} />, question: "Dov'è la farmacia più vicina?" },
-  { title: 'Joining a Trial', icon: <UserPlus size={15} />, question: 'Posso partecipare a uno studio?' },
+  { title: 'Studi clinici', icon: <TestTube size={15} />, question: "Che cos'è uno studio clinico?" },
+  { title: 'Tempi di attesa', icon: <Hourglass size={15} />, question: 'Perché ci vuole così tanto?' },
+  { title: 'Acquisti online', icon: <ShoppingCart size={15} />, question: 'Posso comprarla online?' },
+  { title: 'Farmacia vicina', icon: <FirstAidKit size={15} />, question: "Dov'è la farmacia più vicina?" },
+  { title: 'Partecipare a uno studio', icon: <UserPlus size={15} />, question: 'Posso partecipare a uno studio?' },
 ];
 
 /** Where the four suggestions float, as fractions of the orb's size from its centre. */
@@ -25,7 +26,7 @@ const positions = [
   [0.58, 0.5],
 ];
 
-export function AssistantView({ assistant, profile, isSelected, showMap, showProtection }) {
+export function AssistantView({ assistant, profile, facts, stage, onContact, isSelected, showMap, showProtection }) {
   const [draft, setDraft] = useState('');
   const studyQuestion = profile.illness ? `C'è una cura per ${profile.illness}?${profile.region ? ` Vivo in ${profile.region}.` : ''}` : null;
   const send = () => {
@@ -40,6 +41,11 @@ export function AssistantView({ assistant, profile, isSelected, showMap, showPro
         ) : (
           <Conversation assistant={assistant} showMap={showMap} showProtection={showProtection} />
         )}
+        <DoctorButton
+          message={treatmentMessage(facts, stage, assistant.messages.filter((message) => message.fromPerson).at(-1)?.text)}
+          onContact={onContact}
+          style={{ right: 16, bottom: 10 }}
+        />
       </div>
       {assistant.messages.length > 0 && (
         <div className="suggestions">
@@ -56,10 +62,10 @@ export function AssistantView({ assistant, profile, isSelected, showMap, showPro
         canSend={!assistant.thinking && draft.trim().length > 0}
         send={send}
         options={[
-          studyQuestion && { title: `Find Studies for ${profile.illness}`, icon: <MagnifyingGlass size={18} />, action: () => assistant.ask(studyQuestion) },
-          { title: 'Pharmacies Near Me', icon: <NavigationArrow size={18} />, action: () => assistant.answerWithLocation(null), disabled: assistant.thinking },
+          studyQuestion && { title: `Trova studi per ${profile.illness}`, icon: <MagnifyingGlass size={18} />, action: () => assistant.ask(studyQuestion) },
+          { title: 'Farmacie vicino a me', icon: <NavigationArrow size={18} />, action: () => assistant.answerWithLocation(null), disabled: assistant.thinking },
           'divider',
-          { title: 'New Conversation', icon: <NotePencil size={18} />, action: assistant.startOver, disabled: assistant.messages.length === 0 },
+          { title: 'Nuova conversazione', icon: <NotePencil size={18} />, action: assistant.startOver, disabled: assistant.messages.length === 0 },
         ].filter(Boolean)}
       />
     </div>
@@ -68,9 +74,9 @@ export function AssistantView({ assistant, profile, isSelected, showMap, showPro
 
 function greeting() {
   const hour = new Date().getHours();
-  if (hour >= 5 && hour < 12) return 'Good Morning!';
-  if (hour >= 12 && hour < 18) return 'Good Afternoon!';
-  return 'Good Evening!';
+  if (hour >= 5 && hour < 12) return 'Buongiorno!';
+  if (hour >= 12 && hour < 18) return 'Buon pomeriggio!';
+  return 'Buonasera!';
 }
 
 /** Before the first question: the orb, with suggestions floating around it, a greeting and one question. */
@@ -96,7 +102,7 @@ function Welcome({ isAnimating, ask }) {
       </div>
       <div style={{ textAlign: 'center' }}>
         <div className="greeting">{greeting()}</div>
-        <div className="question">What can I help you with?</div>
+        <div className="question">Come posso aiutarti?</div>
       </div>
     </div>
   );
@@ -110,7 +116,7 @@ function Conversation({ assistant, showMap, showProtection }) {
   return (
     <>
       <div className="conversation-top">
-        <button className="glass glass-button circle" aria-label="New Conversation" onClick={assistant.startOver}>
+        <button className="glass glass-button circle" aria-label="Nuova conversazione" onClick={assistant.startOver}>
           <NotePencil size={20} />
         </button>
       </div>
@@ -128,7 +134,7 @@ function Conversation({ assistant, showMap, showProtection }) {
           {assistant.thinking && (
             <div className="answer" style={{ alignItems: 'center' }}>
               <Orb size={26} thinking />
-              <span className="secondary">Thinking…</span>
+              <span className="secondary">Sto pensando…</span>
             </div>
           )}
           <div className="footnote secondary">{careAdvice}</div>
@@ -140,7 +146,7 @@ function Conversation({ assistant, showMap, showProtection }) {
 
 const SourceLink = ({ source }) => (
   <a className="footnote" href={source.url} target="_blank" rel="noreferrer">
-    Source: {source.nome}
+    Fonte: {source.nome}
   </a>
 );
 
@@ -158,7 +164,7 @@ function Answer({ message, onLocation, showMap, showProtection }) {
                 {site.city}, {site.country}
               </div>
               <div className="caption secondary">
-                {site.kilometres == null ? site.code : `${site.kilometres < 10 ? 'In your area' : `About ${site.kilometres} km away`} · ${site.code}`}
+                {site.kilometres == null ? site.code : `${site.kilometres < 10 ? 'Nella tua zona' : `A circa ${site.kilometres} km`} · ${site.code}`}
               </div>
             </div>
           </div>
@@ -174,7 +180,7 @@ function Answer({ message, onLocation, showMap, showProtection }) {
               {pharmacy.kilometres != null && (
                 <div className="caption secondary">
                   {pharmacy.kilometres < 1 ? `${Math.round(pharmacy.kilometres * 1000)} m` : `${pharmacy.kilometres.toFixed(1)} km`}
-                  {pharmacy.kilometres <= 2 && ` · ${walkMinutes(pharmacy.kilometres)} min on foot`}
+                  {pharmacy.kilometres <= 2 && ` · ${walkMinutes(pharmacy.kilometres)} min a piedi`}
                 </div>
               )}
             </div>
@@ -183,34 +189,34 @@ function Answer({ message, onLocation, showMap, showProtection }) {
         ))}
         {message.action === 'call112' && (
           <a className="prominent red" href="tel:112">
-            <Phone size={18} weight="fill" /> Call 112
+            <Phone size={18} weight="fill" /> Chiama il 112
           </a>
         )}
         {message.action === 'useLocation' && (
           <button className="prominent" onClick={() => onLocation(message.pharmacyRequest)}>
-            <NavigationArrow size={18} weight="fill" /> Use My Location
+            <NavigationArrow size={18} weight="fill" /> Usa la mia posizione
           </button>
         )}
         {message.action === 'reportToAIFA' && (
           <>
             <button className="prominent" onClick={showProtection}>
-              <ShieldCheck size={18} weight="fill" /> Check Sellers with Protection
+              <ShieldCheck size={18} weight="fill" /> Controlla i venditori con Protezione
             </button>
             {message.source && (
               <a className="bordered" href={message.source.url} target="_blank" rel="noreferrer">
-                <ChatCircleText size={18} /> Report an Offer to AIFA
+                <ChatCircleText size={18} /> Segnala un'offerta all'AIFA
               </a>
             )}
           </>
         )}
         {message.action === 'askYourDoctor' && (
           <div className="footnote bold tint" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <ClipboardText size={16} /> A Question for Your Doctor
+            <ClipboardText size={16} /> Una domanda per il tuo medico
           </div>
         )}
         {message.searchedIllness && (
           <button className="bordered" onClick={() => showMap(message.searchedIllness)}>
-            <MapTrifold size={18} /> See on the Map
+            <MapTrifold size={18} /> Vedi sulla mappa
           </button>
         )}
         {message.source && message.action !== 'reportToAIFA' && <SourceLink source={message.source} />}
@@ -238,7 +244,7 @@ function Composer({ draft, setDraft, canSend, send, options }) {
         ref={field}
         rows={1}
         value={draft}
-        placeholder="Ask anything…"
+        placeholder="Chiedi qualcosa…"
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === 'Enter' && !event.shiftKey) {
@@ -248,14 +254,14 @@ function Composer({ draft, setDraft, canSend, send, options }) {
         }}
       />
       <div className="composer-row">
-        <button aria-label="More" onClick={() => setMenuShown((shown) => !shown)} style={{ width: 32, height: 32, display: 'grid', placeItems: 'center' }}>
+        <button aria-label="Altro" onClick={() => setMenuShown((shown) => !shown)} style={{ width: 32, height: 32, display: 'grid', placeItems: 'center' }}>
           <Plus size={22} />
         </button>
         <span style={{ flex: 1 }} />
         <span className="footnote">
-          <span style={{ fontWeight: 500 }}>On-Device AI</span> <span className="secondary">Official Sources</span>
+          <span style={{ fontWeight: 500 }}>AI sul dispositivo</span> <span className="secondary">Fonti ufficiali</span>
         </span>
-        <button className="send" disabled={!canSend} onClick={send} aria-label="Send">
+        <button className="send" disabled={!canSend} onClick={send} aria-label="Invia">
           <ArrowUp size={18} weight="bold" />
         </button>
       </div>

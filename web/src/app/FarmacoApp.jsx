@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { loadJSON, normalize } from '../logic/content.js';
 import { journeyFacts } from '../logic/journey.js';
 import { AssistantView } from './Assistant.jsx';
+import { ContactDoctorSheet } from './Doctor.jsx';
 import { Dock } from './Dock.jsx';
 import { JourneySheet } from './Journey.jsx';
 import { ProtectionView } from './Protection.jsx';
@@ -21,7 +22,7 @@ export default function FarmacoApp({ sim }) {
   useEffect(() => {
     loadJSON('contenuti').then(setContent, setError);
   }, []);
-  if (error) return <div className="screen" style={{ padding: 80 }}>The app's data didn't load: {String(error.message)}</div>;
+  if (error) return <div className="screen" style={{ padding: 80 }}>I dati dell'app non si sono caricati: {String(error.message)}</div>;
   if (!content) return <div className="screen" data-theme={sim.theme} />;
   return <App content={content} sim={sim} />;
 }
@@ -30,6 +31,8 @@ function App({ content, sim }) {
   const [tab, setTab] = useState(sim.initialTab ?? 'treatment');
   const [isJourneyShown, setJourneyShown] = useState(false);
   const [isProfileShown, setProfileShown] = useState(false);
+  /** The message for the doctor, while its sheet shows. */
+  const [doctorMessage, setDoctorMessage] = useState(null);
   const [dockRef, dockHeight] = useHeight();
 
   const trials = useTrials(content);
@@ -47,10 +50,10 @@ function App({ content, sim }) {
   return (
     <div className="screen" data-theme={sim.theme} style={{ '--dock-height': `calc(${dockHeight}px + var(--safe-bottom))` }}>
       <div className={`tab ${tab === 'treatment' ? '' : 'hidden'}`}>
-        <AssistantView assistant={assistant} profile={profile} isSelected={tab === 'treatment'} showMap={showMap} showProtection={() => setTab('protection')} />
+        <AssistantView assistant={assistant} profile={profile} facts={facts} stage={sim.stage} onContact={setDoctorMessage} isSelected={tab === 'treatment'} showMap={showMap} showProtection={() => setTab('protection')} />
       </div>
       <div className={`tab ${tab === 'trials' ? '' : 'hidden'}`}>
-        <TrialsView trials={trials} profile={profile} isSelected={tab === 'trials'} content={content} />
+        <TrialsView trials={trials} profile={profile} isSelected={tab === 'trials'} content={content} onContact={setDoctorMessage} />
       </div>
       <div className={`tab ${tab === 'protection' ? '' : 'hidden'}`}>
         <ProtectionView protection={protection} />
@@ -72,9 +75,11 @@ function App({ content, sim }) {
           setTab('trials');
         }}
         editProfile={() => setProfileShown(true)}
+        onContact={setDoctorMessage}
       />
       <ProfileSheet open={isProfileShown} onClose={() => setProfileShown(false)} profile={profile} onSave={sim.setProfile} content={content} />
       <WelcomeSheet open={sim.isWelcomeShown} onClose={() => sim.setWelcomeShown(false)} />
+      <ContactDoctorSheet message={doctorMessage} onClose={() => setDoctorMessage(null)} />
 
     </div>
   );

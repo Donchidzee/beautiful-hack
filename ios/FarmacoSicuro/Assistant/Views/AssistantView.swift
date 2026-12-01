@@ -7,6 +7,8 @@ struct AssistantView: View {
 
     let assistant: Assistant
     let profile: CareProfile
+    /// The medicine the person is waiting for, for the message to their doctor.
+    let journey: Journey
     /// Whether the tab shows, so the orb only moves when someone can see it.
     let isSelected: Bool
     let showMap: (String) -> Void
@@ -20,12 +22,19 @@ struct AssistantView: View {
             Group {
                 if assistant.messages.isEmpty {
                     AssistantWelcome(isAnimating: isSelected, ask: ask)
+                        // Room for the doctor's button under the greeting.
+                        .padding(.bottom, 56)
                 } else {
                     conversation
                 }
             }
             .transition(.opacity)
             .frame(maxHeight: .infinity)
+            .overlay(alignment: .bottomTrailing) {
+                DoctorButton(message: doctorMessage)
+                    .padding(.trailing, 16)
+                    .padding(.bottom, 10)
+            }
 
             if !assistant.messages.isEmpty {
                 suggestions
@@ -79,7 +88,9 @@ struct AssistantView: View {
                         .foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 20)
-                .padding(.vertical, 12)
+                .padding(.top, 12)
+                // Room to scroll the last answer above the doctor's button.
+                .padding(.bottom, 72)
             }
             .scrollDismissesKeyboard(.interactively)
             .defaultScrollAnchor(.bottom)
@@ -148,6 +159,16 @@ struct AssistantView: View {
         withAnimation(reduceMotion ? nil : .default) {
             assistant.startOver()
         }
+    }
+
+    /// The medicine, what the person last asked, and the questions to bring to the visit.
+    private var doctorMessage: String {
+        DoctorMessage.treatment(
+            medicine: journey.medicine,
+            stage: journey.stage,
+            questions: journey.questionsForYourDoctor,
+            lastQuestion: assistant.messages.last(where: \.isFromPerson)?.text
+        )
     }
 
     /// The registry search, with the region when the person shared it, for the nearest centre.

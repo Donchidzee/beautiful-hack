@@ -5,9 +5,9 @@ import { careAdvice } from '../logic/content.js';
 // Ministry of Health's list. The pages are the made-up sites in ios/demo.
 
 const verdicts = {
-  authorised: { title: 'Authorized Seller', explanation: "This seller is on the Ministry of Health's list." },
-  unlistedSeller: { title: 'Illegal Seller', explanation: "This seller isn't on the Ministry of Health's list, so it can't sell medicines in Italy." },
-  illegalSale: { title: 'Illegal Sale in Italy', explanation: 'This medicine needs a prescription, so no one can sell it online in Italy.' },
+  authorised: { title: 'Venditore autorizzato', explanation: "Questo venditore è nell'elenco del Ministero della Salute." },
+  unlistedSeller: { title: 'Venditore illegale', explanation: "Questo venditore non è nell'elenco del Ministero della Salute, quindi non può vendere farmaci in Italia." },
+  illegalSale: { title: 'Vendita illegale in Italia', explanation: 'Questo farmaco richiede la ricetta, quindi nessuno può venderlo online in Italia.' },
 };
 
 /** What each made-up page is, as the protection judges it: the address it shows, and its verdict. */
@@ -31,17 +31,17 @@ export function SafariBar({ address, onClose, onBack, onReload }) {
   return (
     <div className="safari-bar">
       {onClose && (
-        <button className="glass glass-button circle" onClick={onClose} aria-label="Close">
+        <button className="glass glass-button circle" onClick={onClose} aria-label="Chiudi">
           <X size={20} weight="bold" />
         </button>
       )}
-      <button className="glass glass-button circle" onClick={onBack} aria-label="Back">
+      <button className="glass glass-button circle" onClick={onBack} aria-label="Indietro">
         <CaretLeft size={20} weight="bold" />
       </button>
       <div className="glass safari-address">
         <LockSimple size={14} weight="fill" className="secondary" /> {address}
       </div>
-      <button className="glass glass-button circle" onClick={onReload} aria-label="Reload">
+      <button className="glass glass-button circle" onClick={onReload} aria-label="Ricarica">
         <ArrowClockwise size={20} weight="bold" />
       </button>
     </div>
@@ -58,7 +58,7 @@ export function WarningBanner({ verdict, onClose }) {
           {verdict.title}
         </span>
         {onClose && (
-          <button onClick={onClose} aria-label="Close" className="secondary">
+          <button onClick={onClose} aria-label="Chiudi" className="secondary">
             <X size={18} weight="bold" />
           </button>
         )}
@@ -67,7 +67,7 @@ export function WarningBanner({ verdict, onClose }) {
       <div className="subheadline">{verdict.explanation}</div>
       <div className="footnote secondary">{careAdvice}</div>
       <div className="footnote bold secondary" style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 4 }}>
-        <PaperPlaneTilt size={14} weight="fill" /> Reported to AIFA for you
+        <PaperPlaneTilt size={14} weight="fill" /> Segnalato all'AIFA per te
       </div>
     </div>
   );
@@ -78,12 +78,12 @@ export function BlockedPage({ address }) {
   return (
     <div className="blocked-page">
       <Prohibit size={64} weight="light" className="secondary" />
-      <div className="title2">Restricted Site</div>
+      <div className="title2">Sito con restrizioni</div>
       <div className="secondary" style={{ textAlign: 'center' }}>
-        You can't browse this page at “{address}” because it's restricted.
+        Non puoi visitare questa pagina su “{address}” perché è soggetta a restrizioni.
       </div>
       <a className="bordered" style={{ textAlign: 'center', justifyContent: 'center', padding: '10px 18px', borderRadius: 18 }} href="https://www.salute.gov.it/LogoCommercioElettronico/CercaSitoEComm" target="_blank" rel="noreferrer">
-        Not on the Ministry of Health's List: Check It
+        Non è nell'elenco del Ministero della Salute: verifica
       </a>
     </div>
   );

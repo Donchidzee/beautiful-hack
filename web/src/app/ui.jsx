@@ -37,7 +37,7 @@ export function Sheet({ open, onClose, title, size = 'large', leading, trailing,
       <div className={`sheet ${size} ${shown ? 'open' : ''}`} role="dialog" aria-label={title}>
         <div className="sheet-bar">
           {leading ?? (
-            <button className="glass glass-button circle" onClick={onClose} aria-label="Close">
+            <button className="glass glass-button circle" onClick={onClose} aria-label="Chiudi">
               <X size={20} weight="bold" />
             </button>
           )}

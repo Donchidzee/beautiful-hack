@@ -8,8 +8,8 @@ import { Row, Section, Sheet } from './ui.jsx';
 // states, and Browse Safely opens the made-up sites in ios/demo.
 
 const states = {
-  off: { title: 'Not Protected', detail: 'Turn on protection to check shops and ads in any app before you buy.', tint: 'var(--label2)' },
-  on: { title: 'Protected', detail: "Checking shops and ads as you browse. You're warned only if a seller isn't on the Ministry of Health's list.", tint: 'var(--blue)' },
+  off: { title: 'Non protetto', detail: 'Attiva la protezione per controllare negozi e annunci in ogni app, prima di comprare.', tint: 'var(--label2)' },
+  on: { title: 'Protezione attiva', detail: "Controllo negozi e annunci mentre navighi. Ti avviso solo se un venditore non è nell'elenco del Ministero della Salute.", tint: 'var(--blue)' },
 };
 
 /** The threats flagged so far, in an arc that fills as the protection gets ready, like Health's Readiness. */
@@ -43,7 +43,7 @@ function Gauge({ threats, progress, tint, isActive }) {
       </svg>
       <div style={{ position: 'absolute', inset: 0, display: 'grid', placeContent: 'center', textAlign: 'center' }}>
         <div style={{ font: '600 64px/1 var(--rounded)', color: tint }}>{threats}</div>
-        <div className="subheadline secondary">Threats Flagged</div>
+        <div className="subheadline secondary">Minacce segnalate</div>
       </div>
     </div>
   );
@@ -51,14 +51,14 @@ function Gauge({ threats, progress, tint, isActive }) {
 
 function Requirements({ met }) {
   const items = [
-    ['Screen Reading', <DeviceMobile size={20} />],
-    ['Live Activities', <AppWindow size={20} weight="fill" />],
-    ['Screen Time', <Hourglass size={20} />],
+    ['Lettura dello schermo', <DeviceMobile size={20} />],
+    ['Attività Live', <AppWindow size={20} weight="fill" />],
+    ['Tempo di utilizzo', <Hourglass size={20} />],
   ];
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
       {items.map(([title, icon], index) => (
-        <div key={title} style={{ display: 'flex', alignItems: 'center', gap: 16 }} aria-label={`${title}: ${met ? 'On' : 'Off'}`}>
+        <div key={title} style={{ display: 'flex', alignItems: 'center', gap: 16 }} aria-label={`${title}: ${met ? 'attivo' : 'non attivo'}`}>
           {index > 0 && <span style={{ width: 1, height: 20, background: 'var(--separator)' }} />}
           <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
             <span className="secondary">{icon}</span>
@@ -72,53 +72,53 @@ function Requirements({ met }) {
 
 const articles = [
   {
-    title: 'How to Spot an Illegal Online Pharmacy',
-    summary: 'Four checks anyone can do before buying medicine online.',
+    title: 'Come riconoscere una farmacia online illegale',
+    summary: 'I controlli che chiunque può fare prima di comprare un farmaco online.',
     icon: <MagnifyingGlass size={72} weight="bold" />,
     colors: ['#00c8b3', '#34c759'],
     sections: [
-      ['', 'Buying medicine online is easy, but buying it safely takes a closer look. In Italy, 69% of people surveyed have bought a medicine online, yet only 43% of illegal ads are recognized as illegal.'],
-      ['Look for the EU Logo', "Every pharmacy allowed to sell online in Italy shows a common EU logo with the Italian flag. Tap it: it should open the Ministry of Health's page with that seller's name. If it opens anything else, or nothing at all, don't buy."],
-      ['No Prescription Medicines Online', "In Italy, websites can sell only medicines that don't need a prescription. If a site offers a prescription medicine, it's illegal, however professional it looks."],
-      ['Ask a Person', "If something doesn't feel right, ask your pharmacist or doctor. They can tell you where to find what you need, safely. In an emergency, call 112."],
+      ['', "Comprare un farmaco online è facile, ma comprarlo in sicurezza richiede un'occhiata in più. In Italia il 69% delle persone intervistate ha comprato un farmaco online, ma solo il 43% degli annunci illegali viene riconosciuto."],
+      ['Cerca il logo europeo', "Ogni farmacia autorizzata a vendere online in Italia mostra il logo comune europeo con la bandiera italiana. Toccalo: deve aprire la pagina del Ministero della Salute con il nome di quel venditore. Se apre altro, o niente, non comprare."],
+      ['Niente farmaci con ricetta online', "In Italia i siti possono vendere solo farmaci senza obbligo di ricetta. Se un sito offre un farmaco con ricetta è illegale, per quanto sembri professionale."],
+      ['Chiedi a una persona', "Se qualcosa non ti convince, chiedi al farmacista o al medico: sapranno dirti come avere ciò che ti serve, in sicurezza. In emergenza chiama il 112."],
     ],
   },
   {
-    title: 'How FarmacoSicuro Reads Your Screen',
-    summary: "What it looks at, when, and why nothing leaves your iPhone.",
+    title: 'Come FarmacoSicuro legge lo schermo',
+    summary: "Cosa guarda, quando, e perché niente lascia il tuo iPhone.",
     icon: <DeviceMobile size={72} weight="bold" />,
     colors: ['#00c0e8', '#0088ff'],
     sections: [
-      ['', 'When protection is on, FarmacoSicuro looks at your screen the way you do, so it can spot a medicine offer in any app: a browser, Instagram, TikTok or WhatsApp.'],
-      ['What It Looks At', "About every second and a half, FarmacoSicuro reads the words on screen. It doesn't keep the picture: each one is gone as soon as it's read."],
-      ['Turning It Off', 'Tap Turn Off Protection, or tap the red indicator at the top of the screen and stop sharing. FarmacoSicuro stops reading right away.'],
+      ['', "Con la protezione attiva, FarmacoSicuro guarda lo schermo come lo guardi tu, così riconosce un'offerta di farmaci in ogni app: un browser, un social, una chat."],
+      ['Cosa guarda', "Circa ogni secondo e mezzo FarmacoSicuro legge le parole sullo schermo. Non tiene l'immagine: ognuna sparisce appena letta."],
+      ['Come disattivarla', "Tocca Disattiva la protezione, oppure l'indicatore rosso in alto e interrompi la trasmissione. FarmacoSicuro smette subito di leggere."],
     ],
   },
   {
-    title: 'Where the Official Lists Come From',
-    summary: 'The public data behind every verdict, and how up to date it is.',
+    title: 'Da dove vengono gli elenchi ufficiali',
+    summary: 'I dati pubblici dietro ogni verdetto, e quanto sono aggiornati.',
     icon: <Bank size={72} weight="bold" />,
     colors: ['#ffcc00', '#ff8d28'],
     sections: [
-      ['', "FarmacoSicuro doesn't guess. Every verdict comes from lists published by Italian authorities, and the app carries them with it, so checks work even without a connection."],
-      ['Medicines From AIFA', 'AIFA, the Italian Medicines Agency, publishes every authorized medicine pack and whether it needs a prescription. FarmacoSicuro carries 10,513 medicines and 3,184 active ingredients.'],
-      ['Sellers From the Ministry of Health', 'The Ministry of Health keeps the list of pharmacies and shops allowed to sell medicines online.'],
+      ['', "FarmacoSicuro non tira a indovinare. Ogni verdetto viene dagli elenchi pubblicati dalle autorità italiane, e l'app li porta con sé, così i controlli funzionano anche senza connessione."],
+      ["I farmaci dall'AIFA", "L'AIFA, l'Agenzia Italiana del Farmaco, pubblica ogni confezione autorizzata e se serve la ricetta. FarmacoSicuro contiene 10.513 farmaci e 3.184 principi attivi."],
+      ['I venditori dal Ministero della Salute', "Il Ministero della Salute tiene l'elenco delle farmacie e degli esercizi autorizzati a vendere farmaci online."],
     ],
   },
   {
-    title: 'How a Verdict Is Decided',
-    summary: 'The simple rules that tell a legal seller from an illegal one.',
+    title: 'Come nasce un verdetto',
+    summary: 'Le regole semplici che distinguono un venditore legale da uno illegale.',
     icon: <ShieldCheck size={72} weight="bold" />,
     colors: ['#cb30e0', '#ff2d55'],
     sections: [
-      ['Does It Need a Prescription?', 'If a page sells a medicine that needs a prescription, the verdict is Illegal Sale in Italy, on any website.'],
-      ['Is the Seller on the List?', "If the site, page or account is on the Ministry of Health's list, the verdict is Authorized Seller. Otherwise, it's an Illegal Seller."],
-      ['A Person Has the Last Word', "FarmacoSicuro tells you what the official lists say, and it never gives medical advice. If you're not sure, ask your pharmacist or doctor. In an emergency, call 112."],
+      ['Serve la ricetta?', 'Se una pagina vende un farmaco che richiede la ricetta, il verdetto è Vendita illegale in Italia, su qualsiasi sito.'],
+      ["Il venditore è nell'elenco?", "Se il sito, la pagina o l'account è nell'elenco del Ministero della Salute, il verdetto è Venditore autorizzato. Altrimenti è un Venditore illegale."],
+      ["L'ultima parola è di una persona", 'FarmacoSicuro ti dice cosa dicono gli elenchi ufficiali, e non dà mai consigli medici. Se hai dubbi, chiedi al farmacista o al medico. In emergenza chiama il 112.'],
     ],
   },
 ];
 
-const time = (date) => date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+const time = (date) => date.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
 
 export function ProtectionView({ protection }) {
   const [article, setArticle] = useState(null);
@@ -130,10 +130,10 @@ export function ProtectionView({ protection }) {
     <>
       <div className="chips-bar">
         <div className="chips">
-          <SummaryChip icon={<Warning size={26} weight="fill" style={{ color: 'var(--orange)' }} />} title="Threats Today" value={today} />
-          <SummaryChip icon={<SealCheck size={26} weight="fill" className="tint" />} title="Official Lists" value="AIFA and Ministry" onClick={() => setArticle(articles[2])} />
-          <SummaryChip icon={<PaperPlaneTilt size={26} weight="fill" style={{ color: '#5856d6' }} />} title="Sent to AIFA" value={protection.reportsSent} />
-          <SummaryChip icon={<Globe size={26} weight="fill" style={{ color: 'var(--green)' }} />} title="Browse Safely" value="Open" onClick={() => setBrowsing(true)} />
+          <SummaryChip icon={<Warning size={26} weight="fill" style={{ color: 'var(--orange)' }} />} title="Minacce oggi" value={today} />
+          <SummaryChip icon={<SealCheck size={26} weight="fill" className="tint" />} title="Elenchi ufficiali" value="AIFA e Ministero" onClick={() => setArticle(articles[2])} />
+          <SummaryChip icon={<PaperPlaneTilt size={26} weight="fill" style={{ color: '#5856d6' }} />} title="Inviate all'AIFA" value={protection.reportsSent} />
+          <SummaryChip icon={<Globe size={26} weight="fill" style={{ color: 'var(--green)' }} />} title="Naviga sicuro" value="Apri" onClick={() => setBrowsing(true)} />
         </div>
       </div>
       <div className="protection">
@@ -149,14 +149,14 @@ export function ProtectionView({ protection }) {
             </div>
           </div>
           <button className="prominent full" onClick={() => protection.setActive(!protection.isActive)}>
-            {protection.isActive ? 'Turn Off Protection' : 'Turn On Protection'}
+            {protection.isActive ? 'Disattiva la protezione' : 'Attiva la protezione'}
           </button>
 
 
-          <Section header="Recent Threats">
+          <Section header="Minacce recenti">
             {protection.threats.length === 0 ? (
               <Row>
-                <ShieldCheck size={24} weight="fill" style={{ color: 'var(--green)' }} /> No threats flagged yet
+                <ShieldCheck size={24} weight="fill" style={{ color: 'var(--green)' }} /> Ancora nessuna minaccia segnalata
               </Row>
             ) : (
               protection.threats.slice(0, 3).map((item) => (
@@ -167,7 +167,7 @@ export function ProtectionView({ protection }) {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="headline">{item.shortTitle}</div>
                     <div className="subheadline secondary" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {item.seller ?? 'Ad on screen'}
+                      {item.seller ?? 'Annuncio sullo schermo'}
                     </div>
                   </div>
                   <span className="subheadline secondary">{time(item.date)}</span>
@@ -176,7 +176,7 @@ export function ProtectionView({ protection }) {
             )}
           </Section>
 
-          <Section header="Articles" plain>
+          <Section header="Articoli" plain>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {articles.map((item) => (
                 <button key={item.title} onClick={() => setArticle(item)} style={{ borderRadius: 24, overflow: 'hidden', background: 'var(--grouped2)', textAlign: 'left' }}>
@@ -220,17 +220,17 @@ export function ProtectionView({ protection }) {
           <div className="list">
             <div style={{ padding: '0 4px' }}>
               <div className="headline" style={{ color: 'var(--red)', display: 'flex', gap: 6, alignItems: 'center' }}>
-                <XCircle size={20} weight="fill" /> Illegal
+                <XCircle size={20} weight="fill" /> Illegale
               </div>
               <div className="large-title">{threat.title}</div>
               <div className="title3 secondary">{threat.detail}</div>
             </div>
             <Section footer={careAdvice}>
               <Row>
-                Seller <span className="value">{threat.seller ?? 'Not shown'}</span>
+                Venditore <span className="value">{threat.seller ?? 'Non indicato'}</span>
               </Row>
               <Row>
-                When <span className="value">{time(threat.date)}</span>
+                Quando <span className="value">{time(threat.date)}</span>
               </Row>
             </Section>
           </div>
@@ -267,7 +267,7 @@ function Browser({ protection, onClose }) {
   return (
     <div className="browser">
       <div className="browser-page">
-        <iframe ref={frame} className="demo-frame" src="/demo/index.html" title="Browse Safely" onLoad={loaded} />
+        <iframe ref={frame} className="demo-frame" src="/demo/index.html" title="Naviga sicuro" onLoad={loaded} />
         {page.blocked && <BlockedPage address={page.address} />}
       </div>
       {warning && !page.blocked && <WarningBanner verdict={warning} onClose={() => setWarning(null)} />}

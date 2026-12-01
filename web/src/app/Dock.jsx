@@ -3,9 +3,9 @@ import { stages, stopNamed } from '../logic/journey.js';
 import { HalfShield } from './ui.jsx';
 
 export const tabs = [
-  { id: 'treatment', title: 'Your Treatment', icon: <Pill size={26} weight="fill" /> },
-  { id: 'trials', title: 'Clinical Trials', icon: <MapTrifold size={26} weight="fill" /> },
-  { id: 'protection', title: 'Protection', icon: <HalfShield size={25} /> },
+  { id: 'treatment', title: 'Assistente', icon: <Pill size={26} weight="fill" /> },
+  { id: 'trials', title: 'Studi clinici', icon: <MapTrifold size={26} weight="fill" /> },
+  { id: 'protection', title: 'Protezione', icon: <HalfShield size={25} /> },
 ];
 
 /** The tabs as one glass capsule of symbols, like the switcher at the bottom of a fitness summary. */
@@ -26,24 +26,24 @@ export function TabBar({ tab, onSelect }) {
 /** The medicine the person is waiting for, like a fitness summary: one big number, what it counts, and three facts. */
 export function JourneySummary({ facts, stage, onDetails }) {
   const current = stopNamed(stages[stage].current);
-  const approval = facts.isApproved ? facts.approval.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'Not Yet';
+  const approval = facts.isApproved ? facts.approval.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }) : 'Non ancora';
   return (
     <div className="summary">
       <div className="summary-top">
         <div>
           <div className="hero">{facts.days ?? stages[stage].short}</div>
           <div className="headline" style={{ marginTop: 4 }}>
-            {facts.days == null ? facts.medicine : `Days Waiting • ${facts.medicine}`}
+            {facts.days == null ? facts.medicine : `Giorni di attesa • ${facts.medicine}`}
           </div>
         </div>
         <button className="glass glass-button large" onClick={onDetails}>
-          <CaretUp size={18} weight="bold" /> Details
+          <CaretUp size={18} weight="bold" /> Dettagli
         </button>
       </div>
       <div className="facts">
-        <Fact value={current.short} label="Now At" />
-        <Fact value={facts.usualWait} unit="days" label="Usual Wait" />
-        <Fact value={approval} label="EU Approval" />
+        <Fact value={current.short} label="Tappa attuale" />
+        <Fact value={facts.usualWait} unit="giorni" label="Attesa tipica" />
+        <Fact value={approval} label="Ok europeo" />
       </div>
     </div>
   );

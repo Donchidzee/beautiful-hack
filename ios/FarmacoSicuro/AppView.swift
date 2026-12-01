@@ -22,6 +22,7 @@ struct AppView: View {
             AssistantView(
                 assistant: assistant,
                 profile: profile,
+                journey: journey,
                 isSelected: tab == .treatment,
                 showMap: showMap(for:),
                 showProtection: { select(.protection) }

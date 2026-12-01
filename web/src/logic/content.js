@@ -48,6 +48,6 @@ export function fromDictionary(text, content) {
 /** «Sclerosi multipla» with a capital, as a title. */
 export const capitalized = (text) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : text);
 
-export const list = (items) => new Intl.ListFormat('en', { type: 'conjunction' }).format(items);
+export const list = (items) => new Intl.ListFormat('it', { type: 'conjunction' }).format(items);
 
-export const careAdvice = 'Not sure? Ask your pharmacist or doctor. In an emergency, call 112.';
+export const careAdvice = 'Per ogni dubbio chiedi al farmacista o al medico. In emergenza chiama il 112.';

@@ -32,19 +32,19 @@ function italianTown(city, known) {
 }
 
 const statuses = {
-  ctis2: 'Authorised, Not Started Yet', ctis3: 'Started, Not Recruiting Yet', ctis4: 'Recruiting', ctis5: 'No Longer Recruiting',
-  RECRUITING: 'Recruiting', NOT_YET_RECRUITING: 'Not Recruiting Yet', ACTIVE_NOT_RECRUITING: 'No Longer Recruiting',
-  ENROLLING_BY_INVITATION: "By Invitation of the Study's Doctors",
+  ctis2: 'Autorizzato, non ancora iniziato', ctis3: 'Iniziato, non cerca ancora pazienti', ctis4: 'Cerca pazienti', ctis5: 'Non cerca più pazienti',
+  RECRUITING: 'Cerca pazienti', NOT_YET_RECRUITING: 'Non cerca ancora pazienti', ACTIVE_NOT_RECRUITING: 'Non cerca più pazienti',
+  ENROLLING_BY_INVITATION: 'Su invito dei medici dello studio',
 };
 
 const phases = {
-  1: 'Phase 1: first tests in people, for safety',
-  2: 'Phase 2: whether it works, in a larger group',
-  3: "Phase 3: compared with today's treatments, in many people",
-  4: 'Phase 4: after approval, to follow it over time',
-  '1-2': 'Phases 1 and 2: first tests and first results',
-  '2-3': 'Phases 2 and 3: whether it works, and how it compares',
-  other: 'No phase, such as an observational study',
+  1: 'Fase 1: primi test sulle persone, per la sicurezza',
+  2: 'Fase 2: se funziona, in un gruppo più ampio',
+  3: 'Fase 3: il confronto con le cure di oggi, su molte persone',
+  4: "Fase 4: dopo l'approvazione, per seguirla nel tempo",
+  '1-2': 'Fasi 1 e 2: primi test e primi risultati',
+  '2-3': 'Fasi 2 e 3: se funziona, e come si confronta',
+  other: 'Nessuna fase, come uno studio osservazionale',
 };
 
 function phaseKey(text) {
@@ -118,7 +118,7 @@ async function ctis(term, onlyRecruiting, generic, known) {
       isRecruiting: trial.ctStatus === 4,
       phase: phases[phaseKey(trial.trialPhase ?? '')],
       condition: shortened(trial.conditions ?? ''),
-      ages: trial.ageGroup ?? '',
+      ages: italianAges(trial.ageGroup ?? ''),
       start: trial.startDateEU ?? '',
     };
     for (const entry of trial.trialCountries ?? []) {
@@ -131,7 +131,7 @@ async function ctis(term, onlyRecruiting, generic, known) {
       if (!point) continue;
       sites += Number(count) || 1;
       const key = `country|${country}`;
-      addStudy(byKey, key, () => ({ id: key, name: country, country, latitude: point.latitude, longitude: point.longitude, isWholeCountry: true, studies: [] }), study);
+      addStudy(byKey, key, () => ({ id: key, name: point.name, country, countryName: point.name, latitude: point.latitude, longitude: point.longitude, isWholeCountry: true, studies: [] }), study);
     }
   }
   // Italy: the towns of each trial's Italian sites, at most 25 trials, in parallel.
@@ -158,18 +158,21 @@ async function ctis(term, onlyRecruiting, generic, known) {
       sites += 1;
       const key = point ? `Italy|${normalize(point.name)}` : 'country|Italy';
       const shown = point ?? italy;
-      addStudy(byKey, key, () => ({ id: key, name: point?.name ?? 'Italy', country: 'Italy', latitude: shown.latitude, longitude: shown.longitude, isWholeCountry: !point, studies: [] }), study);
+      addStudy(byKey, key, () => ({ id: key, name: point?.name ?? 'Italia', country: 'Italy', countryName: 'Italia', latitude: shown.latitude, longitude: shown.longitude, isWholeCountry: !point, studies: [] }), study);
     }
   }
   return { places: [...byKey.values()], sites };
 }
 
+/** The registries write ages in English: «18 Years», «6 Months», «18-64 years». */
+const italianAges = (text) => text.replace(/\byears?\b/gi, 'anni').replace(/\bmonths?\b/gi, 'mesi').replace(/\bweeks?\b/gi, 'settimane').replace(/\bdays?\b/gi, 'giorni');
+
 function ageRange(minimum, maximum) {
-  const min = minimum?.replace(' Years', '');
-  const max = maximum?.replace(' Years', '');
-  if (min && max) return `${min} to ${max} years`;
-  if (min) return `${min} years and older`;
-  if (max) return `Up to ${max} years`;
+  const min = minimum && italianAges(minimum.replace(' Years', ''));
+  const max = maximum && italianAges(maximum.replace(' Years', ''));
+  if (min && max) return `Da ${min} a ${max} anni`.replace(/(mesi|settimane|giorni) anni$/, '$1');
+  if (min) return `Da ${min} anni in su`.replace(/(mesi|settimane|giorni) anni in su$/, '$1 in su');
+  if (max) return `Fino a ${max} anni`.replace(/(mesi|settimane|giorni) anni$/, '$1');
   return '';
 }
 
@@ -214,7 +217,7 @@ async function clinicalTrials(term, onlyRecruiting, generic, known) {
         ages,
         start,
       };
-      addStudy(byKey, key, () => ({ id: key, name, country, latitude, longitude, isWholeCountry: false, studies: [] }), study);
+      addStudy(byKey, key, () => ({ id: key, name, country, countryName: known.countries.get(country)?.name ?? country, latitude, longitude, isWholeCountry: false, studies: [] }), study);
     }
   }
   return { places: [...byKey.values()], sites };
@@ -247,37 +250,38 @@ export async function searchTrials(term, onlyRecruiting, generic) {
 }
 
 /** How close the studies are, from the map's own result, so the map and the treatment's details always agree. */
-export const levels = ['No Open Studies', 'Studied Around the World', 'Studied in Europe', 'Studied in Italy', 'Studied Near You'];
+export const levels = ['Nessuno studio aperto', 'Si studia nel mondo', 'Si studia in Europa', 'Si studia in Italia', 'Si studia vicino a te'];
 
 export function whereStudied(result, illness, region, limitKm, europe) {
   const italy = result.places.filter((place) => place.country === 'Italy');
   const towns = italy.filter((place) => !place.isWholeCountry);
   let level = 0;
-  let detail = `Today the official registries have no open studies on «${illness}».`;
+  let detail = `Oggi i registri ufficiali non hanno studi aperti su «${illness}».`;
   if (italy.length) {
     level = 3;
     const busiest = [...towns].sort((a, b) => b.studies.length - a.studies.length).slice(0, 3).map((place) => place.name);
-    detail = `There are open studies in Italy: ${busiest.length ? list(busiest) : 'Italy'}.`;
+    detail = `Ci sono studi aperti in Italia: ${busiest.length ? list(busiest) : 'Italia'}.`;
     if (region && limitKm) {
       const nearest = towns
         .map((place) => [place, distanceKm(region.latitude, region.longitude, place.latitude, place.longitude)])
         .sort((a, b) => a[1] - b[1])[0];
       if (nearest && nearest[1] <= limitKm) {
         level = 4;
-        detail = nearest[1] < 10 ? `There's an open study in your area, in ${nearest[0].name}.` : `There's an open study near you: ${nearest[0].name}, about ${nearest[1]} km away.`;
+        detail = nearest[1] < 10 ? `C'è uno studio aperto nella tua zona, a ${nearest[0].name}.` : `C'è uno studio aperto vicino a te: ${nearest[0].name}, a circa ${nearest[1]} km.`;
       }
     }
   } else if (result.places.length) {
     const byCountry = new Map();
+    const names = new Map(result.places.map((place) => [place.country, place.countryName ?? place.country]));
     for (const place of result.places) byCountry.set(place.country, (byCountry.get(place.country) ?? 0) + place.studies.length);
     const countries = [...byCountry].sort((a, b) => b[1] - a[1]).map(([country]) => country);
     const inEurope = countries.filter((country) => europe.includes(country));
     level = inEurope.length ? 2 : 1;
-    const shown = list((inEurope.length ? inEurope : countries).slice(0, 4));
-    detail = inEurope.length ? `There are open studies in Europe: ${shown}. None in Italy for now.` : `There are open studies outside Europe: ${shown}. None in Europe for now.`;
+    const shown = list((inEurope.length ? inEurope : countries).slice(0, 4).map((country) => names.get(country)));
+    detail = inEurope.length ? `Ci sono studi aperti in Europa: ${shown}. Per ora nessuno in Italia.` : `Ci sono studi aperti fuori dall'Europa: ${shown}. Per ora nessuno in Europa.`;
   }
-  const number = new Intl.NumberFormat('en');
-  return { level, title: levels[level], detail, count: `In the official registries: ${number.format(result.studies)} open studies, ${number.format(result.sites)} sites.` };
+  const number = new Intl.NumberFormat('it');
+  return { level, title: levels[level], detail, count: `Nei registri ufficiali: ${number.format(result.studies)} studi aperti, ${number.format(result.sites)} centri.` };
 }
 
 // MARK: Suggestions while typing

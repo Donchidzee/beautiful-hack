@@ -91,6 +91,17 @@ struct JourneyView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .contentMargins(.bottom, 80, for: .scrollContent)
+            .overlay(alignment: .bottomTrailing) {
+                DoctorButton(message: DoctorMessage.treatment(
+                    medicine: journey.medicine,
+                    stage: journey.stage,
+                    questions: journey.questionsForYourDoctor,
+                    lastQuestion: nil
+                ))
+                .padding(.trailing, 20)
+                .padding(.bottom, 8)
+            }
             .navigationTitle("Your Treatment")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

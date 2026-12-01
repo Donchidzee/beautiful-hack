@@ -4,6 +4,7 @@ import { careAdvice, list } from '../logic/content.js';
 import { regionNamed } from '../logic/geo.js';
 import { stages, stops, stopStatus, treatmentLines, wardLines } from '../logic/journey.js';
 import { whereStudied } from '../logic/trials.js';
+import { DoctorButton, treatmentMessage } from './Doctor.jsx';
 import { distanceNamed } from './state.js';
 import { Row, Section, Sheet } from './ui.jsx';
 
@@ -46,7 +47,7 @@ function StopRow({ stop, status }) {
           <span className="headline">{stop.title}</span>
           {status === 'current' && (
             <span className="caption bold" style={{ color: '#fff', background: 'var(--blue)', borderRadius: 999, padding: '2px 8px' }}>
-              Now
+              Ora
             </span>
           )}
         </div>
@@ -72,10 +73,10 @@ function IllnessSections({ profile, trials, content, showMap, editProfile }) {
 
   if (!illness) {
     return (
-      <Section header="For Your Illness">
-        <Row>Add your illness, as your doctor names it, to see where it's studied and where it's looked after in Italy.</Row>
+      <Section header="Per la tua malattia">
+        <Row>Aggiungi la tua malattia, come la chiama il tuo medico, per vedere dove si studia e dove ci si cura in Italia.</Row>
         <Row className="link" onClick={editProfile}>
-          <Plus size={20} /> Add Your Illness
+          <Plus size={20} /> Aggiungi la tua malattia
         </Row>
       </Section>
     );
@@ -83,9 +84,9 @@ function IllnessSections({ profile, trials, content, showMap, editProfile }) {
   const summary = trials.shows(illness) && trials.result && whereStudied(trials.result, illness, region, distanceNamed(profile.distance).limitKm, content.doveSiStudia.europa);
   return (
     <>
-      <Section header="Where It's Studied" footer="A clinical trial is the legal way to try a new treatment. Whether one is right for you is up to your doctor, with the study's centre.">
+      <Section header="Dove si studia" footer="Uno studio clinico è la strada legale per provare una nuova cura. Se fa per te lo decide il tuo medico, con il centro dello studio.">
         {trials.searching ? (
-          <Row className="secondary">Searching the official registries…</Row>
+          <Row className="secondary">Cerco nei registri ufficiali…</Row>
         ) : summary ? (
           <>
             <Row>
@@ -96,7 +97,7 @@ function IllnessSections({ profile, trials, content, showMap, editProfile }) {
               </div>
             </Row>
             <Row className="link" onClick={showMap}>
-              <MapTrifold size={22} /> See on the Map
+              <MapTrifold size={22} /> Vedi sulla mappa
             </Row>
           </>
         ) : (
@@ -104,14 +105,14 @@ function IllnessSections({ profile, trials, content, showMap, editProfile }) {
         )}
       </Section>
       <Section
-        header="Authorised Treatments"
-        footer={`Counts the medicines authorised across Europe, from ${list(content.trattamenti.fonti.map((source) => source.nome))}. Which treatment is right for you is up to your doctor.`}
+        header="Cure autorizzate"
+        footer={`Conta i farmaci autorizzati in Europa, da ${list(content.trattamenti.fonti.map((source) => source.nome))}. Quale cura è giusta per te lo decide il tuo medico.`}
       >
         {treatments.map((line) => (
           <Row key={line}>{line}</Row>
         ))}
       </Section>
-      <Section header="Where Care Is in Italy" footer={`From ${content.dove.fonte.nome}. Which centre is right for you is up to your doctor.`}>
+      <Section header="Dove ci si cura in Italia" footer={`Da ${content.dove.fonte.nome}. Quale centro è giusto per te lo decide il tuo medico.`}>
         {wards.map((line) => (
           <Row key={line}>{line}</Row>
         ))}
@@ -121,7 +122,7 @@ function IllnessSections({ profile, trials, content, showMap, editProfile }) {
 }
 
 /** The medicine's whole road, like a Health detail page. */
-export function JourneySheet({ open, onClose, facts, stage, setStage, profile, trials, content, showMap, editProfile }) {
+export function JourneySheet({ open, onClose, facts, stage, setStage, profile, trials, content, showMap, editProfile, onContact }) {
   const [isMenuShown, setMenuShown] = useState(false);
   useEffect(() => {
     if (open && profile.illness && !trials.shows(profile.illness)) trials.search(profile.illness, profile.english);
@@ -132,7 +133,7 @@ export function JourneySheet({ open, onClose, facts, stage, setStage, profile, t
     <Sheet
       open={open}
       onClose={onClose}
-      title="Your Treatment"
+      title="La tua cura"
       trailing={
         <div style={{ position: 'relative' }}>
           <button className="glass glass-button circle" aria-label="Demo" onClick={() => setMenuShown((shown) => !shown)}>
@@ -143,10 +144,10 @@ export function JourneySheet({ open, onClose, facts, stage, setStage, profile, t
               <div style={{ position: 'fixed', inset: 0, zIndex: 39 }} onClick={() => setMenuShown(false)} />
               <div className="menu" style={{ top: 52, right: 0 }}>
                 <button disabled={stage >= stages.length - 1} onClick={() => (setStage(stage + 1), setMenuShown(false))}>
-                  Show Next Step <SkipForward size={18} />
+                  Mostra la tappa successiva <SkipForward size={18} />
                 </button>
                 <button onClick={() => (setStage(facts.firstStage), setMenuShown(false))}>
-                  Start Over <ArrowCounterClockwise size={18} />
+                  Ricomincia <ArrowCounterClockwise size={18} />
                 </button>
               </div>
             </>
@@ -154,10 +155,11 @@ export function JourneySheet({ open, onClose, facts, stage, setStage, profile, t
         </div>
       }
     >
-      <div className="list">
+      <DoctorButton message={treatmentMessage(facts, stage)} onContact={onContact} style={{ right: 20, bottom: 'calc(var(--safe-bottom) + 8px)' }} />
+      <div className="list" style={{ paddingBottom: 110 }}>
         <div style={{ padding: '4px 4px 0' }}>
           <div className="subheadline bold secondary" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <TestTube size={18} /> {facts.medicine} · Sample Data
+            <TestTube size={18} /> {facts.medicine} · Dati di esempio
           </div>
           <div className="large-title" style={{ marginTop: 8 }}>
             {step.title}
@@ -172,53 +174,53 @@ export function JourneySheet({ open, onClose, facts, stage, setStage, profile, t
 
         {facts.days != null && (
           <Section
-            header="Waiting Time"
-            footer={`${facts.timeSentence} Every medicine has its own timing, so no one can predict the day for a single one. The usual wait is Italy's median in the EFPIA Patients W.A.I.T. Indicator 2025.`}
+            header="Tempi di attesa"
+            footer={`${facts.timeSentence} Ogni farmaco ha i suoi tempi, quindi nessuno può prevedere il giorno per uno solo. L'attesa tipica è la mediana italiana dell'EFPIA Patients W.A.I.T. Indicator 2025.`}
           >
             <Row>
-              European Approval <span className="value">{facts.approval.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+              Approvazione europea <span className="value">{facts.approval.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
             </Row>
             <Row>
-              Days Since <span className="value">{facts.days}</span>
+              Giorni trascorsi <span className="value">{facts.days}</span>
             </Row>
             <Row>
-              Usual Wait in Italy <span className="value">{facts.usualWait} days</span>
+              Attesa tipica in Italia <span className="value">{facts.usualWait} giorni</span>
             </Row>
           </Section>
         )}
 
-        <Section header="The Official Stops">
+        <Section header="Le tappe ufficiali">
           {stops.map((stop) => (
             <StopRow key={stop.id} stop={stop} status={stopStatus(stop, stage)} />
           ))}
         </Section>
 
-        <Section header="Meanwhile" footer="The questions are in Italian, ready for your doctor.">
-          <Row>Talk to your doctor. They know your history, and whether there are open clinical trials or other routes the law provides.</Row>
+        <Section header="Nel frattempo" footer="Le domande sono pronte per il tuo medico.">
+          <Row>Parla con il tuo medico. Conosce la tua storia e sa se ci sono studi clinici aperti o altre strade previste dalla legge.</Row>
           {facts.questions.map((question) => (
             <Row key={question}>
               <Question size={22} className="tint" style={{ flex: 'none' }} /> {question}
             </Row>
           ))}
           <Row className="link" onClick={() => navigator.clipboard?.writeText(facts.questions.map((question) => `• ${question}`).join('\n'))}>
-            <Export size={22} /> Share the Questions
+            <Export size={22} /> Condividi le domande
           </Row>
         </Section>
 
         <IllnessSections profile={profile} trials={trials} content={content} showMap={showMap} editProfile={editProfile} />
 
-        <Section header="Your Illness" footer={`Stays on your iPhone. Only the illness's English name goes to the public trial registries. ${careAdvice}`}>
+        <Section header="La tua malattia" footer={`Resta sul tuo iPhone. Ai registri pubblici degli studi va solo il nome inglese della malattia. ${careAdvice}`}>
           <Row>
-            Illness <span className="value">{profile.illness ?? 'Not Added'}</span>
+            Malattia <span className="value">{profile.illness ?? 'Non aggiunta'}</span>
           </Row>
           <Row>
-            Region <span className="value">{profile.region ?? 'Not Shared'}</span>
+            Regione <span className="value">{profile.region ?? 'Non condivisa'}</span>
           </Row>
           <Row>
-            Travel <span className="value">{distanceNamed(profile.distance).title}</span>
+            Spostamenti <span className="value">{distanceNamed(profile.distance).title}</span>
           </Row>
           <Row className="link" onClick={editProfile}>
-            <PencilSimple size={20} /> Edit
+            <PencilSimple size={20} /> Modifica
           </Row>
         </Section>
       </div>
