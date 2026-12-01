@@ -30,6 +30,9 @@ struct RadiceView: View {
             StradaView()
                 .tabItem { Label("La tua cura", systemImage: "tram.fill") }
                 .tag("strada")
+            ViaggioView()
+                .tabItem { Label("Il viaggio", systemImage: "point.topleft.down.to.point.bottomright.curvepath.fill") }
+                .tag("viaggio")
             ChatView()
                 .tabItem { Label("Domande", systemImage: "bubble.left.and.bubble.right.fill") }
                 .tag("chat")

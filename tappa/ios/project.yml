@@ -23,6 +23,8 @@ targets:
         buildPhase: resources
       - path: ../shared/trattamenti.json
         buildPhase: resources
+      - path: ../shared/viaggi.json
+        buildPhase: resources
       - path: ../shared/farmacie.json
         buildPhase: resources
       - path: ../shared/luoghi.json
