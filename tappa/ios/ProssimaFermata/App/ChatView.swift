@@ -16,7 +16,7 @@ struct ChatView: View {
                             ForEach(chatbot.messaggi) { m in Bolla(messaggio: m).id(m.id) }
                             if chatbot.staPensando {
                                 HStack(spacing: 10) {
-                                    MascotteView(umore: .pensiero).frame(width: 36, height: 36)
+                                    VoltoTappa(umore: .pensiero).frame(width: 36, height: 36)
                                     Text("Ci penso…").foregroundStyle(.secondary)
                                     ProgressView()
                                 }
@@ -59,16 +59,18 @@ struct ChatView: View {
                 .padding(.vertical, 8)
                 Avvertenza(compatta: true).padding(.horizontal).padding(.bottom, 6)
             }
+            .background(CalmaSfondo())
             .navigationTitle("Chiedi a Tappa")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.hidden, for: .navigationBar)
         }
     }
 
     private var benvenuto: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                MascotteView(umore: .festa).frame(width: 64, height: 64)
-                Text("Ciao, sono Tappa! Cosa vuoi sapere?").font(.title3.bold())
+                VoltoTappa(umore: .festa).frame(width: 84, height: 84)
+                Text("Ciao, sono Tappa! Cosa vuoi sapere?").font(.title2.bold()).foregroundStyle(Color.inchiostro)
             }
             if let malattia = profili.profilo.malattia {
                 Button {
@@ -89,8 +91,10 @@ struct ChatView: View {
                     .font(.body)
                     .padding(.vertical, 6)
                 }
-                .buttonStyle(.bordered)
-                .tint(.tappaCorpo)
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.inchiostro)
+                .padding(.horizontal, 16).padding(.vertical, 10)
+                .background(.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
             Text("Oppure scrivi: «C'è una cura per…» e la tua regione. Cerco negli studi clinici aperti.")
                 .font(.footnote)
@@ -124,9 +128,10 @@ private struct Bolla: View {
             }
         } else {
             HStack(alignment: .top, spacing: 8) {
-                MascotteView(umore: .attesa).frame(width: 34, height: 34)
+                VoltoTappa(umore: .attesa).frame(width: 34, height: 34)
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(messaggio.testo).fixedSize(horizontal: false, vertical: true)
+                    Text(messaggio.testo).fixedSize(horizontal: false, vertical: true).foregroundStyle(Color.inchiostro)
+                        .padding(12).background(.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     // Where the open studies are: city, country, distance, code. No link to a study (Tappa never directs
                     // to a specific therapy): the doctor decides, with the code.
                     ForEach(messaggio.siti) { sito in

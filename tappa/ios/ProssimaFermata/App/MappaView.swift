@@ -25,13 +25,13 @@ struct MappaView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                pannello
+                pannello.background(CalmaSfondo())
                 ZStack(alignment: .bottomLeading) {
                     carta
                     legenda.padding(10)
                     if mappa.cercando {
                         HStack(spacing: 10) {
-                            MascotteView(umore: .pensiero).frame(width: 36, height: 36)
+                            VoltoTappa(umore: .pensiero).frame(width: 36, height: 36)
                             Text(t.caricamento).font(.body.bold())
                             ProgressView()
                         }

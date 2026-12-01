@@ -98,7 +98,7 @@ struct ViaggioView: View {
                 VStack(spacing: 26) {
                     Spacer(minLength: 0)
                     if let v = attuale {
-                        TappaViva(felice: v.italia != "no").frame(width: 150)
+                        VoltoTappa(umore: v.italia != "no" ? .festa : .attesa).frame(width: 200, height: 200)
                         Text(frase(v))
                             .font(.title2.weight(.semibold))
                             .multilineTextAlignment(.center)
@@ -116,7 +116,7 @@ struct ViaggioView: View {
                                 .font(.callout.weight(.medium)).foregroundStyle(Color.inchiostro.opacity(0.8))
                         }
                     } else {
-                        TappaViva().frame(width: 150)
+                        VoltoTappa(umore: .pensiero).frame(width: 200, height: 200)
                         Text("Dimmi per quale malattia, e ti mostro il viaggio vero delle cure nuove.")
                             .font(.title2.weight(.semibold)).multilineTextAlignment(.center).foregroundStyle(Color.inchiostro)
                         Spacer(minLength: 0)

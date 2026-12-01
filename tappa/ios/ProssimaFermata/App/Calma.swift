@@ -86,6 +86,7 @@ struct TappaViva: View {
 /// Two small eyes that keep you company: they blink like a person, rest on you, and turn toward your finger.
 struct OcchiView: View {
     @ObservedObject var sguardo: Sguardo
+    var umore: Float = 0
     @Environment(\.accessibilityReduceMotion) private var riduciMovimento
 
     var body: some View {
@@ -96,12 +97,55 @@ struct OcchiView: View {
                 Rectangle().fill(.white)
                     .colorEffect(ShaderLibrary.occhi(.float2(g.size), .float(Float(t)),
                                                      .float(riduciMovimento ? 0.5 : Float(Respiro.valore(t))),
-                                                     .float2(Float(s.x), Float(s.y)), .float(riduciMovimento ? 0 : 1)))
+                                                     .float2(Float(s.x), Float(s.y)), .float(riduciMovimento ? 0 : 1), .float(umore)))
             }
         }
         .aspectRatio(1.7, contentMode: .fit)
         .accessibilityElement()
         .accessibilityLabel("Gli occhi di Tappa, qui con te")
+    }
+}
+
+/// The halo around the eyes: a ring of light and small rays that drift outward (Metal). Still with «Riduci movimento».
+struct Aureola: View {
+    @Environment(\.accessibilityReduceMotion) private var riduciMovimento
+    var body: some View {
+        TimelineView(.animation(paused: riduciMovimento)) { ctx in
+            let t = Respiro.tempo(ctx.date)
+            GeometryReader { g in
+                Rectangle().fill(.white)
+                    .colorEffect(ShaderLibrary.aureola(.float2(g.size), .float(Float(t)),
+                                                       .float(riduciMovimento ? 0.5 : Float(Respiro.valore(t))), .float(riduciMovimento ? 0 : 1)))
+            }
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Tappa's face everywhere in the app: the companion eyes, with a mood. Small sizes sit on a soft round bubble so
+/// they read as a face on any background; big sizes float freely. Claudia's drawn mascot stays for the lock screen.
+struct VoltoTappa: View {
+    var umore: Umore = .attesa
+    @StateObject private var sguardo = Sguardo()
+    private var codice: Float { umore == .festa ? 1 : (umore == .pensiero ? 2 : 0) }
+
+    var body: some View {
+        GeometryReader { g in
+            let lato = min(g.size.width, g.size.height)
+            ZStack {
+                if lato < 80 {
+                    Circle().fill(.white.opacity(0.92)).shadow(color: Color.inchiostro.opacity(0.12), radius: 4, y: 1)
+                    OcchiView(sguardo: sguardo, umore: codice).frame(width: lato * 0.78)
+                } else {
+                    Aureola()
+                    OcchiView(sguardo: sguardo, umore: codice).frame(width: lato * 0.52)
+                }
+            }
+            .frame(width: g.size.width, height: g.size.height)
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .accessibilityHidden(true)
     }
 }
 
@@ -124,7 +168,10 @@ struct RespiraView: View {
                         .accessibilityLabel("Chiudi")
                 }
                 Spacer()
-                OcchiView(sguardo: sguardo).frame(width: 150)
+                ZStack {
+                    Aureola().frame(width: 300)
+                    OcchiView(sguardo: sguardo).frame(width: 150)
+                }
                 TimelineView(.animation(paused: riduciMovimento)) { ctx in
                     let t = Respiro.tempo(ctx.date)
                     let dentro = riduciMovimento || Respiro.staInspirando(t)

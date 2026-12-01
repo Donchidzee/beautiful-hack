@@ -20,7 +20,7 @@ struct PerTeCard: View {
         let p = profili.profilo
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                MascotteView(umore: .festa).frame(width: 48, height: 48)
+                VoltoTappa(umore: .festa).frame(width: 48, height: 48)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(t.titoli[min(max(p.perChi, 0), t.titoli.count - 1)]).font(.caption.bold()).foregroundStyle(Color.tappaCorpo)
                     Text(p.malattia ?? "Studi clinici aperti").font(.title2.bold())
@@ -83,7 +83,7 @@ struct PerTeCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.tappaCorpo.opacity(0.10)))
+        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(.white.opacity(0.72)))
         .task(id: p) { await cerca(p) }
     }
 

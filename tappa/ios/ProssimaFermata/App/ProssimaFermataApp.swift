@@ -49,6 +49,7 @@ struct RadiceView: View {
         .fullScreenCover(isPresented: Binding(get: { !profili.profilo.completato }, set: { _ in })) {
             OnboardingView()
                 .environmentObject(profili)
+                .background(CalmaSfondo())
         }
         .task { await argomentiDiAvvio() }
     }

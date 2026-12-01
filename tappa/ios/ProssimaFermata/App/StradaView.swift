@@ -9,50 +9,38 @@ struct StradaView: View {
 
     private var reale: Viaggio? { Viaggi.recente(profili.profilo) }
 
+    @State private var perTe = false
+
     var body: some View {
         let passo = c.passo(live.passo)
         let vero = reale
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    PerTeCard()
-                    Text(vero == nil ? "Come si segue una cura nuova" : "La cura più nuova per \(profili.profilo.malattia ?? "te")")
-                        .font(.title2.bold()).padding(.top, 4)
-                    Text(vero.map { "Approvata in Europa a \(Viaggio.data($0.date.europa)) · dati veri EMA e AIFA" } ?? "\(c.esempio.principioAttivo) · \(c.esempio.etichetta)")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-
-                    VStack(alignment: .leading, spacing: 14) {
-                        Text(passo.titolo)
-                            .font(.largeTitle.bold())
-                            .fixedSize(horizontal: false, vertical: true)
-                        PassiBar(passi: c.passi, attuale: live.passo, mascotte: 42)
-                        Text(passo.frase)
-                            .font(.title3)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(14)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(.systemBackground)))
-                        if live.passo >= 2 {
-                            Text(vero.map(Viaggi.fraseTempo) ?? c.fraseTempo())
-                                .font(.body)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                VStack(spacing: 22) {
+                    // One question, one answer: Tappa's eyes, the step in big type, one plain sentence.
+                    VoltoTappa(umore: live.passo >= 3 ? .festa : (live.passo <= 1 ? .pensiero : .attesa))
+                        .frame(width: 150, height: 150)
+                    VStack(spacing: 10) {
+                        Text(passo.titolo).font(.largeTitle.bold())
+                        Text(vero.map(Viaggi.fraseTempo) ?? passo.frase).font(.title3)
                     }
-                    .padding(18)
-                    .background(RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Color.tappaCorpo.opacity(0.10)))
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(Color.inchiostro)
+                    .fixedSize(horizontal: false, vertical: true)
+                    PassiBar(passi: c.passi, attuale: live.passo, mascotte: 0)
+                        .padding(.horizontal, 4)
 
-                    Button {
-                        mostraIntanto = true
-                    } label: {
-                        Text(c.intanto.titolo)
-                            .font(.title3.bold())
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
+                    Button { mostraIntanto = true } label: {
+                        Text(c.intanto.titolo).font(.title3.bold()).frame(maxWidth: .infinity, minHeight: 56)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.tappaCorpo)
+                    .buttonStyle(.borderedProminent).tint(.tappaCorpo)
+
+                    // Everything else is one row away.
+                    Button { perTe = true } label: {
+                        Tessera(icona: "person.fill.checkmark", titolo: "Per te" + (profili.profilo.malattia.map { ": \($0)" } ?? ""),
+                                sotto: "Dove si studia, cure autorizzate, ospedali")
+                    }
+                    .buttonStyle(.plain)
 
                     Toggle(isOn: Binding(get: { live.attiva }, set: { accendi in
                         Task { if accendi { await live.avvia() } else { await live.ferma() } }
@@ -63,8 +51,8 @@ struct StradaView: View {
                         }
                     }
                     .tint(.tappaCorpo)
-                    .padding(14)
-                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.secondary.opacity(0.3)))
+                    .padding(16)
+                    .background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                     if let messaggio = live.messaggio {
                         Text(messaggio).font(.footnote).foregroundStyle(.secondary)
                     }
@@ -72,15 +60,22 @@ struct StradaView: View {
                     DisclosureGroup {
                         Dettagli(attuale: c.primaTappa(delPasso: live.passo))
                     } label: {
-                        Text(c.dettagliTitolo).font(.body.bold()).foregroundStyle(.primary)
+                        Text(c.dettagliTitolo).font(.body.bold()).foregroundStyle(Color.inchiostro)
                     }
                     .tint(.tappaCorpo)
+                    .padding(16)
+                    .background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
 
+                    Text(vero.map { "Approvata in Europa a \(Viaggio.data($0.date.europa)) · dati veri EMA e AIFA" } ?? "\(c.esempio.principioAttivo) · \(c.esempio.etichetta)")
+                        .font(.footnote).foregroundStyle(Color.inchiostro.opacity(0.6))
                     Avvertenza()
                 }
                 .padding()
             }
+            .background(CalmaSfondo())
             .navigationTitle("La tua cura")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
@@ -92,10 +87,19 @@ struct StradaView: View {
                     } label: {
                         Image(systemName: "ellipsis.circle")
                     }
+                    .tint(Color.inchiostro)
                     .accessibilityLabel("Menu demo")
                 }
             }
             .sheet(isPresented: $mostraIntanto) { IntantoView() }
+            .sheet(isPresented: $perTe) {
+                NavigationStack {
+                    ScrollView { PerTeCard().padding() }
+                        .background(CalmaSfondo())
+                        .navigationTitle("Per te").navigationBarTitleDisplayMode(.inline)
+                        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Chiudi") { perTe = false } } }
+                }
+            }
             .task(id: profili.profilo.malattia) {
                 if let v = reale { await live.seguiReale(passo: Viaggi.passo(v), giorni: Viaggi.giorni(v)) }
             }
@@ -113,7 +117,7 @@ private struct IntantoView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     HStack(alignment: .top, spacing: 12) {
-                        MascotteView(umore: .festa).frame(width: 64, height: 64)
+                        VoltoTappa(umore: .festa).frame(width: 64, height: 64)
                         Text(c.intanto.testo).font(.title3).fixedSize(horizontal: false, vertical: true)
                     }
                     Text("Domande da fare al medico").font(.headline)

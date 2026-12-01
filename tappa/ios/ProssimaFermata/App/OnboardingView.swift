@@ -40,7 +40,7 @@ struct OnboardingView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         if fase == .intro || fase == .fine {
-                            MascotteView(umore: .festa)
+                            VoltoTappa(umore: .festa)
                                 .frame(width: grande ? 90 : 130, height: grande ? 90 : 130)
                                 .offset(y: saltella && !riduciMovimento ? -8 : 0)
                                 .animation(riduciMovimento ? nil : .easeInOut(duration: 0.9).repeatForever(autoreverses: true), value: saltella)
@@ -412,7 +412,7 @@ private struct BollaOnboarding: View {
     @ViewBuilder private var contenuto: some View {
         if riga.daTappa {
             HStack(alignment: .bottom, spacing: 8) {
-                MascotteView(umore: umore).frame(width: 40, height: 40).accessibilityIgnoresInvertColors()
+                VoltoTappa(umore: umore).frame(width: 40, height: 40).accessibilityIgnoresInvertColors()
                 Text(riga.testo)
                     .font(.title3)
                     .fixedSize(horizontal: false, vertical: true)
@@ -441,7 +441,7 @@ private struct StaScrivendo: View {
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 8) {
-            MascotteView(umore: umore).frame(width: 40, height: 40)
+            VoltoTappa(umore: umore).frame(width: 40, height: 40)
             TimelineView(.periodic(from: .now, by: 0.25)) { contesto in
                 let attivo = fermo ? 1 : Int(contesto.date.timeIntervalSinceReferenceDate / 0.25) % 3
                 HStack(spacing: 6) {

@@ -133,7 +133,8 @@ static float apertura(float t) {
     if (r > 0.72) { float d2 = dt - 0.32; chiudi = max(chiudi, smoothstep(0.0, 0.07, d2) * (1.0 - smoothstep(0.09, 0.2, d2))); }
     return 1.0 - 0.94 * chiudi;
 }
-[[ stitchable ]] half4 occhi(float2 position, half4 color, float2 size, float time, float respiro, float2 guarda, float movimento) {
+// umore: 0 calm, 1 happy (eyes become «^ ^»), 2 thinking (they glance up and aside, blink less).
+[[ stitchable ]] half4 occhi(float2 position, half4 color, float2 size, float time, float respiro, float2 guarda, float movimento, float umore) {
     float2 p = (position - size * 0.5) / (size.y * 0.5);
     p.y = -p.y;
     float aa = 2.4 / size.y;
@@ -141,6 +142,7 @@ static float apertura(float t) {
     float aperto = movimento > 0.5 ? apertura(t) : 1.0;
     float2 deriva = float2(0.05 * sin(t * 0.27), 0.035 * sin(t * 0.19 + 2.0)) * movimento;
     float2 sposta = float2(guarda.x * 0.30, -guarda.y * 0.22) + deriva;
+    if (umore > 1.5) { sposta += float2(0.14, 0.12) * (0.8 + 0.2 * sin(t * 0.4)); aperto = mix(1.0, aperto, 0.5); }
     float fiamma = 1.0 + 0.04 * (noise(float2(t * 2.3, 1.7)) - 0.5) * movimento;
     float3 caldo = float3(0.07, 0.27, 0.31), alone3 = float3(1.0);
     float4 out = float4(0.0);
@@ -148,9 +150,42 @@ static float apertura(float t) {
         float2 c = float2(0.62 * float(i), 0.0) + sposta;
         float2 q = p - c;
         float d = sdRoundBox(q, float2(0.20, 0.48 * aperto), 0.20 * min(1.0, aperto * 2.2));
+        if (umore > 0.5 && umore < 1.5) {          // happy: a soft «^»
+            float arco = abs(length(q - float2(0.0, -0.20)) - 0.30) - 0.11;
+            d = max(arco, -(q.y + 0.02));
+        }
         float alone = exp(-max(d, 0.0) * 7.0) * (0.20 + 0.25 * respiro) * fiamma;
         out = over(out, alone3, alone * 1.4);
         out = over(out, caldo * (2.0 - fiamma), fill(d, aa));
     }
+    return half4(half3(out.rgb * out.a), half(out.a));
+}
+
+// ─────────────────────────────── 5. Aureola: a circle of light around the eyes, like a face, with thin warm rays
+// that turn very slowly and send soft pulses outward, as if warmth spreads from it.
+[[ stitchable ]] half4 aureola(float2 position, half4 color, float2 size, float time, float respiro, float movimento) {
+    float2 p = (position - size * 0.5) / (min(size.x, size.y) * 0.5);
+    float r = length(p);
+    float a = atan2(p.y, p.x);
+    float t = time * movimento;
+    float raggio = 0.66 + 0.03 * respiro;
+    // the face: a turquoise ring of light and a soft white inside
+    float anello = exp(-pow((r - raggio) / 0.028, 2.0));
+    float dentro = (1.0 - smoothstep(raggio - 0.10, raggio, r)) * (0.35 + 0.15 * respiro);
+    // the rays: 18 thin strokes, turning slowly, each pulsing outward at its own pace, rounded at both ends
+    float n = 18.0;
+    float settore = a / (2.0 * M_PI_F) * n + t * 0.02;
+    float i = floor(settore);
+    float fase = fract(t * 0.10 + hash21(float2(i, 3.0)));
+    float inizio = raggio + 0.08 + 0.12 * fase, lungo = 0.13 + 0.04 * respiro;
+    float centro = inizio + lungo * 0.5;
+    float angolo = (fract(settore) - 0.5) * (2.0 * M_PI_F / n) * r;           // sideways distance from the ray's axis
+    float raggiD = length(float2(angolo, max(abs(r - centro) - lungo * 0.5, 0.0))) - 0.018;
+    float raggi = (1.0 - smoothstep(0.0, 0.012, raggiD)) * (1.0 - fase) * (0.6 + 0.4 * respiro);
+    float4 out = float4(0.0);
+    out = over(out, float3(1.0), dentro);
+    out = over(out, float3(0.16, 0.70, 0.68), anello * (0.75 + 0.2 * respiro));
+    out = over(out, float3(1.0, 0.78, 0.36), raggi * 0.9);
+    out.a *= 1.0 - smoothstep(0.96, 1.0, r);
     return half4(half3(out.rgb * out.a), half(out.a));
 }
