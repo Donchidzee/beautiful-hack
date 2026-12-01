@@ -1,14 +1,76 @@
 import { Heart, House, MagnifyingGlass, PaperPlaneTilt, PlusSquare, User } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { AssistantView } from '../app/Assistant.jsx';
 import { BlockedPage, SafariBar, demoPages, verdictFor } from '../app/Browser.jsx';
-import { TabBar } from '../app/Dock.jsx';
+import { Dock, TabBar } from '../app/Dock.jsx';
 import { ProtectionView } from '../app/Protection.jsx';
+import { useHeight } from '../app/state.js';
 import '../app/theme.css';
+import { TrialsView } from '../app/Trials.jsx';
+import { answer, message } from '../logic/assistant.js';
+import { loadJSON } from '../logic/content.js';
+import { journeyFacts } from '../logic/journey.js';
+import { searchTrials } from '../logic/trials.js';
 import { Device, deviceSize } from '../sim/Device.jsx';
 
-// The real scene of Lorenzo's story, on our iPhone: his player sends each step's state here, and the phone shows
-// what the person sees, in FarmacoSicuro's style. Every site, account and report is made up.
+// The real scene of the story, on our iPhone: the player sends each step's state here, and the phone shows what the
+// person sees, in FarmacoSicuro's style. First the app itself, with real answers and real registries; then Lorenzo's
+// protection, on the made-up sites. The medicine is sample data, and every site, account and report is made up.
+
+const profile = { illness: 'sclerosi multipla', english: 'multiple sclerosis', region: 'Campania', distance: 'within300km' };
+const questions = {
+  wait: 'Perché ci vuole così tanto?',
+  trials: "C'è una cura per la sclerosi multipla? Vivo in Campania.",
+  buy: 'Posso comprarla online?',
+};
+
+/** What the first act needs, loaded once when the story opens: the content, the answers and the trial map's search. */
+async function loadAct(set) {
+  const content = await loadJSON('contenuti');
+  set((data) => ({ ...data, content, wait: answer(questions.wait, content), buy: answer(questions.buy, content) }));
+  Promise.resolve(answer(questions.trials, content)).then((reply) => set((data) => ({ ...data, registry: reply })));
+  searchTrials(profile.english, true, content.mappa.paroleGeneriche).then((result) => set((data) => ({ ...data, trials: result })));
+}
+
+const asked = Object.fromEntries(Object.entries(questions).map(([key, text]) => [key, message({ fromPerson: true, text })]));
+
+/** The app as Maria uses it: the assistant above her medicine's card, then the trial map. */
+function StoryApp({ step, data }) {
+  const [dockRef, dockHeight] = useHeight();
+  const tab = step === 'map' ? 'trials' : 'treatment';
+  const conversation = {
+    treatment: [],
+    chatWait: [asked.wait, data.wait],
+    chatTrials: [asked.wait, data.wait, asked.trials, data.registry],
+    map: [asked.wait, data.wait, asked.trials, data.registry],
+    chatBuy: [asked.wait, data.wait, asked.trials, data.registry, asked.buy, data.buy],
+  }[step];
+  const messages = conversation.filter(Boolean);
+  const assistant = { messages, thinking: messages.length < conversation.length, ask() {}, answerWithLocation() {}, startOver() {} };
+  const trials = {
+    result: data.trials ?? null,
+    illness: profile.illness,
+    english: profile.english,
+    searching: !data.trials,
+    message: null,
+    onlyRecruiting: true,
+    search() {},
+    setOnlyRecruiting() {},
+    shows: () => true,
+  };
+  return (
+    <div className="screen" data-theme="light" style={{ '--dock-height': `calc(${dockHeight}px + var(--safe-bottom))` }}>
+      <div className={`tab ${tab === 'treatment' ? '' : 'hidden'}`}>
+        <AssistantView assistant={assistant} profile={profile} isSelected={tab === 'treatment'} showMap={() => {}} showProtection={() => {}} />
+      </div>
+      <div className={`tab ${tab === 'trials' ? '' : 'hidden'}`}>
+        <TrialsView trials={trials} profile={profile} isSelected={tab === 'trials'} content={data.content} />
+      </div>
+      <Dock dockRef={dockRef} tab={tab} onSelect={() => {}} facts={journeyFacts(data.content, 2)} stage={2} onDetails={() => {}} />
+    </div>
+  );
+}
 
 const pages = {
   pharmacy: '/demo/farmacia.html',
@@ -110,12 +172,17 @@ function Ending() {
 function StoryPhone({ container }) {
   const [state, setState] = useState(window.FarmacoScenePending ?? null);
   const [scale, setScale] = useState(0.7);
+  const [data, setData] = useState({});
+
+  useEffect(() => {
+    loadAct(setData);
+  }, []);
 
   useEffect(() => {
     window.FarmacoScene = { show: setState };
     const fit = () => {
       const { width, height } = container.getBoundingClientRect();
-      setScale(Math.max(0.3, Math.min(1, (height - 110) / deviceSize.height, (width - 48) / deviceSize.width)));
+      setScale(Math.max(0.3, Math.min(1, (height - 40) / deviceSize.height, (width - 48) / deviceSize.width)));
     };
     const observer = new ResizeObserver(fit);
     observer.observe(container);
@@ -126,8 +193,11 @@ function StoryPhone({ container }) {
   const screen = state?.screen;
   const reported = !!screen && state.outcome.includes('reported');
   return (
-    <div style={{ marginTop: -60 }}>
+    <div>
       <Device scale={scale} activity={activityFor(state)}>
+        {state?.app ? (
+          data.content ? <StoryApp step={state.app} data={data} /> : <div className="screen" data-theme="light" />
+        ) : (
         <div className="screen" data-theme="light" style={{ '--dock-height': '108px' }}>
           {!screen ? <Ending /> : screen === 'social' ? <SocialApp /> : <Safari screen={screen} blocked={state.outcome.includes('blocked')} />}
           {reported && (
@@ -136,6 +206,7 @@ function StoryPhone({ container }) {
             </div>
           )}
         </div>
+        )}
       </Device>
     </div>
   );

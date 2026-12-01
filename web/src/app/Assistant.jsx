@@ -76,7 +76,7 @@ function greeting() {
 /** Before the first question: the orb, with suggestions floating around it, a greeting and one question. */
 function Welcome({ isAnimating, ask }) {
   const [ref, height] = useHeight();
-  const width = ref.current?.getBoundingClientRect().width ?? 400;
+  const width = ref.current?.offsetWidth ?? 400;
   const orb = Math.min(200, Math.max(120, height * 0.42));
   const reach = Math.min(orb, (width / 2 - 84) / 0.66);
   return (

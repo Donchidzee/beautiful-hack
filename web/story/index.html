@@ -131,6 +131,12 @@ h1 { margin: 0; font: 700 1.375rem/1.27 var(--font); }
 .behind .footnote { display: flex; align-items: center; gap: 6px; margin: 12px 4px 0; color: var(--label-2); font-size: .8125rem; line-height: 1.38; }
 .behind .footnote svg { width: 14px; height: 14px; flex: none; fill: currentColor; }
 
+/* What each step shows, in words: the explanation beside the phone, instead of subtitles over it */
+.behind .step-line { margin: 0 4px 20px; font: 600 1.375rem/1.3 var(--font); text-wrap: balance; }
+.behind .answer { margin: 8px 0 0; font-size: 1.1875rem; line-height: 1.4; }
+.behind .row.warn .glyph { color: var(--danger); }
+.behind .row.warn .answer { color: var(--danger); font-weight: 600; }
+
 /* The ending: what FarmacoSicuro did, and what it kept to itself. */
 .behind .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .behind .stat { padding: 22px 20px; }
@@ -150,11 +156,6 @@ h1 { margin: 0; font: 700 1.375rem/1.27 var(--font); }
 .cta .primary { background: var(--accent); color: #FFFFFF; }
 .cta .primary:hover { background: var(--accent-hover); }
 
-/* Subtitles: white text on a dark box per line, centered at the bottom of the real scene, like Apple's */
-.subtitles { position: absolute; z-index: 6; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 48px); display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; pointer-events: none; }
-.subtitles p { margin: 0; }
-.subtitles span:empty { display: none; }
-.subtitles span { padding: 2px 10px; border-radius: 6px; background: rgba(0, 0, 0, .75); color: #FFFFFF; font: 600 clamp(1.0625rem, .8rem + .9vw, 1.5rem)/1.5 var(--font); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
 /* Rail: an Apple-style player */
 .rail { display: flex; justify-content: center; }
@@ -204,10 +205,9 @@ h1 { margin: 0; font: 700 1.375rem/1.27 var(--font); }
     <!-- The iPhone scene: our phone, from src/story/main.jsx. -->
     <div class="scene" id="scene"></div>
     <span class="tag glass" data-i18n="tagReal"></span>
-    <div class="subtitles" id="subtitles" aria-live="polite"><p><span id="caption"></span></p></div>
   </section>
   <section class="view" data-i18n-label="systemView">
-    <div class="behind" id="behind"></div>
+    <div class="behind" id="behind" aria-live="polite"></div>
     <span class="tag tag-accent" data-i18n="tagSystem"></span>
   </section>
 
@@ -216,8 +216,7 @@ h1 { margin: 0; font: 700 1.375rem/1.27 var(--font); }
       <h2 data-i18n="startTitle"></h2>
       <p data-i18n="startBody"></p>
       <div class="cta">
-        <button class="primary" id="goAudio" type="button" data-i18n="startAudio"></button>
-        <button id="goSilent" type="button" data-i18n="startSilent"></button>
+        <button class="primary" id="goPlay" type="button" data-i18n="startPlay"></button>
       </div>
     </div>
   </div>
@@ -227,19 +226,21 @@ h1 { margin: 0; font: 700 1.375rem/1.27 var(--font); }
   <div class="player glass">
     <button class="icon-btn" id="btnPlay" type="button"></button>
     <div class="scrub" id="scrub" role="slider" tabindex="0" data-i18n-label="scrub"><div class="track" id="track"></div><span class="tip glass" id="tip" hidden></span></div>
-    <button class="icon-btn" id="btnCaptions" type="button" data-i18n-label="captions" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 10h4M12 10h6M6 13.5h7M15 13.5h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-    <button class="icon-btn" id="btnAudio" type="button"></button>
   </div>
 </footer>
 
-<script src="voice.js"></script>
 <script>
 'use strict';
-// Every site, account and report number here is made up.
+// Every site, account and report number here is made up. The medicine is sample data: «esempiomab», with test dates.
 
-// The spoken lines, one per step. voice.py records them from this block, so voice and subtitles always match.
-const LINES = /* LINES */{
+// What each step shows, in a sentence: it heads the panel beside the phone.
+const LINES = {
   "it": [
+    "Maria aspetta una cura nuova. L'Europa l'ha approvata: FarmacoSicuro le mostra a che punto è, e quanto si aspetta di solito in Italia.",
+    "Chiede all'assistente perché ci vuole così tanto. Risponde dalle fonti ufficiali, sempre con la fonte.",
+    "Chiede se c'è una cura per la sua malattia. L'assistente cerca gli studi clinici aperti nei registri pubblici.",
+    "Sulla mappa, gli studi che cercano pazienti, in Italia e vicino a lei. Se uno fa per lei lo decide il suo medico.",
+    "Poi chiede se può comprarla online. Le regole di sicurezza rispondono prima di tutto: con la ricetta, online no.",
     "Il 69% degli italiani ha acquistato farmaci online. Solo il 43% riconosce un annuncio illegale.",
     "FarmacoSicuro usa la consapevolezza dello schermo: comprende in tempo reale ciò che stai visualizzando. Qui, notizie: nessun intervento.",
     "Apri una farmacia online.",
@@ -258,6 +259,11 @@ const LINES = /* LINES */{
     "Tecnologia all'avanguardia, privata e basata su dati ufficiali. FarmacoSicuro: il clic giusto."
   ],
   "en": [
+    "Maria is waiting for a new treatment. Europe has approved it: FarmacoSicuro shows her where it is, and how long Italy usually takes.",
+    "She asks the assistant why it takes so long. It answers from official sources, always with the source.",
+    "She asks whether there's a treatment for her illness. The assistant searches the public registries for open clinical trials.",
+    "On the map, the studies looking for patients, in Italy and near her. Whether one suits her is her doctor's call.",
+    "Then she asks if she can buy it online. The safety rules answer first: with a prescription, never online.",
     "69% of Italians have bought medicine online. Only 43% recognize an illegal ad.",
     "FarmacoSicuro uses on-screen awareness: it understands what you're viewing in real time. Here, news: no action.",
     "You open an online pharmacy.",
@@ -275,21 +281,51 @@ const LINES = /* LINES */{
     "Reported to AIFA. Every illegal site detected helps beat that 43%.",
     "Cutting-edge technology, private and built on official data. FarmacoSicuro: the right click."
   ]
-}/* END LINES */;
+};
+
+// Days since the sample medicine's European approval, as the app's card counts them.
+const DAYS = Math.max(0, Math.round((new Date().setHours(0, 0, 0, 0) - new Date('2026-04-30T00:00:00')) / 86400000));
 
 const TEXT = {
   it: {
-    language: 'Lingua', subtitle: "AI on-device all'avanguardia contro i venditori illegali di farmaci.",
+    language: 'Lingua', subtitle: "La cura che aspetti, gli studi clinici e la protezione dai venditori illegali. Con l'AI on-device.",
     statusOk: 'Protezione attiva', statusIllegal: 'Venditore illegale',
-    realView: 'La scena reale', systemView: "L'AI di FarmacoSicuro",
-    tagReal: 'Realtà', tagSystem: "L'AI di FarmacoSicuro",
-    startTitle: 'Guarda FarmacoSicuro fermare un venditore illegale',
-    startBody: "A sinistra la scena reale. A destra l'AI on-device: consapevolezza dello schermo, comprensione del contesto e verifica sul registro del Ministero, in tempo reale. Usa le cuffie per la voce.",
-    startAudio: 'Avvia con audio', startSilent: 'Avvia senza audio',
-    play: 'Riproduci', pause: 'Pausa', scrub: 'Posizione nella scena', captions: 'Sottotitoli',
-    audioOff: 'Attiva audio', audioOn: 'Disattiva audio', speech: 'it-IT',
-    chapters: ['Inizio', 'Farmacia autorizzata', 'Annuncio social', 'Sito illegale', 'AIFA'],
+    realView: 'La scena reale', systemView: 'Cosa fa FarmacoSicuro',
+    tagReal: 'Realtà', tagSystem: 'Cosa fa FarmacoSicuro',
+    startTitle: 'Guarda FarmacoSicuro in azione',
+    startBody: "A sinistra l'iPhone: la cura che Maria aspetta, l'assistente, la mappa degli studi clinici e la protezione dai venditori illegali. A destra, cosa fa FarmacoSicuro a ogni passo.",
+    startPlay: 'Riproduci',
+    play: 'Riproduci', pause: 'Pausa', scrub: 'Posizione nella scena',
+    chapters: ['La tua cura', 'Studi clinici', 'Comprare online', 'Protezione', 'Farmacia autorizzata', 'Annuncio social', 'Sito illegale', 'AIFA'],
     private: 'Privato by design: 100% on-device, sul Neural Engine di iPhone',
+    registries: "Dall'iPhone esce solo il nome della malattia, in inglese, per i registri pubblici",
+    app: {
+      treatment: [
+        ['road', 'La strada della cura', 'Otto tappe ufficiali, dagli studi al medico · dati di esempio', 'In esame in Italia · ora da AIFA'],
+        ['clock', "Giorni dall'ok europeo", 'Decisione della Commissione europea', `${DAYS} giorni`],
+        ['registry', 'Attesa tipica in Italia', 'EFPIA Patients W.A.I.T. Indicator 2025 · mediana', '393 giorni'],
+      ],
+      chatWait: [
+        ['shield', 'Regole di sicurezza', 'Emergenze, dosi, diagnosi, idoneità, acquisti online: rispondono per prime', 'Nessuna regola: una domanda sui tempi'],
+        ['book', 'Base di conoscenza ufficiale', 'Costruita sulle risorse della sfida, sempre con la fonte', 'EFPIA, Patients W.A.I.T. Indicator 2025'],
+        ['understand', "Riformulata dall'AI on-device", 'Controllata: niente consigli, nessun numero che non sia nella fonte', 'Approvata'],
+      ],
+      chatTrials: [
+        ['understand', 'Malattia capita', 'Modello on-device · il termine inglese dei registri', 'sclerosi multipla → multiple sclerosis'],
+        ['registry', 'Registro pubblico', 'ClinicalTrials.gov, in tempo reale', 'Studi aperti in Italia'],
+        ['pin', 'Centro più vicino', 'Dalla regione che ha scritto: Campania', 'Napoli, nella sua zona'],
+      ],
+      map: [
+        ['registry', 'Due registri ufficiali', "CTIS dell'EMA e ClinicalTrials.gov, interrogati insieme", 'Solo studi che cercano pazienti'],
+        ['map', 'Dove si studia', "Prima l'Italia, poi l'Europa e il mondo", 'Vicino a lei'],
+        ['doctor', 'Decide il medico', 'Codice e registro, mai un link, uno sponsor o un ospedale', 'Manda al tuo medico'],
+      ],
+      chatBuy: [
+        ['shield', 'Regole di sicurezza', 'Rispondono prima di ogni altra cosa', 'Acquisto online: regola attivata', 'warn'],
+        ['book', 'Fonte ufficiale', 'AIFA, Contrasto al crimine farmaceutico', 'Con la ricetta non si compra online'],
+        ['seal', 'Il passo successivo', 'Segnalare ad AIFA, controllare i venditori', 'Protezione FarmacoSicuro'],
+      ],
+    },
     questions: [
       ['Comprensione del contesto', 'Consapevolezza dello schermo · Apple Foundation Model on-device'],
       ['Vendita di farmaci rilevata?', 'Classificazione AI in tempo reale'],
@@ -304,20 +340,47 @@ const TEXT = {
     yes: 'Sì', no: 'No', notNeeded: 'Verifica non necessaria', checking: 'Verifica in corso',
     listed: 'Autorizzato', illegal: 'ILLEGALE · non registrato',
     outcome: { quiet: 'Nessun avviso', warned: 'Avviso in tempo reale', blocked: 'Accesso bloccato', reported: 'Segnalazione automatica ad AIFA' },
-    summary: [['venditori illegali bloccati', 'red'], ['segnalazioni automatiche ad AIFA', 'indigo'], ["dati inviati fuori dall'iPhone", 'green']],
+    summary: [['venditori illegali bloccati', 'red'], ['segnalazioni automatiche ad AIFA', 'indigo'], ["dati personali inviati fuori dall'iPhone", 'green']],
   },
   en: {
-    language: 'Language', subtitle: 'Cutting-edge on-device AI against illegal medicine sellers.',
+    language: 'Language', subtitle: "The treatment you're waiting for, clinical trials, and protection from illegal sellers. With on-device AI.",
     statusOk: 'Protection On', statusIllegal: 'Illegal Seller',
-    realView: 'The real scene', systemView: "FarmacoSicuro's AI",
-    tagReal: 'Real world', tagSystem: "FarmacoSicuro's AI",
-    startTitle: 'See FarmacoSicuro stop an illegal seller',
-    startBody: "On the left, the real scene. On the right, the on-device AI: on-screen awareness, contextual understanding and verification against the Ministry's registry, in real time. Use headphones for the voice.",
-    startAudio: 'Start with Sound', startSilent: 'Start Without Sound',
-    play: 'Play', pause: 'Pause', scrub: 'Scene position', captions: 'Subtitles',
-    audioOff: 'Turn On Sound', audioOn: 'Turn Off Sound', speech: 'en-US',
-    chapters: ['Start', 'Authorized Pharmacy', 'Social Ad', 'Illegal Website', 'AIFA'],
+    realView: 'The real scene', systemView: 'What FarmacoSicuro does',
+    tagReal: 'Real world', tagSystem: 'What FarmacoSicuro does',
+    startTitle: 'See FarmacoSicuro at work',
+    startBody: "On the left, the iPhone: the treatment Maria is waiting for, the assistant, the clinical trial map and the protection from illegal sellers. On the right, what FarmacoSicuro does at each step.",
+    startPlay: 'Play',
+    play: 'Play', pause: 'Pause', scrub: 'Scene position',
+    chapters: ['Your Treatment', 'Clinical Trials', 'Buying Online', 'Protection', 'Authorized Pharmacy', 'Social Ad', 'Illegal Website', 'AIFA'],
     private: "Private by design: 100% on device, on iPhone's Neural Engine",
+    registries: "Only the illness's English name leaves the iPhone, for the public registries",
+    app: {
+      treatment: [
+        ['road', "The Medicine's Road", 'Eight official stops, from the studies to the doctor · sample data', 'Under review in Italy · now at AIFA'],
+        ['clock', 'Days Since European Approval', "The European Commission's decision", `${DAYS} days`],
+        ['registry', "Italy's Usual Wait", 'EFPIA Patients W.A.I.T. Indicator 2025 · median', '393 days'],
+      ],
+      chatWait: [
+        ['shield', 'Safety Rules', 'Emergencies, doses, diagnoses, eligibility, buying online: they answer first', 'No rule: a question about timing'],
+        ['book', 'Official Knowledge Base', "Built on the challenge's resources, always with the source", 'EFPIA, Patients W.A.I.T. Indicator 2025'],
+        ['understand', 'Rephrased by On-Device AI', "Checked: no advice, no number that isn't in the source", 'Approved'],
+      ],
+      chatTrials: [
+        ['understand', 'Illness Understood', "On-device model · the registries' English term", 'sclerosi multipla → multiple sclerosis'],
+        ['registry', 'Public Registry', 'ClinicalTrials.gov, in real time', 'Open studies in Italy'],
+        ['pin', 'Nearest Centre', 'From the region she wrote: Campania', 'Naples, in her area'],
+      ],
+      map: [
+        ['registry', 'Two Official Registries', "The EMA's CTIS and ClinicalTrials.gov, asked together", 'Only studies looking for patients'],
+        ['map', "Where It's Studied", 'Italy first, then Europe and the world', 'Near her'],
+        ['doctor', 'The Doctor Decides', 'The code and the registry, never a link, a sponsor or a hospital', 'Send to Your Doctor'],
+      ],
+      chatBuy: [
+        ['shield', 'Safety Rules', 'They answer before anything else', 'Buying online: rule triggered', 'warn'],
+        ['book', 'Official Source', 'AIFA, Contrasto al crimine farmaceutico', "A prescription medicine isn't sold online"],
+        ['seal', 'The Next Step', 'Report the offer to AIFA, check the sellers', 'FarmacoSicuro Protection'],
+      ],
+    },
     questions: [
       ['Contextual Understanding', 'On-screen awareness · on-device Apple Foundation Model'],
       ['Medicine Sale Detected?', 'Real-time AI classification'],
@@ -332,18 +395,15 @@ const TEXT = {
     yes: 'Yes', no: 'No', notNeeded: 'No check needed', checking: 'Verifying',
     listed: 'Authorized', illegal: 'ILLEGAL · not registered',
     outcome: { quiet: 'No warning', warned: 'Real-time warning', blocked: 'Access blocked', reported: 'Automatic report to AIFA' },
-    summary: [['illegal sellers blocked', 'red'], ['automatic reports to AIFA', 'indigo'], ['data sent off your iPhone', 'green']],
+    summary: [['illegal sellers blocked', 'red'], ['automatic reports to AIFA', 'indigo'], ['personal data sent off your iPhone', 'green']],
   },
 };
 
-const PHARMACY = 'farmaciaesempio.example';
 const ACCOUNT = 'benessere.express';
 const SHOP = 'farmaexpress24.example';
 const ICON = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
   pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
-  audioOn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-  audioOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   understand: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
   detect: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 20.5a5 5 0 0 1-7-7l7-7a5 5 0 0 1 7 7z"/><path d="M7 10l7 7"/></svg>',
   registry: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18M12 3l9 5H3z"/></svg>',
@@ -357,42 +417,51 @@ const ICON = {
   reported: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>',
   quiet: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>',
+  road: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h7a3 3 0 0 0 0-6H10a3 3 0 0 1 0-6h7"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.4 7 10 4-1.6 7-5.6 7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+  book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  map: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>',
+  doctor: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v3a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="2"/></svg>',
 };
 
 // Each step changes the state; any moment is the sum of the steps before it, so a jump lands exactly.
-// FarmacoSicuro understands every page, but checks the Ministry's list only when the page sells medicine.
+// The first act is the app itself; then FarmacoSicuro understands every page, but checks the Ministry's list only
+// when the page sells medicine.
 const STEPS = [
-  { chapter: 0, apply: s => { s.screen = 'news'; } },
+  { chapter: 0, apply: s => { s.app = 'treatment'; } },
+  { apply: s => { s.app = 'chatWait'; } },
+  { chapter: 1, apply: s => { s.app = 'chatTrials'; } },
+  { apply: s => { s.app = 'map'; } },
+  { chapter: 2, apply: s => { s.app = 'chatBuy'; } },
+  { chapter: 3, apply: s => { s.app = null; s.screen = 'news'; } },
   { apply: s => { s.understood = true; s.sells = false; s.outcome = ['quiet']; } },
-  { chapter: 1, apply: s => s.reset('pharmacy') },
+  { chapter: 4, apply: s => s.reset('pharmacy') },
   { apply: s => { s.understood = true; } },
   { apply: s => { s.sells = true; } },
   { apply: s => { s.listed = 'checking'; } },
   { apply: s => { s.listed = true; s.outcome = ['quiet']; } },
-  { chapter: 2, apply: s => s.reset('social') },
+  { chapter: 5, apply: s => s.reset('social') },
   { apply: s => { s.understood = true; s.sells = true; } },
   { apply: s => { s.listed = false; s.seller = ACCOUNT; s.outcome = ['warned']; } },
   { apply: s => { s.outcome = ['warned', 'reported']; } },
-  { chapter: 3, apply: s => s.reset('shop') },
+  { chapter: 6, apply: s => s.reset('shop') },
   { apply: s => { s.understood = true; s.sells = true; s.listed = 'checking'; } },
   { apply: s => { s.listed = false; s.seller = SHOP; s.outcome = ['blocked']; } },
   { apply: s => { s.outcome = ['blocked', 'reported']; } },
-  { chapter: 4, apply: s => { s.screen = null; } },
+  { chapter: 7, apply: s => { s.screen = null; } },
 ];
 
 function initialState() {
   return {
-    screen: null, understood: false, sells: null, listed: null, seller: null, outcome: [],
-    reset(screen) { Object.assign(this, { screen, understood: false, sells: null, listed: null, seller: null, outcome: [] }); },
+    app: null, screen: null, understood: false, sells: null, listed: null, seller: null, outcome: [],
+    reset(screen) { Object.assign(this, { app: null, screen, understood: false, sells: null, listed: null, seller: null, outcome: [] }); },
   };
 }
 
-// Each step lasts as long as its recorded line in the longer language, so the timeline is the same in both.
-const VOICE = window.FSVoice || null;
-const DURATION = STEPS.map((_, i) => {
-  const recorded = VOICE && Math.max(VOICE.length.it[i] || 0, VOICE.length.en[i] || 0);
-  return Math.max(3.4, (recorded || LINES.it[i].length * 0.066) + 1.1);
-});
+// Each step lasts long enough to read its line, in the longer language, so the timeline is the same in both.
+const DURATION = STEPS.map((_, i) => Math.max(4, Math.max(LINES.it[i].length, LINES.en[i].length) * 0.05 + 2));
 const START = DURATION.reduce((all, d, i) => (all.push(i ? all[i - 1] + DURATION[i - 1] : 0), all), []);
 const TOTAL = START.at(-1) + DURATION.at(-1);
 const CHAPTERS = STEPS.flatMap((step, i) => step.chapter === undefined ? [] : [{ t: START[i], chapter: step.chapter }])
@@ -401,7 +470,7 @@ const CHAPTERS = STEPS.flatMap((step, i) => step.chapter === undefined ? [] : [{
 const $ = id => document.getElementById(id);
 let lang = initialLanguage();
 let T = TEXT[lang];
-let t = 0, playing = false, audioOn = false, shownStep = -1, lastFrame = 0, speaking = null, lastState = null;
+let t = 0, playing = false, shownStep = -1, lastFrame = 0, lastState = null;
 
 // The language picked last time, otherwise the browser's: Italian for an Italian browser, English for any other.
 function initialLanguage() {
@@ -451,6 +520,16 @@ function questions(s, before) {
     <p class="footnote">${ICON.lock}${T.private}</p>`;
 }
 
+// The first act: what the app does for the treatment, the assistant and the trial map, three facts at a time.
+function appPanel(s, before) {
+  const fresh = before?.app !== s.app ? 'new' : '';
+  const rows = T.app[s.app].map(([glyph, title, how, answer, tone]) =>
+    `<div class="row reached ${tone || ''}"><span class="glyph">${ICON[glyph]}</span>
+      <div><h3>${title}</h3><p class="how">${how}</p><p class="answer ${fresh}">${answer}</p></div></div>`).join('');
+  const footnote = s.app === 'chatTrials' || s.app === 'map' ? T.registries : T.private;
+  return `<div class="group">${rows}</div><p class="footnote">${ICON.lock}${footnote}</p>`;
+}
+
 function summary() {
   const values = [2, 2, 0];
   return `<div class="group summary">${T.summary.map(([label], i) =>
@@ -463,71 +542,43 @@ function render(animate) {
   const fresh = !lastState || JSON.stringify(s) !== JSON.stringify(lastState);
   const behind = $('behind');
   behind.className = 'behind' + (animate && fresh ? ' animate' : '');
-  behind.innerHTML = s.screen ? questions(s, animate ? lastState : s) : summary();
+  const panel = s.app ? appPanel(s, animate ? lastState : s) : s.screen ? questions(s, animate ? lastState : s) : summary();
+  behind.innerHTML = `<p class="step-line ${animate && fresh ? 'new' : ''}">${LINES[lang][shownStep]}</p>${panel}`;
   const illegal = !!s.screen && s.listed === false;
   $('status').dataset.state = illegal ? 'bad' : 'ok';
   $('statusText').textContent = illegal ? T.statusIllegal : T.statusOk;
-  $('caption').textContent = LINES[lang][shownStep];
   const scene = JSON.parse(JSON.stringify(s));
   if (window.FarmacoScene) window.FarmacoScene.show(scene); else window.FarmacoScenePending = scene;
   lastState = JSON.parse(JSON.stringify(s));
 }
 
-// ---------------- voice ----------------
-// The recorded line in a natural voice; the browser's own speech only when a recording is missing.
-function speak(index) {
-  hush();
-  if (!audioOn) return;
-  const clip = VOICE?.[lang]?.[index];
-  if (clip) {
-    speaking = new Audio(`data:audio/mpeg;base64,${clip}`);
-    speaking.play().catch(() => {});
-    return;
-  }
-  if (!('speechSynthesis' in window)) return;
-  const utterance = new SpeechSynthesisUtterance(LINES[lang][index]);
-  utterance.lang = T.speech;
-  const voices = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(lang));
-  utterance.voice = voices.find(v => /natural|premium|enhanced|google/i.test(v.name)) || voices[0] || null;
-  speechSynthesis.speak(utterance);
-}
-function hush() {
-  if (speaking) { speaking.pause(); speaking = null; }
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
-}
-
 // ---------------- transport ----------------
 function jumpTo(time, play) {
-  hush();
   t = Math.min(Math.max(0, time), TOTAL);
   shownStep = stepAt(t);
   lastState = null;
   render(false);
   paint(t);
   playing = !!play;
-  if (playing) speak(shownStep);
   syncButtons();
 }
 function syncButtons() {
-  const play = $('btnPlay'), audio = $('btnAudio');
+  const play = $('btnPlay');
   play.innerHTML = playing ? ICON.pause : ICON.play;
   play.setAttribute('aria-label', playing ? T.pause : T.play);
-  audio.innerHTML = audioOn ? ICON.audioOn : ICON.audioOff;
-  audio.setAttribute('aria-label', audioOn ? T.audioOn : T.audioOff);
 }
 function closeStart() { $('start').hidden = true; }
-// Switches every word on the page, and the voice, to the other language. A line already speaking stops.
+// Switches every word on the page to the other language.
 function setLang(next) {
   if (next === lang || !TEXT[next]) return;
   lang = next; T = TEXT[lang];
   try { localStorage.setItem('farmacosicuro-lang', lang); } catch (e) { /* the choice lasts this visit */ }
   applyText(); render(false); paint(t); syncButtons();
-  if (playing) speak(shownStep); else hush();
 }
 for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => setLang(b.dataset.lang));
 
-// Scrubber: one segment per checkpoint, like chapters in Apple's player. Click or drag to jump, arrow keys go
-// between checkpoints.
+// Scrubber: one segment per chapter, like chapters in Apple's player. Click or drag to jump, arrow keys go
+// between chapters.
 const scrubEl = $('scrub'), tipEl = $('tip');
 const segs = CHAPTERS.map(c => {
   const el = document.createElement('span'); el.className = 'seg'; el.style.flex = `${c.end - c.t} 1 0`;
@@ -543,7 +594,7 @@ function paint(time) {
   scrubEl.setAttribute('aria-valuenow', String(Math.round(time)));
   scrubEl.setAttribute('aria-valuetext', `${T.chapters[CHAPTERS[chapterAt(time)].chapter]}, ${clockText(time)}`);
 }
-// A click in a gap, or in the first few pixels of a segment, lands exactly on that checkpoint.
+// A click in a gap, or in the first few pixels of a segment, lands exactly on that chapter.
 function timeAt(x) {
   for (let i = 0; i < CHAPTERS.length; i++) {
     const r = segs[i].el.getBoundingClientRect();
@@ -567,30 +618,22 @@ window.addEventListener('keydown', e => {
   const dir = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!dir) return;
   e.preventDefault();
   let i = chapterAt(t);
-  // Like Apple's players, back first returns to the start of the current checkpoint, then to the previous one.
+  // Like Apple's players, back first returns to the start of the current chapter, then to the previous one.
   if (dir > 0) i = Math.min(CHAPTERS.length - 1, i + 1);
   else if (t - CHAPTERS[i].t < 2) i = Math.max(0, i - 1);
   closeStart(); jumpTo(CHAPTERS[i].t, playing);
 });
-$('btnCaptions').addEventListener('click', e => {
-  const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
-  e.currentTarget.setAttribute('aria-pressed', String(on));
-  $('subtitles').hidden = !on;
-});
-$('goAudio').addEventListener('click', () => { audioOn = true; closeStart(); jumpTo(0, true); });
-$('goSilent').addEventListener('click', () => { audioOn = false; closeStart(); jumpTo(0, true); });
+$('goPlay').addEventListener('click', () => { closeStart(); jumpTo(0, true); });
 function togglePlay() {
   closeStart();
   if (t >= TOTAL - 0.05) { jumpTo(0, true); return; }
   playing = !playing;
-  if (playing) speaking?.play().catch(() => {}); else if (speaking) speaking.pause(); else hush();
   syncButtons();
 }
 $('btnPlay').addEventListener('click', togglePlay);
 // Space plays and pauses from anywhere, like Apple's players, so it never activates the focused button instead.
-window.addEventListener('keydown', e => { if (e.code !== 'Space') return; e.preventDefault(); if (!e.repeat) togglePlay(); }, true);
+window.addEventListener('keydown', e => { if (e.code !== 'Space' || e.target.closest?.('input, textarea')) return; e.preventDefault(); if (!e.repeat) togglePlay(); }, true);
 window.addEventListener('keyup', e => { if (e.code === 'Space') e.preventDefault(); }, true);
-$('btnAudio').addEventListener('click', () => { audioOn = !audioOn; if (!audioOn) hush(); else if (playing) speak(shownStep); syncButtons(); });
 
 function frame(now) {
   const dt = lastFrame ? Math.min(0.1, (now - lastFrame) / 1000) : 0;
@@ -598,7 +641,7 @@ function frame(now) {
   if (playing && !scrubbing) {
     t = Math.min(TOTAL, t + dt);
     const step = stepAt(t);
-    if (step !== shownStep) { shownStep = step; render(true); speak(step); }
+    if (step !== shownStep) { shownStep = step; render(true); }
     paint(t);
     if (t >= TOTAL) { playing = false; syncButtons(); }
   }

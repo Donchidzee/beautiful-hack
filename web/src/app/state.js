@@ -142,7 +142,8 @@ export function useHeight() {
   const [height, setHeight] = useState(0);
   useEffect(() => {
     if (!ref.current) return;
-    const observer = new ResizeObserver(([entry]) => setHeight(entry.target.getBoundingClientRect().height));
+    // The layout's own size: the phone may be scaled down on screen, and the insets are in the phone's points.
+    const observer = new ResizeObserver(([entry]) => setHeight(entry.target.offsetHeight));
     observer.observe(ref.current);
     return () => observer.disconnect();
   }, []);
