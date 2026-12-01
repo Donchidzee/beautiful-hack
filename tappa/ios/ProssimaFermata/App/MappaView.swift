@@ -25,7 +25,7 @@ struct MappaView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                pannello.background(CalmaSfondo())
+                pannello.background(CalmaSfondo().tavolozza(.cielo))
                 ZStack(alignment: .bottomLeading) {
                     carta
                     legenda.padding(10)

@@ -18,23 +18,28 @@ static float fill(float d, float aa) { return 1.0 - smoothstep(-aa, aa, d); }
 static float4 over(float4 dst, float3 c, float a) { float oa = a + dst.a * (1.0 - a); float3 oc = (c * a + dst.rgb * dst.a * (1.0 - a)) / max(oa, 1e-4); return float4(oc, oa); }
 
 // ─────────────────────────────── 1. the aurora background
-[[ stitchable ]] half4 calma(float2 position, half4 color, float2 size, float time, float respiro) {
+[[ stitchable ]] half4 calma(float2 position, half4 color, float2 size, float time, float respiro, half4 c1, half4 c2, half4 c3) {
     float2 uv = position / size;
     float t = time * 0.035;
     float2 q = float2(uv.x * 1.4, uv.y);
     float m = fbm(q * 1.6 + float2(t, -t * 0.6)) * 0.65 + 0.35 * fbm(q * 3.1 - float2(t * 0.7, t * 0.4) + 7.0);
-    float3 azzurro = float3(0.80, 0.91, 0.98), menta = float3(0.84, 0.96, 0.90), turchese = float3(0.58, 0.88, 0.86);
-    float3 col = mix(azzurro, menta, smoothstep(0.25, 0.70, m));
-    col = mix(col, turchese, smoothstep(0.55, 0.92, m) * 0.55);
+    float3 col = mix(float3(c1.rgb), float3(c2.rgb), smoothstep(0.25, 0.70, m));
+    col = mix(col, float3(c3.rgb), smoothstep(0.55, 0.92, m) * 0.6);
+    // liquid highlights: two slow soft blobs of light drifting across, like light through water
+    for (int i = 0; i < 2; i++) {
+        float2 c = float2(0.5 + 0.35 * sin(t * (1.3 + float(i)) + float(i) * 2.1), 0.35 + 0.30 * cos(t * (1.1 + 0.4 * float(i)) + float(i)));
+        float d = distance(uv, c);
+        col = mix(col, float3(1.0), exp(-d * d * 18.0) * 0.22);
+    }
     float d = distance(uv, float2(0.5, 0.40));
-    col = mix(col, float3(1.0), exp(-d * d * (6.5 - 3.0 * respiro)) * (0.18 + 0.22 * respiro));   // the breathing light
-    col *= 1.0 - 0.07 * pow(distance(uv, float2(0.5, 0.45)), 2.0);
-    col += (hash21(position + fract(time)) - 0.5) * 0.010;    // fine grain, so it feels like light, not a gradient
+    col = mix(col, float3(1.0), exp(-d * d * (6.5 - 3.0 * respiro)) * (0.16 + 0.20 * respiro));
+    col *= 1.0 - 0.06 * pow(distance(uv, float2(0.5, 0.45)), 2.0);
+    col += (hash21(position + fract(time)) - 0.5) * 0.010;
     return half4(half3(col), 1.0);
 }
 
 // ─────────────────────────────── 2. the road: done part glows, lights drift toward the current stop
-[[ stitchable ]] half4 strada(float2 position, half4 color, float2 size, float time, float progresso, float respiro) {
+[[ stitchable ]] half4 strada(float2 position, half4 color, float2 size, float time, float progresso, float respiro, half4 colore) {
     float2 uv = position / size;               // x along the road, y across
     float x = uv.x, y = abs(uv.y - 0.5) * 2.0; // 0 at the centre line
     float fatto = step(x, progresso);
@@ -46,12 +51,12 @@ static float4 over(float4 dst, float3 c, float a) { float oa = a + dst.a * (1.0 
         float px = fase * progresso;
         luci += exp(-pow((x - px) * size.x / 14.0, 2.0)) * (1.0 - fase);
     }
-    float3 teal = float3(0.06, 0.55, 0.52), chiaro = float3(0.85, 1.0, 0.98);
+    float3 teal = float3(colore.rgb), chiaro = float3(1.0, 0.97, 0.92);
     float3 c1 = teal + chiaro * luci * 0.8 + 0.06 * respiro;
     float a1 = tubo * (0.92 + 0.08 * respiro) + luci * (1.0 - y) * 0.6;
     // still to do: quiet dots
     float puntini = step(0.5, fract(x * size.x / 14.0)) * (1.0 - smoothstep(0.15, 0.45, y));
-    float3 c2 = float3(0.10, 0.45, 0.45);
+    float3 c2 = float3(colore.rgb);
     float a2 = puntini * 0.40;
     float a = mix(a2, a1, fatto);
     float3 c = mix(c2, c1, fatto);
@@ -121,9 +126,11 @@ static float4 over(float4 dst, float3 c, float a) { float oa = a + dst.a * (1.0 
     return half4(half3(out.rgb * out.a), half(out.a));   // premultiplied
 }
 
-// ─────────────────────────────── 4. Occhi: two small eyes that keep you company
-// guarda: where they look (-1…1, set by touch, eased in Swift). They blink at irregular moments, sometimes twice,
-// drift a little on their own, and glow softly with the breath, with a faint candle-like flicker.
+// ─────────────────────────────── 4. Occhi: two eyes shaped like the capsules patients take
+// Each eye is a glossy two-tone capsule: the top half in the section's colour («colore»), the bottom half cream, a thin
+// seam, cylinder shading, a gloss stripe, a soft outline and shadow. They blink (the capsule squashes) at irregular
+// moments, drift, glow with the breath and look where the finger is. umore: 0 calm, 1 happy (they tilt inward like a
+// smile), 2 thinking (they glance up and aside).
 static float apertura(float t) {
     float seg = floor(t / 4.6);
     float r = hash21(float2(seg, 7.0));
@@ -131,10 +138,9 @@ static float apertura(float t) {
     float dt = t - quando;
     float chiudi = smoothstep(0.0, 0.07, dt) * (1.0 - smoothstep(0.09, 0.2, dt));
     if (r > 0.72) { float d2 = dt - 0.32; chiudi = max(chiudi, smoothstep(0.0, 0.07, d2) * (1.0 - smoothstep(0.09, 0.2, d2))); }
-    return 1.0 - 0.94 * chiudi;
+    return 1.0 - 0.90 * chiudi;
 }
-// umore: 0 calm, 1 happy (eyes become «^ ^»), 2 thinking (they glance up and aside, blink less).
-[[ stitchable ]] half4 occhi(float2 position, half4 color, float2 size, float time, float respiro, float2 guarda, float movimento, float umore) {
+[[ stitchable ]] half4 occhi(float2 position, half4 color, float2 size, float time, float respiro, float2 guarda, float movimento, float umore, half4 colore) {
     float2 p = (position - size * 0.5) / (size.y * 0.5);
     p.y = -p.y;
     float aa = 2.4 / size.y;
@@ -143,20 +149,32 @@ static float apertura(float t) {
     float2 deriva = float2(0.05 * sin(t * 0.27), 0.035 * sin(t * 0.19 + 2.0)) * movimento;
     float2 sposta = float2(guarda.x * 0.30, -guarda.y * 0.22) + deriva;
     if (umore > 1.5) { sposta += float2(0.14, 0.12) * (0.8 + 0.2 * sin(t * 0.4)); aperto = mix(1.0, aperto, 0.5); }
-    float fiamma = 1.0 + 0.04 * (noise(float2(t * 2.3, 1.7)) - 0.5) * movimento;
-    float3 caldo = float3(0.07, 0.27, 0.31), alone3 = float3(1.0);
+    float felice = (umore > 0.5 && umore < 1.5) ? 1.0 : 0.0;
+    float3 sopra = float3(colore.rgb), sotto = float3(1.0, 0.97, 0.92), inchiostro = float3(0.06, 0.23, 0.27);
     float4 out = float4(0.0);
     for (int i = -1; i <= 1; i += 2) {
         float2 c = float2(0.62 * float(i), 0.0) + sposta;
         float2 q = p - c;
-        float d = sdRoundBox(q, float2(0.20, 0.48 * aperto), 0.20 * min(1.0, aperto * 2.2));
-        if (umore > 0.5 && umore < 1.5) {          // happy: a soft «^»
-            float arco = abs(length(q - float2(0.0, -0.20)) - 0.30) - 0.11;
-            d = max(arco, -(q.y + 0.02));
-        }
-        float alone = exp(-max(d, 0.0) * 7.0) * (0.20 + 0.25 * respiro) * fiamma;
-        out = over(out, alone3, alone * 1.4);
-        out = over(out, caldo * (2.0 - fiamma), fill(d, aa));
+        // happy: the capsules lean inward like a smile and get a little shorter
+        float ang = felice * 0.55 * float(i);
+        float2 qr = float2(cos(ang) * q.x - sin(ang) * q.y, sin(ang) * q.x + cos(ang) * q.y);
+        float alto = 0.46 * aperto * (1.0 - 0.18 * felice);
+        float raggio = 0.20 * min(1.0, aperto * 2.2);
+        float d = sdRoundBox(qr, float2(0.20, alto), raggio);
+        // shadow and glow behind
+        float ombra = exp(-max(sdRoundBox(qr - float2(0.03, -0.06), float2(0.20, alto), raggio), 0.0) * 12.0) * 0.20;
+        out = over(out, inchiostro, ombra);
+        out = over(out, float3(1.0), exp(-max(d, 0.0) * 7.0) * (0.18 + 0.22 * respiro));
+        // the capsule: two halves, a seam, round shading, a gloss stripe
+        float meta = smoothstep(-aa, aa, qr.y);
+        float3 col = mix(sotto, sopra, meta);
+        col = mix(col, sopra * 0.55, (1.0 - smoothstep(0.0, 0.02, abs(qr.y))) * 0.55 * step(0.25, aperto));
+        float lato = clamp(qr.x / 0.20, -1.0, 1.0);
+        col *= 0.80 + 0.20 * sqrt(max(1.0 - lato * lato, 0.0));
+        float lucido = exp(-pow((qr.x + 0.08) / 0.035, 2.0)) * (1.0 - smoothstep(alto * 0.35, alto * 0.85, abs(qr.y - alto * 0.15))) * 0.65;
+        col = mix(col, float3(1.0), lucido);
+        out = over(out, col, fill(d, aa));
+        out = over(out, inchiostro, (1.0 - smoothstep(0.0, 0.018, abs(d))) * 0.35);
     }
     return half4(half3(out.rgb * out.a), half(out.a));
 }

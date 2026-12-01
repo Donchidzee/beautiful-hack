@@ -14,7 +14,7 @@ struct PraticoView: View {
             .buttonStyle(PressioneCalma())
             .padding(20)
         }
-        .background(Color(.systemGroupedBackground))
+        .background(CalmaSfondo())
         .navigationTitle("Il lato pratico")
         .navigationBarTitleDisplayMode(.inline)
     }

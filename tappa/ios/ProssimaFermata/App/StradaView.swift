@@ -56,7 +56,7 @@ struct StradaView: View {
                     }
                     .tint(.tappaCorpo)
                     .padding(16)
-                    .background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .vetro(RoundedRectangle(cornerRadius: 20, style: .continuous))
                     .entrata(5)
                     if let messaggio = live.messaggio {
                         Text(messaggio).font(.footnote).foregroundStyle(.secondary)
@@ -69,7 +69,7 @@ struct StradaView: View {
                     }
                     .tint(.tappaCorpo)
                     .padding(16)
-                    .background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .vetro(RoundedRectangle(cornerRadius: 20, style: .continuous))
 
                     Text(vero.map { "Approvata in Europa a \(Viaggio.data($0.date.europa)) · dati veri EMA e AIFA" } ?? "\(c.esempio.principioAttivo) · \(c.esempio.etichetta)")
                         .font(.footnote).foregroundStyle(Color.inchiostro.opacity(0.6))
@@ -81,6 +81,7 @@ struct StradaView: View {
             .navigationTitle("La tua cura")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
+            .tavolozza(.menta)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {

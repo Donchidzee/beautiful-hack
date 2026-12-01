@@ -40,6 +40,7 @@ struct ChatView: View {
                 barra
             }
             .background(CalmaSfondo())
+            .tavolozza(.lavanda)
             .navigationTitle("Domande")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
@@ -74,7 +75,7 @@ struct ChatView: View {
                 }
                 if chatbot.contenuti.suggerimenti.count > 2 {
                     Button(altre ? "Meno domande" : "Altre domande") { withAnimation(.easeInOut(duration: 0.5)) { altre.toggle() } }
-                        .font(.body.weight(.semibold)).foregroundStyle(Color.tappaCorpo).frame(minHeight: 44)
+                        .font(.body.weight(.semibold)).foregroundStyle(Tavolozza.lavanda.accento).frame(minHeight: 44)
                         .entrata(5)
                 }
             }
@@ -103,7 +104,7 @@ struct ChatView: View {
             }
             .tint(.tappaCorpo)
             .padding(16)
-            .background(.white.opacity(0.6), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .vetro(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         VStack(alignment: .leading, spacing: 16) {
             if let domanda = ultimo.first(where: \.daUtente) {
@@ -151,12 +152,12 @@ struct ChatView: View {
                     .submitLabel(.send)
                     .onSubmit(invia)
                     .padding(.horizontal, 18).padding(.vertical, 14)
-                    .background(.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .vetro(RoundedRectangle(cornerRadius: 26, style: .continuous))
                 let vuoto = testo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 Button(action: invia) {
                     Image(systemName: "arrow.up").font(.title2.bold()).foregroundStyle(.white)
                         .frame(width: 54, height: 54)
-                        .background(Circle().fill(vuoto ? Color.inchiostro.opacity(0.25) : Color.tappaCorpo))
+                        .background(Circle().fill(vuoto ? Color.inchiostro.opacity(0.25) : Tavolozza.lavanda.accento))
                 }
                 .buttonStyle(PressioneCalma())
                 .disabled(vuoto)
@@ -186,7 +187,7 @@ private struct DomandaGrande: View {
         Button(action: azione) {
             HStack(spacing: 14) {
                 Image(systemName: icona).font(.title3.weight(.semibold))
-                    .foregroundStyle(principale ? .white : Color.tappaCorpo)
+                    .foregroundStyle(principale ? .white : Tavolozza.lavanda.accento)
                     .frame(width: 30)
                 Text(testo).font(.title3.weight(principale ? .bold : .regular)).multilineTextAlignment(.leading)
                     .foregroundStyle(principale ? .white : Color.inchiostro)
@@ -195,8 +196,7 @@ private struct DomandaGrande: View {
             }
             .padding(.horizontal, 18).padding(.vertical, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(principale ? AnyShapeStyle(Color.tappaCorpo) : AnyShapeStyle(.white.opacity(0.8)),
-                        in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .vetro(RoundedRectangle(cornerRadius: 20, style: .continuous), pieno: principale)
         }
         .buttonStyle(PressioneCalma())
     }
@@ -211,7 +211,7 @@ private struct Pensa: View {
             Text("Ci penso…").font(.title3).foregroundStyle(Color.inchiostro.opacity(r))
         }
         .padding(16)
-        .background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .vetro(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .accessibilityLabel("Tappa ci sta pensando")
     }
 }
@@ -311,7 +311,7 @@ private struct ContenutoRisposta: View {
         }
         .padding(grande ? 18 : 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .vetro(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 

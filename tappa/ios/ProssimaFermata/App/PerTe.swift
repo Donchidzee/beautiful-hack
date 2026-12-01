@@ -83,7 +83,7 @@ struct PerTeCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(.white.opacity(0.72)))
+        .vetro(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .task(id: p) { await cerca(p) }
     }
 

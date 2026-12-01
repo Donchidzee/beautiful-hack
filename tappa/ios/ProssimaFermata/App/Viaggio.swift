@@ -133,6 +133,7 @@ struct ViaggioView: View {
                 }
             }
             .toolbarBackground(.hidden, for: .navigationBar)
+            .tavolozza(.pesca)
             .fullScreenCover(isPresented: $respira) { RespiraView() }
             .sheet(isPresented: $intanto) {
                 if let v = attuale {
@@ -142,6 +143,7 @@ struct ViaggioView: View {
                         mappa.apri = true
                     }
                     .presentationDetents([.medium, .large])
+                    .tavolozza(.pesca)
                 }
             }
             .sheet(item: $fermata) { f in DettaglioFermata(f: f).presentationDetents([.height(300)]) }
@@ -172,6 +174,7 @@ struct StradaCalma: View {
     let v: Viaggio
     var tocca: (Fermata) -> Void
     @Environment(\.accessibilityReduceMotion) private var riduciMovimento
+    @Environment(\.tavolozza) private var tav
     @State private var arrivo = Date.distantFuture
 
     private var inItalia: Bool { v.italia != "no" }
@@ -205,16 +208,16 @@ struct StradaCalma: View {
                         let t = Respiro.tempo(ctx.date)
                         Rectangle().fill(.white)
                             .colorEffect(ShaderLibrary.strada(.float2(CGSize(width: g.size.width, height: 14)), .float(Float(t)),
-                                                              .float(Float(riempito(ctx.date))), .float(Float(Respiro.valore(t)))))
+                                                              .float(Float(riempito(ctx.date))), .float(Float(Respiro.valore(t))), .color(tav.accento)))
                             .frame(height: 14)
                     }
                     ForEach(Array(fermate.enumerated()), id: \.element.id) { i, f in
                         let x = g.size.width * CGFloat(i) / CGFloat(fermate.count - 1)
                         Button { tocca(f) } label: {
                             ZStack {
-                                Circle().fill(i < attuale || (i == 1 && inItalia) ? Color.tappaCorpo : Color.tappaCorpo.opacity(0.25))
+                                Circle().fill(i < attuale || (i == 1 && inItalia) ? tav.accento : tav.accento.opacity(0.25))
                                     .frame(width: i == attuale ? 22 : 16, height: i == attuale ? 22 : 16)
-                                if i == attuale { Circle().stroke(Color.tappaCorpo.opacity(0.55), lineWidth: 3).frame(width: 34, height: 34) }
+                                if i == attuale { Circle().stroke(tav.accento.opacity(0.55), lineWidth: 3).frame(width: 34, height: 34) }
                             }
                             .frame(width: 48, height: 48).contentShape(Rectangle())
                         }
@@ -257,10 +260,11 @@ private struct DettaglioFermata: View {
 
 struct Tessera: View {
     let icona: String, titolo: String, sotto: String
+    @Environment(\.tavolozza) private var tav
     var body: some View {
         HStack(spacing: 16) {
             Image(systemName: icona).font(.title2).foregroundStyle(.white)
-                .frame(width: 52, height: 52).background(Color.tappaCorpo, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .frame(width: 52, height: 52).background(tav.accento, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
                 Text(titolo).font(.headline).foregroundStyle(.primary)
                 Text(sotto).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -269,7 +273,7 @@ struct Tessera: View {
             Image(systemName: "chevron.right").foregroundStyle(.tertiary)
         }
         .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .vetro(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 
@@ -295,7 +299,7 @@ private struct IntantoTessere: View {
                 }
                 .padding(20)
             }
-            .background(Color(.systemGroupedBackground))
+            .background(CalmaSfondo())
             .navigationTitle("Cosa posso fare intanto?")
             .navigationBarTitleDisplayMode(.inline)
         }

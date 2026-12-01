@@ -1,5 +1,53 @@
 import SwiftUI
 
+// MARK: - Pastel worlds and liquid glass
+
+/// Each part of the app has its own pastel world: three colours for the aurora and an accent for buttons, glass tint
+/// and the top half of the capsule eyes. Text stays deep-teal ink everywhere.
+struct Tavolozza: Equatable {
+    let c1: Color, c2: Color, c3: Color, accento: Color
+    private static func rgb(_ r: Double, _ g: Double, _ b: Double) -> Color { Color(red: r, green: g, blue: b) }
+    /// La tua cura: mint and aqua.
+    static let menta = Tavolozza(c1: rgb(0.80, 0.92, 0.98), c2: rgb(0.84, 0.96, 0.90), c3: rgb(0.58, 0.88, 0.86), accento: rgb(0.05, 0.49, 0.40))
+    /// Il viaggio: peach, apricot and rose.
+    static let pesca = Tavolozza(c1: rgb(1.00, 0.91, 0.86), c2: rgb(1.00, 0.86, 0.84), c3: rgb(0.99, 0.80, 0.66), accento: rgb(0.76, 0.33, 0.27))
+    /// Domande: lavender and periwinkle.
+    static let lavanda = Tavolozza(c1: rgb(0.90, 0.89, 0.99), c2: rgb(0.85, 0.89, 1.00), c3: rgb(0.80, 0.76, 0.96), accento: rgb(0.38, 0.32, 0.70))
+    /// Studi: sky and aqua.
+    static let cielo = Tavolozza(c1: rgb(0.83, 0.92, 1.00), c2: rgb(0.79, 0.94, 0.96), c3: rgb(0.66, 0.84, 0.98), accento: rgb(0.10, 0.40, 0.66))
+    /// Respira: aqua and lavender.
+    static let acqua = Tavolozza(c1: rgb(0.81, 0.95, 0.95), c2: rgb(0.87, 0.90, 0.99), c3: rgb(0.62, 0.90, 0.88), accento: rgb(0.05, 0.49, 0.40))
+    /// Benvenuto: blush, peach and mint.
+    static let alba = Tavolozza(c1: rgb(1.00, 0.91, 0.91), c2: rgb(0.86, 0.96, 0.91), c3: rgb(1.00, 0.88, 0.79), accento: rgb(0.05, 0.49, 0.40))
+}
+private struct ChiaveTavolozza: EnvironmentKey { static let defaultValue = Tavolozza.menta }
+extension EnvironmentValues {
+    var tavolozza: Tavolozza { get { self[ChiaveTavolozza.self] } set { self[ChiaveTavolozza.self] = newValue } }
+}
+extension View {
+    func tavolozza(_ t: Tavolozza) -> some View { environment(\.tavolozza, t) }
+}
+
+/// Liquid glass (iOS 26) for cards, rows and boxes, lightly tinted with the section's accent; «pieno» is the solid
+/// accent glass of a main action. Before iOS 26: frosted material with a thin light edge.
+struct Vetro<Forma: Shape>: ViewModifier {
+    let forma: Forma
+    var pieno = false
+    @Environment(\.tavolozza) private var tav
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.glassEffect(pieno ? .regular.tint(tav.accento).interactive() : .regular.tint(tav.accento.opacity(0.07)).interactive(), in: forma)
+        } else if pieno {
+            content.background(tav.accento, in: forma)
+        } else {
+            content.background(.ultraThinMaterial, in: forma).overlay(forma.stroke(.white.opacity(0.65), lineWidth: 1))
+        }
+    }
+}
+extension View {
+    func vetro<Forma: Shape>(_ forma: Forma, pieno: Bool = false) -> some View { modifier(Vetro(forma: forma, pieno: pieno)) }
+}
+
 extension Color {
     /// Text on the light calm ground: a deep teal ink, strong contrast without black.
     static let inchiostro = Color(red: 0.06, green: 0.23, blue: 0.27)
@@ -43,6 +91,7 @@ struct BottoneCalmo: View {
     let titolo: String
     var azione: () -> Void
     @State private var tocchi = 0
+    @Environment(\.tavolozza) private var tav
     @Environment(\.accessibilityReduceMotion) private var riduciMovimento
     var body: some View {
         Button { tocchi += 1; azione() } label: {
@@ -52,8 +101,8 @@ struct BottoneCalmo: View {
                     .font(.title3.bold())
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 58)
-                    .background(Capsule().fill(Color.tappaCorpo))
-                    .shadow(color: Color.tappaCorpo.opacity(0.16 + 0.16 * r), radius: 8 + 10 * r, y: 4)
+                    .vetro(Capsule(), pieno: true)
+                    .shadow(color: tav.accento.opacity(0.16 + 0.16 * r), radius: 8 + 10 * r, y: 4)
             }
         }
         .buttonStyle(PressioneCalma())
@@ -80,17 +129,19 @@ enum Respiro {
 /// The calm, moving background (Metal). With «Riduci movimento» it becomes a still gradient.
 struct CalmaSfondo: View {
     @Environment(\.accessibilityReduceMotion) private var riduciMovimento
+    @Environment(\.tavolozza) private var tav
     var body: some View {
         Group {
             if riduciMovimento {
-                LinearGradient(colors: [Color(red: 0.80, green: 0.91, blue: 0.98), Color(red: 0.66, green: 0.91, blue: 0.88)],
+                LinearGradient(colors: [tav.c1, tav.c3],
                                startPoint: .top, endPoint: .bottom)
             } else {
                 TimelineView(.animation) { ctx in
                     let t = Respiro.tempo(ctx.date)
                     GeometryReader { g in
                         Rectangle().fill(.black)
-                            .colorEffect(ShaderLibrary.calma(.float2(g.size), .float(Float(t)), .float(Float(Respiro.valore(t)))))
+                            .colorEffect(ShaderLibrary.calma(.float2(g.size), .float(Float(t)), .float(Float(Respiro.valore(t))),
+                                                            .color(tav.c1), .color(tav.c2), .color(tav.c3)))
                     }
                 }
             }
@@ -143,6 +194,7 @@ struct TappaViva: View {
 struct OcchiView: View {
     @ObservedObject var sguardo: Sguardo
     var umore: Float = 0
+    @Environment(\.tavolozza) private var tav
     @Environment(\.accessibilityReduceMotion) private var riduciMovimento
 
     var body: some View {
@@ -153,7 +205,8 @@ struct OcchiView: View {
                 Rectangle().fill(.white)
                     .colorEffect(ShaderLibrary.occhi(.float2(g.size), .float(Float(t)),
                                                      .float(riduciMovimento ? 0.5 : Float(Respiro.valore(t))),
-                                                     .float2(Float(s.x), Float(s.y)), .float(riduciMovimento ? 0 : 1), .float(umore)))
+                                                     .float2(Float(s.x), Float(s.y)), .float(riduciMovimento ? 0 : 1), .float(umore),
+                                                     .color(tav.accento)))
             }
         }
         .aspectRatio(1.7, contentMode: .fit)
@@ -191,11 +244,11 @@ struct VoltoTappa: View {
             let lato = min(g.size.width, g.size.height)
             ZStack {
                 if lato < 80 {
-                    Circle().fill(.white.opacity(0.92)).shadow(color: Color.inchiostro.opacity(0.12), radius: 4, y: 1)
+                    Color.clear.vetro(Circle())
                     OcchiView(sguardo: sguardo, umore: codice).frame(width: lato * 0.78)
                 } else {
                     Aureola()
-                    OcchiView(sguardo: sguardo, umore: codice).frame(width: lato * 0.52)
+                    OcchiView(sguardo: sguardo, umore: codice).frame(width: lato * 0.62)
                 }
             }
             .frame(width: g.size.width, height: g.size.height)
@@ -248,7 +301,7 @@ struct RespiraView: View {
                         Link(destination: URL(string: "tel:+390223272327")!) {
                             Label("Telefono Amico · 02 2327 2327", systemImage: "phone.fill").frame(maxWidth: .infinity, minHeight: 50)
                         }
-                        .buttonStyle(.borderedProminent).tint(Color.tappaCorpo)
+                        .buttonStyle(.plain).foregroundStyle(.white).vetro(Capsule(), pieno: true)
                         Text("Ti ascolta una persona, tutti i giorni dalle 9 a mezzanotte.").font(.footnote).foregroundStyle(Color.inchiostro.opacity(0.8))
                         Link(destination: URL(string: "tel:112")!) {
                             Label("In emergenza: 112", systemImage: "staroflife.fill").frame(maxWidth: .infinity, minHeight: 44)
@@ -269,6 +322,7 @@ struct RespiraView: View {
         .simultaneousGesture(sguardo.seguiDito(in: area.size))
         }
         .preferredColorScheme(.light)
+        .tavolozza(.acqua)
     }
     @StateObject private var sguardo = Sguardo()
 }
