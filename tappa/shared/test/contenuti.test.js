@@ -404,7 +404,10 @@ test("no external links in the apps (only tel:112)", () => {
 test("widget texts: plain Italian, the doctor, nothing sent, steps for iPhone and Android", () => {
   const W = C.widget;
   assert.ok(W.iphone.length >= 3 && W.android.length >= 3);
-  assert.match(W.nota, /medico/); assert.match(W.nota, /non manda dati/i);
+  assert.match(W.nota, /non manda dati/i);
+  // Short and to the point: three steps per phone, no platform headings.
+  assert.strictEqual(W.iphone.length, 3); assert.strictEqual(W.android.length, 3);
+  assert.strictEqual(W.iphoneTitolo, undefined); assert.strictEqual(W.androidTitolo, undefined);
   for (const t of [W.nome, W.descrizione, W.vuoto, W.guidaIntro, W.nota, ...W.iphone, ...W.android]) {
     assert.doesNotMatch(normalizza(t), new RegExp(C.vietate), t);
     assert.doesNotMatch(t, /https?:|disponibil/i, t);

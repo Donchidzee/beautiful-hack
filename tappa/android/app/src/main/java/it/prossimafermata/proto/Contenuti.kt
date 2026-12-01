@@ -59,12 +59,11 @@ data class Contenuti(
     val apri: String,
     val guidaTitolo: String,
     val guidaIntro: String,
-    val anteprima: String,
-    val iphoneTitolo: String,
     val iphone: List<String>,
-    val androidTitolo: String,
     val android: List<String>,
     val aggiungiOra: String,
+    /** «Oppure, a mano:» before the steps, when the phone can add the widget with one tap. */
+    val aMano: String = "",
     val nota: String,
 )
 

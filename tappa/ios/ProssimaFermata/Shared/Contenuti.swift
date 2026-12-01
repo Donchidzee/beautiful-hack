@@ -73,7 +73,7 @@ struct DoveSiStudiaTesti: Codable {
 }
 /// The home-screen widget and the guide that explains how to add it.
 struct WidgetTesti: Codable {
-    let nome, descrizione, vuoto, aggiornato, apri, guidaTitolo, guidaIntro, anteprima, iphoneTitolo, androidTitolo, aggiungiOra, nota: String
+    let nome, descrizione, vuoto, aggiornato, apri, guidaTitolo, guidaIntro, aggiungiOra, aMano, nota: String
     let iphone, android: [String]
 }
 struct Guardia: Codable { let id: String; let schema: String; let risposta: String; let azione: String?; let fonte: Fonte?; let altreFonti: [Fonte]? }

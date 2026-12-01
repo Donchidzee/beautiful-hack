@@ -44,7 +44,7 @@ class WidgetTest {
         assertEquals(listOf("Nel mondo", "In Europa", "In Italia", "Vicino a te"), d.passi)
         assertTrue(w.vuoto.isNotBlank())
         assertTrue(w.android.size >= 3 && w.iphone.size >= 3)
-        assertTrue(w.nota.contains("medico"))
+        assertTrue(w.nota.contains("dati"))   // the doctor and the 112 are in the guide's warning line
         for (t in listOf(w.nome, w.descrizione, w.vuoto, w.guidaIntro, w.nota) + w.android + w.iphone) assertFalse(t, t.contains("http"))
     }
 }

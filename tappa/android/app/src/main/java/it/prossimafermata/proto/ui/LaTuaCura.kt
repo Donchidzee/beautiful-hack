@@ -51,6 +51,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -193,8 +194,9 @@ fun LaTuaCura(vm: ProtoViewModel, modifier: Modifier = Modifier) {
     val ds = c.doveSiStudia
     if (vm.guidaWidgetAperta && w != null && ds != null) {
         val pronto = vm.doveSiStudia as? StatoDove.Pronto
-        val stato = pronto?.let { WidgetDove.stato(it.esito, it.malattia, oggi) }
-        FoglioWidget(w, ds, stato, puoAggiungere = remember { WidgetDove.puoAggiungere(ctx) },
+        // While «Dove si studia» is still loading, the preview shows the last saved answer (what the widget shows now).
+        val stato = pronto?.let { WidgetDove.stato(it.esito, it.malattia, oggi) } ?: remember { WidgetDove.leggi(ctx) }
+        FoglioWidget(w, ds, stato, puoAggiungere = remember { WidgetDove.puoAggiungere(ctx) }, avvertenza = c.avvertenza,
             onAggiungi = { WidgetDove.chiediAggiunta(ctx) }) { vm.guidaWidgetAperta = false }
     }
 }
@@ -210,6 +212,7 @@ private fun FoglioWidget(
     d: DatiDoveSiStudia,
     stato: StatoWidget?,
     puoAggiungere: Boolean,
+    avvertenza: String,
     onAggiungi: () -> Unit,
     onChiudi: () -> Unit,
 ) {
@@ -222,46 +225,43 @@ private fun FoglioWidget(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Mascotte(Umore.FESTA, Modifier.size(56.dp))
-                Spacer(Modifier.width(12.dp))
-                Text(w.guidaTitolo, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, color = Colori.TealScuro)
-            }
-            Text(w.guidaIntro, style = MaterialTheme.typography.bodyLarge)
-            Text(w.anteprima, style = MaterialTheme.typography.titleMedium)
+            // Title, one line, the widget itself, then one tap to add it (or three short steps by hand).
+            Text(w.guidaTitolo, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+            Text(w.guidaIntro, style = MaterialTheme.typography.titleMedium, color = Colori.TestoTenue)
             AnteprimaWidget(w, d, stato)
-            Text(w.androidTitolo, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = Colori.TealScuro)
-            PassiGuida(w.android)
             if (puoAggiungere) {
                 Button(
                     onClick = onAggiungi,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     shape = RoundedCornerShape(18.dp),
                 ) { Text(w.aggiungiOra, style = MaterialTheme.typography.labelLarge) }
+                Text(w.aMano, style = MaterialTheme.typography.bodyMedium, color = Colori.TestoTenue)
             }
-            Text(w.nota, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = Colori.TealScuro)
-            Button(
+            PassiGuida(w.android)
+            Text("🔒 ${w.nota}", style = MaterialTheme.typography.bodyMedium, color = Colori.TestoTenue)
+            // Rule 8 on every screen: the doctor or the pharmacist, and the 112.
+            if (avvertenza.isNotBlank()) Text(avvertenza, style = MaterialTheme.typography.bodySmall, color = Colori.TestoTenue)
+            TextButton(
                 onClick = { scope.launch { foglio.hide() }.invokeOnCompletion { onChiudi() } },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) { Text(stringResource(R.string.chiudi), style = MaterialTheme.typography.labelLarge) }
         }
     }
 }
 
-/** The numbered steps, one per line, in big text (the «Cosa posso fare intanto?» look). */
+/** Three short numbered steps, light: a teal number in a pale circle, the sentence next to it, no boxes. */
 @Composable
 private fun PassiGuida(passi: List<String>) {
-    passi.forEachIndexed { i, passo ->
-        Surface(shape = RoundedCornerShape(16.dp), color = Colori.TealTenue, modifier = Modifier.fillMaxWidth()) {
-            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(32.dp).background(Colori.Teal, CircleShape), contentAlignment = Alignment.Center) {
-                    Text("${i + 1}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        passi.forEachIndexed { i, passo ->
+            Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.Top) {
+                Box(Modifier.size(32.dp).background(Colori.TealTenue, CircleShape), contentAlignment = Alignment.Center) {
+                    Text("${i + 1}", color = Colori.TealScuro, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 }
-                Spacer(Modifier.width(12.dp))
-                Text(passo, style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.width(14.dp))
+                Text(passo, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyLarge)
             }
         }
     }

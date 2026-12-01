@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// «Tappa sulla schermata Home»: what the widget is, a preview of it with the person's own data, and the steps to add it
-/// on iPhone (Android shows its own steps). Big text, numbered steps, the doctor at the end.
+/// «Tappa sulla tua Home»: one line on what the widget does, the widget itself with the person's data, three short
+/// steps for this iPhone, one line on privacy, the doctor and the 112.
 struct GuidaWidget: View {
     let stato: StatoWidget?
     @Environment(\.dismiss) private var chiudi
@@ -10,50 +10,47 @@ struct GuidaWidget: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text(t.guidaIntro).font(.body).fixedSize(horizontal: false, vertical: true)
-                    Text(t.anteprima).font(.headline)
-                    anteprima(grande: false)
-                    anteprima(grande: true)
-                    passi(t.iphoneTitolo, t.iphone, simbolo: "iphone")
-                    Label(t.nota, systemImage: "lock.shield").font(.footnote).foregroundStyle(.secondary)
-                    Avvertenza()
+                VStack(alignment: .leading, spacing: 24) {
+                    Text(t.guidaIntro)
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    // The widget as it will look on the Home screen (the same view, the person's own data).
+                    WidgetDoveView(stato: stato ?? .esempio, grande: true)
+                        .padding(16)
+                        .frame(height: 158)
+                        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.tappaCorpo.opacity(0.12)))
+                        .shadow(color: .black.opacity(0.06), radius: 10, y: 4)
+                        .accessibilityElement(children: .combine)
+
+                    VStack(alignment: .leading, spacing: 18) {
+                        ForEach(Array(t.iphone.enumerated()), id: \.offset) { i, passo in
+                            HStack(alignment: .top, spacing: 14) {
+                                Text("\(i + 1)")
+                                    .font(.headline)
+                                    .foregroundStyle(Color.tappaCorpo)
+                                    .frame(width: 32, height: 32)
+                                    .background(Circle().fill(Color.tappaCorpo.opacity(0.12)))
+                                Text(passo)
+                                    .font(.body)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .padding(.top, 5)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+
+                    Label(t.nota, systemImage: "lock.fill")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    Avvertenza(compatta: true)
                 }
-                .padding()
+                .padding(20)
             }
             .navigationTitle(t.guidaTitolo)
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarTitleDisplayMode(.large)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Chiudi") { chiudi() } } }
         }
-    }
-
-    private func anteprima(grande: Bool) -> some View {
-        // The size of a home-screen widget (small: square; medium: twice as wide), the content inside it.
-        WidgetDoveView(stato: stato ?? .esempio, grande: grande)
-            .padding(16)
-            .frame(width: grande ? nil : 158, height: 158)
-            .frame(maxWidth: grande ? .infinity : nil, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.tappaCorpo.opacity(0.12)))
-            .accessibilityElement(children: .combine)
-    }
-
-    private func passi(_ titolo: String, _ elenco: [String], simbolo: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label(titolo, systemImage: simbolo).font(.title3.bold())
-            ForEach(Array(elenco.enumerated()), id: \.offset) { i, passo in
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text("\(i + 1)")
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                        .frame(width: 30, height: 30)
-                        .background(Circle().fill(Color.tappaCorpo))
-                    Text(passo).font(.body).fixedSize(horizontal: false, vertical: true)
-                }
-                .accessibilityElement(children: .combine)
-            }
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Color.secondary.opacity(0.3)))
     }
 }

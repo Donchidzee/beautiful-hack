@@ -70,6 +70,11 @@ class MainActivity : ComponentActivity() {
             vm.schermata = Schermata.CURA
             vm.intantoAperto = true
         }
+        // `--ez guidaWidget true`: the home with «Tappa sulla tua Home» open (demo and checks).
+        if (e.getBoolean("guidaWidget")) {
+            vm.schermata = Schermata.CURA
+            vm.guidaWidgetAperta = true
+        }
         if (e.getBoolean("dettagli")) {
             vm.schermata = Schermata.CURA
             vm.dettagliAperti = true

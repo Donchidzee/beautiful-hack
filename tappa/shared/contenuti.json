@@ -412,26 +412,21 @@
     "vuoto": "Apri Tappa e scrivi la tua malattia.",
     "aggiornato": "Aggiornato il {data}",
     "apri": "Metti Tappa sulla schermata Home",
-    "guidaTitolo": "Tappa sulla schermata Home",
-    "guidaIntro": "Con il widget vedi a colpo d'occhio dove si studia una cura per la tua malattia, senza aprire l'app. Si aggiorna ogni volta che apri Tappa.",
-    "anteprima": "Ecco come appare:",
-    "iphoneTitolo": "Su iPhone",
+    "guidaTitolo": "Tappa sulla tua Home",
+    "guidaIntro": "Vedi dove si studia una cura, senza aprire l'app.",
     "iphone": [
-      "Tieni il dito su uno spazio vuoto della schermata Home, finché le icone si muovono.",
-      "Tocca «Modifica» in alto a sinistra, poi «Aggiungi widget».",
-      "Cerca «Prossima Fermata» e tocca il nome.",
-      "Scegli la misura che preferisci e tocca «Aggiungi widget».",
-      "Tocca «Fine» in alto a destra."
+      "Tieni premuto su uno spazio vuoto della Home.",
+      "Tocca «Modifica», poi «Aggiungi widget».",
+      "Cerca «Prossima Fermata» e tocca «Aggiungi widget»."
     ],
-    "androidTitolo": "Su Android",
     "android": [
-      "Tieni il dito su uno spazio vuoto della schermata Home.",
-      "Tocca «Widget».",
-      "Cerca «Prossima Fermata».",
-      "Tieni il dito sul widget di Tappa e trascinalo dove vuoi."
+      "Tieni premuto su uno spazio vuoto della Home.",
+      "Tocca «Widget» e cerca «Prossima Fermata».",
+      "Trascina il widget di Tappa sulla Home."
     ],
     "aggiungiOra": "Aggiungi il widget",
-    "nota": "Il widget mostra solo quello che vedi nell'app, sul tuo telefono. Non manda dati a nessuno. Se uno studio fa per te lo decide il tuo medico."
+    "nota": "Resta sul tuo telefono: non manda dati a nessuno.",
+    "aMano": "Oppure, a mano:"
   },
   "vietate": "sei idone|puoi partecipare|puoi entrare|ti consiglio|ti suggerisco|dovresti prendere|smetti|sospendi|\\bdos[ei]\\b|\\beuro\\b|€",
   "conoscenza": [
