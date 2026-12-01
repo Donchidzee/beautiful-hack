@@ -1,128 +1,224 @@
 import SwiftUI
 
-/// «Chiedi a Tappa»: big ready-made questions first, short answers with their source, the doctor and 112 always visible.
+/// «Domande»: a quiet conversation with one person. Before you ask: Tappa, one question («Cosa vuoi sapere?»), three
+/// big questions and one clear box. After you ask: only your question and Tappa's answer, big; earlier exchanges fold
+/// away. The guards, sources, 112, AIFA and the doctor are all still here (Chatbot is unchanged).
 struct ChatView: View {
     @EnvironmentObject private var chatbot: Chatbot
     @EnvironmentObject private var profili: ProfiloStore
+    @EnvironmentObject private var mappa: MappaStudi
     @State private var testo = ""
+    @State private var altre = false
+
+    /// The conversation as exchanges, each starting with the person's question.
+    private var scambi: [[Messaggio]] {
+        var out: [[Messaggio]] = []
+        for m in chatbot.messaggi {
+            if m.daUtente || out.isEmpty { out.append([m]) } else { out[out.count - 1].append(m) }
+        }
+        return out
+    }
+    private var giaChieste: Set<String> { Set(chatbot.messaggi.filter(\.daUtente).map(\.testo)) }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 ScrollViewReader { lettore in
                     ScrollView {
-                        VStack(alignment: .leading, spacing: 14) {
-                            if chatbot.messaggi.isEmpty { benvenuto }
-                            ForEach(chatbot.messaggi) { m in
-                                Bolla(messaggio: m).id(m.id)
-                                    .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 14)), removal: .opacity))
-                            }
-                            if chatbot.staPensando {
-                                HStack(spacing: 10) {
-                                    VoltoTappa(umore: .pensiero).frame(width: 36, height: 36)
-                                    Text("Ci penso…").foregroundStyle(.secondary)
-                                    ProgressView()
-                                }
-                                .id("pensa")
-                            }
+                        VStack(alignment: .leading, spacing: 20) {
+                            if chatbot.messaggi.isEmpty && !chatbot.staPensando { benvenuto } else { conversazione }
                         }
-                        .padding()
-                        .animation(.easeOut(duration: 0.55), value: chatbot.messaggi.count)
+                        .padding(20)
+                        .animation(.easeOut(duration: 0.5), value: chatbot.messaggi.count)
                         .animation(.easeOut(duration: 0.4), value: chatbot.staPensando)
                     }
+                    .scrollDismissesKeyboard(.interactively)
                     .onChange(of: chatbot.messaggi.count) { _, _ in
-                        withAnimation { lettore.scrollTo(chatbot.messaggi.last?.id, anchor: .bottom) }
-                    }
-                    .onChange(of: chatbot.staPensando) { _, pensa in
-                        if pensa { withAnimation { lettore.scrollTo("pensa", anchor: .bottom) } }
+                        withAnimation(.easeInOut(duration: 0.6)) { lettore.scrollTo("ultimo", anchor: .top) }
                     }
                 }
-                if !chatbot.messaggi.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(chatbot.contenuti.suggerimenti, id: \.self) { s in
-                                Button(s) { chatbot.chiedi(s) }.buttonStyle(.bordered).font(.footnote)
-                            }
-                        }
-                        .padding(.horizontal)
-                    }
-                    .padding(.top, 6)
-                }
-                HStack(spacing: 8) {
-                    TextField("Scrivi la tua domanda", text: $testo, axis: .vertical)
-                        .lineLimit(1...3)
-                        .textFieldStyle(.roundedBorder)
-                        .submitLabel(.send)
-                        .onSubmit(invia)
-                    Button(action: invia) {
-                        Image(systemName: "arrow.up.circle.fill").font(.largeTitle)
-                    }
-                    .accessibilityLabel("Invia")
-                    .disabled(testo.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
-                .padding(.horizontal)
-                .padding(.vertical, 8)
-                Avvertenza(compatta: true).padding(.horizontal).padding(.bottom, 6)
+                barra
             }
             .background(CalmaSfondo())
-            .navigationTitle("Chiedi a Tappa")
+            .navigationTitle("Domande")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
         }
     }
 
+    // MARK: before the first question
+
     private var benvenuto: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                VoltoTappa(umore: .festa).frame(width: 84, height: 84).entrata(0)
-                Text("Ciao, sono Tappa! Cosa vuoi sapere?").font(.title2.bold()).foregroundStyle(Color.inchiostro)
+        VStack(spacing: 22) {
+            VoltoTappa(umore: .festa).frame(width: 140, height: 140).entrata(0)
+            VStack(spacing: 6) {
+                Text("Cosa vuoi sapere?").font(.largeTitle.bold())
+                Text("Tocca una domanda, oppure scrivila qui sotto.").font(.title3).foregroundStyle(Color.inchiostro.opacity(0.7))
             }
-            if let malattia = profili.profilo.malattia {
-                Button {
-                    chatbot.chiedi("C'è una cura per \(malattia)?" + (profili.profilo.regione.map { " Vivo in \($0)." } ?? ""))
-                } label: {
-                    Label("Cerca studi su \(malattia)", systemImage: "magnifyingglass").font(.title3.bold()).frame(maxWidth: .infinity).padding(.vertical, 6)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.tappaCorpo)
-            }
-            ForEach(Array(chatbot.contenuti.suggerimenti.enumerated()), id: \.element) { i, s in
-                Button { chatbot.chiedi(s) } label: {
-                    HStack {
-                        Text(s).multilineTextAlignment(.leading)
-                        Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(.secondary)
+            .multilineTextAlignment(.center).foregroundStyle(Color.inchiostro).entrata(1)
+            VStack(spacing: 12) {
+                if let malattia = profili.profilo.malattia {
+                    DomandaGrande(icona: "magnifyingglass", testo: "Cerca studi su \(malattia)", principale: true) {
+                        chatbot.chiedi("C'è una cura per \(malattia)?" + (profili.profilo.regione.map { " Vivo in \($0)." } ?? ""))
                     }
-                    .font(.body)
-                    .padding(.vertical, 6)
+                    .entrata(2)
                 }
-                .foregroundStyle(Color.inchiostro)
-                .padding(.horizontal, 16).padding(.vertical, 10)
-                .background(.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .buttonStyle(PressioneCalma())
-                .entrata(2 + i)
+                ForEach(Array(chatbot.contenuti.suggerimenti.prefix(2).enumerated()), id: \.element) { i, s in
+                    DomandaGrande(icona: "questionmark.bubble", testo: s) { chatbot.chiedi(s) }.entrata(3 + i)
+                }
+                if altre {
+                    ForEach(Array(chatbot.contenuti.suggerimenti.dropFirst(2)), id: \.self) { s in
+                        DomandaGrande(icona: "questionmark.bubble", testo: s) { chatbot.chiedi(s) }
+                            .transition(.opacity.combined(with: .offset(y: 10)))
+                    }
+                }
+                if chatbot.contenuti.suggerimenti.count > 2 {
+                    Button(altre ? "Meno domande" : "Altre domande") { withAnimation(.easeInOut(duration: 0.5)) { altre.toggle() } }
+                        .font(.body.weight(.semibold)).foregroundStyle(Color.tappaCorpo).frame(minHeight: 44)
+                        .entrata(5)
+                }
             }
-            Text("Oppure scrivi: «C'è una cura per…» e la tua regione. Cerco negli studi clinici aperti.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
             Label(chatbot.modelloDisponibile ? "Risposte dalle fonti ufficiali, con l'AI del telefono" : "Risposte dalle fonti ufficiali",
                   systemImage: "checkmark.seal")
-                .font(.caption)
-                .foregroundStyle(Color.tappaCorpo)
+                .font(.footnote).foregroundStyle(Color.inchiostro.opacity(0.6)).entrata(6)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: after a question: only the last exchange, big
+
+    @ViewBuilder private var conversazione: some View {
+        let tutti = scambi
+        let prima = tutti.dropLast()
+        let ultimo = tutti.last ?? []
+        if !prima.isEmpty {
+            DisclosureGroup {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(prima.flatMap { $0 }) { m in Bolla(messaggio: m) }
+                }
+                .padding(.top, 10)
+            } label: {
+                Label("Domande di prima (\(prima.count))", systemImage: "clock.arrow.circlepath")
+                    .font(.body.weight(.semibold)).foregroundStyle(Color.inchiostro)
+            }
+            .tint(.tappaCorpo)
+            .padding(16)
+            .background(.white.opacity(0.6), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        VStack(alignment: .leading, spacing: 16) {
+            if let domanda = ultimo.first(where: \.daUtente) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Hai chiesto").font(.subheadline).foregroundStyle(Color.inchiostro.opacity(0.6))
+                    Text(domanda.testo).font(.title3.bold()).foregroundStyle(Color.inchiostro)
+                }
+            }
+            HStack(alignment: .top, spacing: 12) {
+                VoltoTappa(umore: chatbot.staPensando ? .pensiero : .festa).frame(width: 56, height: 56)
+                VStack(alignment: .leading, spacing: 12) {
+                    let risposte = ultimo.filter { !$0.daUtente }
+                    ForEach(risposte) { m in
+                        ContenutoRisposta(messaggio: m, grande: true)
+                            .transition(.opacity.combined(with: .offset(y: 14)))
+                    }
+                    if chatbot.staPensando { Pensa() }
+                }
+            }
+        }
+        .id("ultimo")
+        if !chatbot.staPensando {
+            let prossime = chatbot.contenuti.suggerimenti.filter { !giaChieste.contains($0) }.prefix(2)
+            if !prossime.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Fai un'altra domanda").font(.headline).foregroundStyle(Color.inchiostro)
+                    ForEach(Array(prossime), id: \.self) { s in
+                        DomandaGrande(icona: "questionmark.bubble", testo: s) { chatbot.chiedi(s) }
+                    }
+                }
+                .padding(.top, 8)
+                .transition(.opacity)
+            }
         }
     }
 
+    // MARK: the box
+
+    private var barra: some View {
+        VStack(spacing: 6) {
+            HStack(spacing: 10) {
+                TextField("Scrivi qui la tua domanda", text: $testo, axis: .vertical)
+                    .lineLimit(1...4)
+                    .font(.title3)
+                    .submitLabel(.send)
+                    .onSubmit(invia)
+                    .padding(.horizontal, 18).padding(.vertical, 14)
+                    .background(.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                let vuoto = testo.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                Button(action: invia) {
+                    Image(systemName: "arrow.up").font(.title2.bold()).foregroundStyle(.white)
+                        .frame(width: 54, height: 54)
+                        .background(Circle().fill(vuoto ? Color.inchiostro.opacity(0.25) : Color.tappaCorpo))
+                }
+                .buttonStyle(PressioneCalma())
+                .disabled(vuoto)
+                .accessibilityLabel("Invia")
+                .animation(.easeInOut(duration: 0.3), value: vuoto)
+            }
+            Avvertenza(compatta: true)
+        }
+        .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 6)
+    }
+
     private func invia() {
-        chatbot.chiedi(testo)
+        let t = testo.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty else { return }
+        chatbot.chiedi(t)
         testo = ""
     }
 }
 
-private struct Bolla: View {
-    @EnvironmentObject private var chatbot: Chatbot
-    @EnvironmentObject private var mappa: MappaStudi
-    let messaggio: Messaggio
+/// A big question you can tap: the whole row is the button.
+private struct DomandaGrande: View {
+    let icona: String
+    let testo: String
+    var principale = false
+    var azione: () -> Void
+    var body: some View {
+        Button(action: azione) {
+            HStack(spacing: 14) {
+                Image(systemName: icona).font(.title3.weight(.semibold))
+                    .foregroundStyle(principale ? .white : Color.tappaCorpo)
+                    .frame(width: 30)
+                Text(testo).font(.title3.weight(principale ? .bold : .regular)).multilineTextAlignment(.leading)
+                    .foregroundStyle(principale ? .white : Color.inchiostro)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").foregroundStyle(principale ? .white.opacity(0.8) : Color.inchiostro.opacity(0.35))
+            }
+            .padding(.horizontal, 18).padding(.vertical, 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(principale ? AnyShapeStyle(Color.tappaCorpo) : AnyShapeStyle(.white.opacity(0.8)),
+                        in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(PressioneCalma())
+    }
+}
 
+/// While Tappa looks for the answer: a soft «Ci penso…» that breathes, no spinner.
+private struct Pensa: View {
+    @Environment(\.accessibilityReduceMotion) private var riduciMovimento
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: riduciMovimento)) { ctx in
+            let r = riduciMovimento ? 1 : 0.55 + 0.45 * sin(ctx.date.timeIntervalSinceReferenceDate * 2.2)
+            Text("Ci penso…").font(.title3).foregroundStyle(Color.inchiostro.opacity(r))
+        }
+        .padding(16)
+        .background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .accessibilityLabel("Tappa ci sta pensando")
+    }
+}
+
+/// A past exchange in «Domande di prima»: the person's words on the right, Tappa's on the left.
+private struct Bolla: View {
+    let messaggio: Messaggio
     var body: some View {
         if messaggio.daUtente {
             HStack {
@@ -135,9 +231,25 @@ private struct Bolla: View {
         } else {
             HStack(alignment: .top, spacing: 8) {
                 VoltoTappa(umore: .attesa).frame(width: 34, height: 34)
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(messaggio.testo).fixedSize(horizontal: false, vertical: true).foregroundStyle(Color.inchiostro)
-                        .padding(12).background(.white.opacity(0.78), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                ContenutoRisposta(messaggio: messaggio, grande: false)
+                Spacer(minLength: 16)
+            }
+        }
+    }
+}
+
+/// Tappa's answer with everything that comes with it: where the studies are, the map, pharmacies, 112, AIFA,
+/// «domanda per il medico», the sources and the on-device AI note.
+private struct ContenutoRisposta: View {
+    @EnvironmentObject private var chatbot: Chatbot
+    @EnvironmentObject private var mappa: MappaStudi
+    let messaggio: Messaggio
+    var grande: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(messaggio.testo).font(grande ? .title3 : .body).foregroundStyle(Color.inchiostro)
+                .fixedSize(horizontal: false, vertical: true)
                     // Where the open studies are: city, country, distance, code. No link to a study (Tappa never directs
                     // to a specific therapy): the doctor decides, with the code.
                     ForEach(messaggio.siti) { sito in
@@ -196,12 +308,10 @@ private struct Bolla: View {
                     if messaggio.daModello {
                         Text("Riformulato dall'AI del telefono, solo dalla fonte qui sopra.").font(.caption2).foregroundStyle(.secondary)
                     }
-                }
-                .padding(12)
-                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(.secondarySystemBackground)))
-                Spacer(minLength: 16)
-            }
         }
+        .padding(grande ? 18 : 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 
