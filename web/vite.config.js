@@ -34,8 +34,21 @@ function demoSites() {
   };
 }
 
+/** The public build carries the made-up sites too, so Browse Safely and the story work on GitHub Pages. */
+function copyDemoSites() {
+  let outDir;
+  return {
+    name: 'copy-demo-sites',
+    apply: 'build',
+    configResolved(config) { outDir = path.resolve(config.root, config.build.outDir); },
+    closeBundle() { fs.cpSync(path.resolve(here, '../ios/demo'), path.join(outDir, 'demo'), { recursive: true }); },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), demoSites()],
+  // «/» locally; the Pages workflow sets BASE_PATH=/beautiful-hack/.
+  base: process.env.BASE_PATH ?? '/',
+  plugins: [react(), demoSites(), copyDemoSites()],
   // The same open data the iPhone app bundles, served from where the app keeps it.
   publicDir: '../ios/FarmacoSicuro/Content/Data',
   build: {

@@ -1,4 +1,4 @@
-import { fromDictionary, illnessName, loadJSON, normalize } from './content.js';
+import { fromDictionary, illnessName, loadJSON, normalize, registries } from './content.js';
 import { distanceKm, italianCities, regionIn } from './geo.js';
 
 // The assistant, as in the app: the safety guards answer first, then nearby pharmacies, then the public trial
@@ -183,7 +183,7 @@ async function registry(term, field, origin) {
     countTotal: 'true',
     fields: 'NCTId,LocationCountry,LocationCity,LocationStatus,LocationGeoPoint',
   });
-  const response = await fetch(`/api/ctgov/studies?${query}`);
+  const response = await fetch(`${registries.ctgov}/studies?${query}`);
   if (!response.ok) throw new Error(`ClinicalTrials.gov: ${response.status}`);
   const json = await response.json();
   const studies = json.studies ?? [];

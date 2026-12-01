@@ -5,14 +5,14 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AssistantView } from '../app/Assistant.jsx';
-import { BlockedPage, SafariBar, demoPages, verdictFor } from '../app/Browser.jsx';
+import { BlockedPage, SafariBar, pageFor, verdictFor } from '../app/Browser.jsx';
 import { Dock, TabBar } from '../app/Dock.jsx';
 import { ProtectionView } from '../app/Protection.jsx';
 import { useHeight } from '../app/state.js';
 import '../app/theme.css';
 import { TrialsView } from '../app/Trials.jsx';
 import { answer, message } from '../logic/assistant.js';
-import { loadJSON } from '../logic/content.js';
+import { loadJSON, site } from '../logic/content.js';
 import { journeyFacts } from '../logic/journey.js';
 import { searchTrials } from '../logic/trials.js';
 import { HalfShield, Orb } from '../app/ui.jsx';
@@ -77,9 +77,9 @@ function StoryApp({ step, data }) {
 }
 
 const pages = {
-  pharmacy: '/demo/farmacia.html',
-  social: '/demo/annuncio.html',
-  shop: '/demo/shop/index.html',
+  pharmacy: site('/demo/farmacia.html'),
+  social: site('/demo/annuncio.html'),
+  shop: site('/demo/shop/index.html'),
 };
 
 /** The Live Activity for a step: a quiet shield, a spinner while the Ministry's list is checked, the verdict. */
@@ -90,7 +90,7 @@ function activityFor(state) {
   if (state.listed === 'checking') return { status: 'checking' };
   if (state.listed === true) return { status: 'authorised' };
   if (state.listed === false) {
-    const verdict = verdictFor(demoPages[pages[state.screen]]);
+    const verdict = verdictFor(pageFor(pages[state.screen]));
     const isWarning = state.outcome.includes('warned') && !state.outcome.includes('reported');
     return isWarning
       ? { status: 'illegal', expanded: true, title: verdict.title, seller: state.seller, detail: verdict.explanation }
@@ -170,7 +170,7 @@ function Keyboard() {
 /** A site as the person reaches it: the address typed in the bar, the page loading, then the page. */
 function Safari({ screen, blocked, delay = 0 }) {
   const path = pages[screen];
-  const address = screen === 'news' ? 'quotidiano.example' : demoPages[path].address;
+  const address = screen === 'news' ? 'quotidiano.example' : pageFor(path).address;
   const [typed, setTyped] = useState(0);
   const [phase, setPhase] = useState('typing');
   useEffect(() => {

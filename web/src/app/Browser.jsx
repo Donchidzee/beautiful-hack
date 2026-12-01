@@ -1,5 +1,5 @@
 import { ArrowClockwise, CaretLeft, LockSimple, PaperPlaneTilt, Prohibit, Warning, X } from '@phosphor-icons/react';
-import { careAdvice } from '../logic/content.js';
+import { careAdvice, base } from '../logic/content.js';
 
 // The browser as Lorenzo built it on the iPhone: nothing shows while the person browses, until a seller isn't on the
 // Ministry of Health's list. The pages are the made-up sites in ios/demo.
@@ -19,7 +19,11 @@ export const demoPages = {
   '/demo/shop/index.html': { address: 'farmaexpress24.example', seller: 'farmaexpress24.example', kind: 'illegalSale', blocked: true },
 };
 
-export const pageFor = (path) => demoPages[path.endsWith('/') ? `${path}index.html` : path] ?? { address: 'prove.example' };
+/** The demo page for a path, wherever the site is published («/beautiful-hack/demo/…» on GitHub Pages). */
+export const pageFor = (fullPath) => {
+  const path = fullPath.startsWith(base) ? `/${fullPath.slice(base.length)}` : fullPath;
+  return demoPages[path.endsWith('/') ? `${path}index.html` : path] ?? { address: 'prove.example' };
+};
 
 export function verdictFor(page) {
   if (!page.kind) return null;
