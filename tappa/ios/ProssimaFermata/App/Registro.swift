@@ -72,7 +72,7 @@ enum Registro {
         "Geneva": "Ginevra", "Zurich": "Zurigo", "Munich": "Monaco di Baviera", "Lisbon": "Lisbona", "London": "Londra",
     ]
 
-    /// The registry's coordinates are sometimes wrong (on 30 November it put a Milan centre in Umbria). For the regional
+    /// The registry's coordinates are sometimes wrong (it has put a Milan centre in Umbria). For the regional
     /// capitals we know where the city is: if the registry's point is more than 50 km away, the city's own point wins.
     private static let capitali: [String: (Double, Double)] = ["l aquila": (42.3498, 13.3995), "potenza": (40.6404, 15.8056), "catanzaro": (38.9098, 16.5877), "napoli": (40.8518, 14.2681), "bologna": (44.4949, 11.3426), "trieste": (45.6495, 13.7768), "roma": (41.9028, 12.4964), "genova": (44.4056, 8.9463), "milano": (45.4642, 9.19), "ancona": (43.6158, 13.5189), "campobasso": (41.5603, 14.6627), "torino": (45.0703, 7.6869), "bari": (41.1171, 16.8719), "cagliari": (39.2238, 9.1217), "palermo": (38.1157, 13.3615), "firenze": (43.7696, 11.2558), "trento": (46.0748, 11.1217), "perugia": (43.1107, 12.3908), "aosta": (45.7375, 7.3154), "venezia": (45.4408, 12.3155)]
 

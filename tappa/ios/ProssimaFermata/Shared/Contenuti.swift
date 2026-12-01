@@ -51,7 +51,7 @@ struct FarmacieTesti: Codable {
     let aPiediKm, raggioKm: Double
     let quante: Int
     let vicine, vicineAPiedi, lontaneAPiedi, comune, comuneVicine, tempo, chiediLuogo, luogoNonTrovato, posizioneNegata,
-        nessunaVicina, chiusura, privacy, usaPosizione, mappa, capisci, capisciFormato: String
+        nessunaVicina, chiusura, privacy, usaPosizione, capisci, capisciFormato: String
     let fonte: Fonte
 }
 /// «Studi sulla mappa»: the trial map's texts (CTIS and ClinicalTrials.gov), shared with Android and the Node test.

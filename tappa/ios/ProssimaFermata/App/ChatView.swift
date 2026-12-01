@@ -165,19 +165,16 @@ private struct Bolla: View {
                         Link(destination: chiama) { Label("Chiama il 112", systemImage: "phone.fill") }
                             .buttonStyle(.borderedProminent).tint(.red)
                     }
-                    if messaggio.azione == "segnalaAifa", let url = messaggio.fonte.flatMap({ URL(string: $0.url) }) {
-                        Link(destination: url) { Label("Segnala ad AIFA", systemImage: "exclamationmark.shield") }
-                            .buttonStyle(.bordered)
-                    }
                     if messaggio.azione == "domandaMedico" {
                         Label("Domanda da portare al medico", systemImage: "list.clipboard")
                             .font(.footnote.bold()).foregroundStyle(Color.tappaCorpo)
                     }
-                    if let fonte = messaggio.fonte, let url = URL(string: fonte.url), messaggio.azione != "segnalaAifa" {
-                        Link("Fonte: \(fonte.nome)", destination: url).font(.caption)
+                    // Sources are named, never linked: Tappa gives no third-party links to follow.
+                    if let fonte = messaggio.fonte {
+                        Text("Fonte: \(fonte.nome)").font(.caption).foregroundStyle(.secondary)
                     }
                     ForEach(messaggio.altreFonti, id: \.url) { altra in
-                        if let url = URL(string: altra.url) { Link("Fonte: \(altra.nome)", destination: url).font(.caption) }
+                        Text("Fonte: \(altra.nome)").font(.caption).foregroundStyle(.secondary)
                     }
                     if let nota = messaggio.nota {
                         Text(nota).font(.caption2).foregroundStyle(.secondary)
@@ -194,7 +191,7 @@ private struct Bolla: View {
     }
 }
 
-/// One pharmacy: «Farmacia», the address, how far and how long on foot, and the map. Never a name or a ranking.
+/// One pharmacy: «Farmacia», the address, how far and how long on foot. Never a name, a ranking or a link.
 private struct SchedaFarmacia: View {
     let farmacia: FarmaciaTrovata
     let testi: FarmacieTesti
@@ -206,25 +203,18 @@ private struct SchedaFarmacia: View {
     }
 
     var body: some View {
-        if let url = farmacia.mappa {
-            Link(destination: url) {
-                HStack(spacing: 10) {
-                    Image(systemName: "cross.case.fill").font(.title2).foregroundStyle(Color.tappaCorpo)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Farmacia").font(.subheadline.bold())
-                        Text("\(farmacia.indirizzo), \(farmacia.comune)").font(.subheadline)
-                        if let quanto { Text(quanto).font(.caption) }
-                        Text(testi.mappa).font(.caption.bold()).foregroundStyle(Color.tappaCorpo)
-                    }
-                    .multilineTextAlignment(.leading)
-                    Spacer()
-                    Image(systemName: "map").foregroundStyle(.secondary)
-                }
-                .padding(10)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(.systemBackground)))
+        HStack(spacing: 10) {
+            Image(systemName: "cross.case.fill").font(.title2).foregroundStyle(Color.tappaCorpo)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Farmacia").font(.subheadline.bold())
+                Text("\(farmacia.indirizzo), \(farmacia.comune)").font(.subheadline)
+                if let quanto { Text(quanto).font(.caption) }
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityHint(testi.mappa)
+            .multilineTextAlignment(.leading)
+            Spacer()
         }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(.systemBackground)))
+        .accessibilityElement(children: .combine)
     }
 }

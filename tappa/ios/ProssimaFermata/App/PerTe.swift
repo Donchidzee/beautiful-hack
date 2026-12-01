@@ -61,9 +61,7 @@ struct PerTeCard: View {
                     Text(riga).font(.body).fixedSize(horizontal: false, vertical: true)
                 }
                 Text(c.trattamenti.limite).font(.caption).foregroundStyle(.secondary)
-                ForEach(c.trattamenti.fonti, id: \.url) { fonte in
-                    if let url = URL(string: fonte.url) { Link("Fonte: \(fonte.nome)", destination: url).font(.caption) }
-                }
+                ForEach(c.trattamenti.fonti, id: \.url) { fonte in Text("Fonte: \(fonte.nome)").font(.caption).foregroundStyle(.secondary) }
 
                 Divider().padding(.vertical, 2)
                 Text(c.dove.titolo).font(.headline)
@@ -71,9 +69,7 @@ struct PerTeCard: View {
                     ForEach(Array(reparti.righe(malattia: malattia, regione: p.regione, testi: c.dove, regole: c.specialita).enumerated()), id: \.offset) { _, riga in
                         Text(riga).font(.body).fixedSize(horizontal: false, vertical: true)
                     }
-                    if let url = URL(string: c.dove.fonte.url) {
-                        Link("Fonte: \(c.dove.fonte.nome)", destination: url).font(.caption)
-                    }
+                    Text("Fonte: \(c.dove.fonte.nome)").font(.caption).foregroundStyle(.secondary)
                 }
                 Label(c.dove.medico, systemImage: "stethoscope").font(.footnote.bold()).foregroundStyle(Color.tappaCorpo)
             } else {

@@ -136,27 +136,15 @@ private fun Avvertenza(testo: String) {
     }
 }
 
-/**
- * «Fonte: …» in small text; the whole line (at least 48 dp tall) opens the official page in the browser, so the target
- * is not only the few letters of the link.
- */
+/** «Fonte: …» in small text: the official source is named, never linked (no third-party links to follow). */
 @Composable
 fun FonteLink(fonte: Fonte, modifier: Modifier = Modifier) {
-    val ctx = LocalContext.current
-    val etichetta = stringResource(R.string.fonte)
-    val testo = buildAnnotatedString {
-        append("$etichetta ")
-        withStyle(SpanStyle(color = Colori.TealScuro, textDecoration = TextDecoration.Underline)) { append(fonte.nome) }
-    }
-    Box(
-        modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clickable(role = Role.Button) { apriLink(ctx, fonte.url) },
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        Text(testo, style = MaterialTheme.typography.bodySmall, color = Colori.TestoTenue)
-    }
+    Text(
+        "${stringResource(R.string.fonte)} ${fonte.nome}",
+        modifier.fillMaxWidth().padding(vertical = 4.dp),
+        style = MaterialTheme.typography.bodySmall,
+        color = Colori.TestoTenue,
+    )
 }
 
 /** «Fonte: …» as plain text: the name of the official registry, not a link (no links to trials or third parties). */
@@ -198,7 +186,6 @@ fun SitoLink(sito: SitoStudio) {
 /** The dialer with 112 already typed: the person still decides to call. */
 fun chiama112(ctx: Context) = avvia(ctx, Intent(Intent.ACTION_DIAL, Uri.parse("tel:112")))
 
-fun apriLink(ctx: Context, url: String) = avvia(ctx, Intent(Intent.ACTION_VIEW, Uri.parse(url)))
 
 private fun avvia(ctx: Context, intent: Intent) {
     try {

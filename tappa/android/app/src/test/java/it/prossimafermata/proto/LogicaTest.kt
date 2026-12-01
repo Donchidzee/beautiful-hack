@@ -72,8 +72,8 @@ class LogicaTest {
         assertEquals("1 mese", Viaggio.testoMesi(30))
         assertEquals("7 mesi", Viaggio.testoMesi(214))
         assertEquals("13 mesi", Viaggio.testoMesi(393))
-        val oggi = LocalDate.parse("2026-11-30")
-        assertEquals(214, viaggio.giorniDallOkEuropeo(oggi))
+        val oggi = LocalDate.parse("2026-12-01")
+        assertEquals(215, viaggio.giorniDallOkEuropeo(oggi))
         assertEquals(
             "L'Europa l'ha autorizzata 7 mesi fa. In Italia di solito ci vuole poco più di un anno.",
             viaggio.tempo(2, oggi),
@@ -82,7 +82,7 @@ class LogicaTest {
 
     @Test
     fun `the time sentence appears only once Europe has approved`() {
-        val oggi = LocalDate.parse("2026-11-30")
+        val oggi = LocalDate.parse("2026-12-01")
         assertNull(viaggio.tempo(0, oggi))
         assertNull(viaggio.tempo(1, oggi))
         assertTrue(viaggio.tempo(3, oggi)!!.contains("7 mesi"))

@@ -384,3 +384,18 @@ test("trial map suggestions: Italian names from the dictionary and Orphanet, eac
   assert.ok(suggerisci("a").length === 0 && suggerisci("tumore").length === 6);
   assert.match(M.suggerimentiFonte, /Orphanet/);
 });
+
+// No third-party links to follow, anywhere in the apps: sources are named in plain text; only the 112 is dialled.
+test("no external links in the apps (only tel:112)", () => {
+  const fs = require("fs"), path = require("path");
+  const file = (cartella) => fs.readdirSync(cartella, { withFileTypes: true }).flatMap((d) =>
+    d.name === "build" ? [] : d.isDirectory() ? file(path.join(cartella, d.name)) : [path.join(cartella, d.name)]);
+  const sorgenti = [...file(path.join(__dirname, "../../ios/ProssimaFermata")), ...file(path.join(__dirname, "../../android/app/src/main"))]
+    .filter((f) => /\.(swift|kt)$/.test(f));
+  for (const f of sorgenti) {
+    const testo = fs.readFileSync(f, "utf8");
+    assert.doesNotMatch(testo, /apriLink|ACTION_VIEW|openURL|maps\.apple\.com|geo:/, f);
+    for (const m of testo.matchAll(/Link\(destination: (\w+)/g)) assert.match(m[1], /chiama|tel/, `${f}: Link to ${m[1]}`);
+    for (const m of testo.matchAll(/Link\("[^"]*", destination: (\w+)/g)) assert.match(m[1], /chiama|tel/, `${f}: Link to ${m[1]}`);
+  }
+});

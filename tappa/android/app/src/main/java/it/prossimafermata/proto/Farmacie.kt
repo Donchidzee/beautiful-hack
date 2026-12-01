@@ -19,7 +19,6 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import java.net.URLEncoder
 import java.util.Locale
 import kotlin.coroutines.resume
 import kotlin.math.asin
@@ -36,12 +35,7 @@ import kotlin.math.sqrt
  * where to buy a medicine (rules 2 and 5); always the pharmacist and the 112 (rule 8). Same algorithm as
  * shared/test/contenuti.test.js and Farmacie.swift.
  */
-data class FarmaciaTrovata(val indirizzo: String, val comune: String, val lat: Double, val lon: Double, val km: Double?) {
-    /** The phone's map app on the point, or on the address when the register has no reliable point. */
-    val mappa: String
-        get() = if (lat != 0.0) "geo:$lat,$lon?q=$lat,$lon(Farmacia)"
-        else "geo:0,0?q=" + URLEncoder.encode("Farmacia, $indirizzo, $comune", "UTF-8").replace("+", "%20")
-}
+data class FarmaciaTrovata(val indirizzo: String, val comune: String, val lat: Double, val lon: Double, val km: Double?)
 
 /** What the person asked: the town, a place that is not a town, on foot. */
 data class RichiestaFarmacia(val comune: String? = null, val luogoScritto: String? = null, val aPiedi: Boolean = false)

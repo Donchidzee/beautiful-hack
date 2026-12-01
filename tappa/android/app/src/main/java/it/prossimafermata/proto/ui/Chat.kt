@@ -198,15 +198,8 @@ private fun BollaTappa(
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.chiama_112), style = MaterialTheme.typography.labelLarge)
                     }
-                    Azione.SEGNALA_AIFA -> r.fonte?.let { fonte ->
-                        OutlinedButton(
-                            onClick = { apriLink(ctx, fonte.url) },
-                            border = BorderStroke(1.5.dp, Colori.TealScuro),
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                        ) {
-                            Text(stringResource(R.string.segnala_aifa), style = MaterialTheme.typography.labelLarge, color = Colori.TealScuro)
-                        }
-                    }
+                    // No link to AIFA's site: the answer names AIFA and the source is plain text.
+                    Azione.SEGNALA_AIFA -> Unit
                     Azione.DOMANDA_MEDICO -> if (domanda != null) NotaMedico(domanda)
                     Azione.USA_POSIZIONE -> Unit
                     null -> Unit
@@ -316,13 +309,11 @@ private fun CampoDomanda(testo: String, onCambia: (String) -> Unit, onInvia: () 
     }
 }
 
-/** One pharmacy: «Farmacia», the address, how far and how long on foot; it opens the map. Never a name or a rank. */
+/** One pharmacy: «Farmacia», the address, how far and how long on foot. Never a name, a rank or a link. */
 @Composable
 private fun SchedaFarmacia(f: FarmaciaTrovata, t: DatiFarmacie) {
-    val ctx = LocalContext.current
     val quanto = f.km?.let { km -> listOf(Farmacie.distanza(km), Farmacie.tempo(km, t).trim(',', ' ')).filter { it.isNotEmpty() }.joinToString(" · ") }
     Surface(
-        onClick = { apriLink(ctx, f.mappa) },
         shape = RoundedCornerShape(14.dp),
         color = Color.White,
         border = BorderStroke(1.dp, Colori.Bordo),
@@ -335,7 +326,6 @@ private fun SchedaFarmacia(f: FarmaciaTrovata, t: DatiFarmacie) {
                 Text("Farmacia", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                 Text("${f.indirizzo}, ${f.comune}", style = MaterialTheme.typography.bodyMedium)
                 quanto?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                Text(t.mappa, style = MaterialTheme.typography.bodySmall, color = Colori.TealScuro, fontWeight = FontWeight.SemiBold)
             }
         }
     }

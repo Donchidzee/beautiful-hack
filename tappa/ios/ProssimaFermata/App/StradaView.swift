@@ -150,9 +150,7 @@ private struct Dettagli: View {
                 }
             }
             Text(c.riferimento.dettaglio).font(.footnote)
-            if let fonte = URL(string: c.riferimento.fonte.url) {
-                Link("Fonte: \(c.riferimento.fonte.nome)", destination: fonte).font(.footnote)
-            }
+            Text("Fonte: \(c.riferimento.fonte.nome)").font(.footnote).foregroundStyle(.secondary)
         }
         .padding(.top, 8)
     }

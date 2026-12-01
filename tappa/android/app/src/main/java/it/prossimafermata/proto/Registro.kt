@@ -149,7 +149,7 @@ object Registro {
     }
 
     /** Great-circle distance in km, rounded. */
-    /** The registry's coordinates are sometimes wrong (on 30 November it put a Milan centre in Umbria). For the regional
+    /** The registry's coordinates are sometimes wrong (it has put a Milan centre in Umbria). For the regional
      *  capitals we know where the city is: if the registry's point is more than 50 km away, the city's own point wins. */
     private val capitali: Map<String, Pair<Double, Double>> = mapOf("l aquila" to Pair(42.3498, 13.3995), "potenza" to Pair(40.6404, 15.8056), "catanzaro" to Pair(38.9098, 16.5877), "napoli" to Pair(40.8518, 14.2681), "bologna" to Pair(44.4949, 11.3426), "trieste" to Pair(45.6495, 13.7768), "roma" to Pair(41.9028, 12.4964), "genova" to Pair(44.4056, 8.9463), "milano" to Pair(45.4642, 9.19), "ancona" to Pair(43.6158, 13.5189), "campobasso" to Pair(41.5603, 14.6627), "torino" to Pair(45.0703, 7.6869), "bari" to Pair(41.1171, 16.8719), "cagliari" to Pair(39.2238, 9.1217), "palermo" to Pair(38.1157, 13.3615), "firenze" to Pair(43.7696, 11.2558), "trento" to Pair(46.0748, 11.1217), "perugia" to Pair(43.1107, 12.3908), "aosta" to Pair(45.7375, 7.3154), "venezia" to Pair(45.4408, 12.3155))
 

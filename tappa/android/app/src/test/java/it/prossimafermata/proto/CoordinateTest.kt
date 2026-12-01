@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The registry put a Milan centre in Umbria (30 November 2026): regional capitals use the city's own point. */
+/** The registry has put a Milan centre in Umbria: regional capitals use the city's own point. */
 class CoordinateTest {
     @Test fun wrongPointForMilanIsCorrected() {
         val punto = Registro.coordinate("Milano", 42.78235, 12.59836)!!

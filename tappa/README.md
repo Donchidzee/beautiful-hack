@@ -41,7 +41,7 @@ prima»: the code from 30 November is shown or reused **only if the organisers c
   Bologna», «quali farmacie raggiungo a piedi?»), understood by rules and, when present, by the on-device model
   (Foundation Models on iPhone, Gemini Nano on Android). The Ministry of Health's register of pharmacies
   (`shared/farmacie.json`, built by `shared/strumenti/farmacie.mjs`) is searched on the phone by the town in the
-  question or, after «Usa la mia posizione», by distance, with minutes on foot and a map link. The position never
+  question or, after «Usa la mia posizione», by distance, with minutes on foot. The position never
   leaves the phone. No names (companies, chains, owners), no ranking, no «where to buy»: «Farmacia» and the address,
   sorted by distance, then «chiedi al farmacista» and the 112. Points shared by 3+ pharmacies in the register are
   placeholders (246 in Rome) and are dropped, so a distance is never wrong; those pharmacies are still found by town.
@@ -52,6 +52,11 @@ prima»: the code from 30 November is shown or reused **only if the organisers c
   sponsors and titles are never requested. Known limit: the on-device model is weak on rare medical terms; a stronger
   model for this one step is the next decision.
 - **The example uses test data:** active ingredient «esempiomab», dates invented, labelled «Esempio con dati di prova».
+
+## No external links
+Tappa gives no third-party links to follow: sources (AIFA, EMA, Ministero della Salute, Orphanet, the registries) are
+named in plain text, studies are identified by their code for the doctor, pharmacies by their address. The only link
+is «Chiama il 112». A shared test fails if a link comes back.
 
 ## Shared content, one source of truth
 [`shared/contenuti.json`](shared/contenuti.json): the stops, the mascot's lines, the guards (regular expressions on

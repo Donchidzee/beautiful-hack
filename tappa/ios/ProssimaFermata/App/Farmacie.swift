@@ -15,14 +15,6 @@ struct FarmaciaTrovata: Identifiable, Hashable {
     let lat: Double
     let lon: Double
     let km: Double?
-
-    var mappa: URL? {
-        var c = URLComponents(string: "https://maps.apple.com/")
-        c?.queryItems = lat != 0
-            ? [URLQueryItem(name: "ll", value: "\(lat),\(lon)"), URLQueryItem(name: "q", value: "Farmacia")]
-            : [URLQueryItem(name: "q", value: "Farmacia, \(indirizzo), \(comune)")]
-        return c?.url
-    }
 }
 
 /// What the person asked, understood from their words (rules first, then the on-device model if it is there).

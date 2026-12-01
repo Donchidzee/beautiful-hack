@@ -128,7 +128,6 @@ data class Contenuti(
     val chiusura: String,
     val privacy: String,
     val usaPosizione: String,
-    val mappa: String,
     val capisci: String,
     val capisciFormato: String,
     val fonte: Fonte,

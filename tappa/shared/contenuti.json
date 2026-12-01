@@ -244,10 +244,9 @@
     "luogoNonTrovato": "Non trovo «{luogo}» tra i comuni italiani. Tocca «Usa la mia posizione», oppure scrivimi il nome del comune.",
     "posizioneNegata": "Non riesco a sapere dove sei. Scrivimi il comune, per esempio «farmacie a Bologna».",
     "nessunaVicina": "Non trovo farmacie vicino a te nell'elenco. Scrivimi il nome del comune.",
-    "chiusura": "Non conosco orari e turni: guardali sulla mappa prima di andare. Per un dubbio su un farmaco chiedi al farmacista. In emergenza chiama il 112.",
+    "chiusura": "Non conosco orari e turni: controllali prima di andare. Per un dubbio su un farmaco chiedi al farmacista. In emergenza chiama il 112.",
     "privacy": "La tua posizione resta sul telefono. Alcune farmacie non hanno la posizione nell'elenco: le trovi scrivendo il comune.",
     "usaPosizione": "Usa la mia posizione",
-    "mappa": "Apri la mappa",
     "capisci": "Leggi la domanda. Di' solo se la persona cerca una farmacia o un farmacista, il comune o la città che scrive, e se vuole andarci a piedi. Non dare consigli sui farmaci e non fare diagnosi.",
     "capisciFormato": "Rispondi solo con un oggetto JSON con questi campi: \"farmacia\" (true se la persona cerca una farmacia o un farmacista, altrimenti false), \"luogo\" (il comune o la città che la persona scrive, altrimenti vuoto), \"aPiedi\" (true se vuole andarci a piedi, altrimenti false).",
     "fonte": {
