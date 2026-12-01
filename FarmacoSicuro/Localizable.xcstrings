@@ -4,9 +4,6 @@
     "" : {
 
     },
-    "%@" : {
-
-    },
     "%@: %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -34,6 +31,9 @@
 
     },
     "Articles" : {
+
+    },
+    "Block Illegal Sites" : {
 
     },
     "Clear" : {
@@ -145,6 +145,9 @@
     "Reported to AIFA" : {
 
     },
+    "Safari won't open a site that sells medicine illegally. Uses Screen Time." : {
+
+    },
     "SCHEDA DI SEGNALAZIONE PER CASI SOSPETTI\nDI PRODOTTI CONTRAFFATTI E/O ILLEGALI" : {
 
     },
@@ -209,6 +212,9 @@
 
     },
     "Yesterday" : {
+
+    },
+    "You get an alert, and the site stays open." : {
 
     },
     "Your Details" : {

@@ -96,6 +96,11 @@ struct RulesEngineTests {
         #expect(rules.check("Come funziona il paracetamolo: la guida", context: context).kind == .nothingFound)
     }
 
+    @Test func modelSeeingNoOfferWinsOverSaleWords() {
+        let context = ScreenContext(isMedicineOffer: false, seller: "erboristeria.example")
+        #expect(rules.check("erboristeria.example Ibuprofene? No: integratore di magnesio, 9 €. Aggiungi al carrello", context: context).kind == .nothingFound)
+    }
+
     @Test func bundledListsAreLoaded() {
         let lists = OfficialLists.bundled
         #expect(lists.ingredients["semaglutide"] == .prescription)

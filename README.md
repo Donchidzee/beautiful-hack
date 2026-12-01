@@ -68,6 +68,7 @@ python3 scripts/build_official_lists.py   # rebuild the official lists, --minist
 | `Rules/` | The rules engine and the official lists |
 | `Shared/` | The protection's state, shared by the app and the screen reader |
 | `RulesTests/` | The rules engine's tests |
+| `demo/` | Made-up sites to test the protection on an iPhone: serve the folder and open it in Safari |
 | `scripts/` | The official lists' build and the Swift 6 check |
 
 <br>

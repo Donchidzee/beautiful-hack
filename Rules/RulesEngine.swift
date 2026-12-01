@@ -25,15 +25,14 @@ nonisolated struct RulesEngine: Sendable {
             .unknown
         }
         let isSale = screen.offersSale || signs.contains(.noPrescription) || signs.contains(.chatOrder)
-        // Without the model, a known medicine for sale, or a warning sign beside medical words, is an offer.
-        let isOffer = context?.isMedicineOffer == true
-            || (isSale && !medicines.isEmpty)
-            || (!signs.isEmpty && screen.hasMedicineContext)
+        // The model decides whether the screen offers medicines. Without it, a known medicine for sale,
+        // or a warning sign beside medical words, is an offer.
+        let isOffer = context?.isMedicineOffer ?? ((isSale && !medicines.isEmpty) || (!signs.isEmpty && screen.hasMedicineContext))
         let kind: Verdict.Kind = if seller == .impersonation {
             .impersonation
         } else if seller == .lookalike, isOffer || !medicines.isEmpty {
             .lookalike
-        } else if isSale || isOffer, medicines.contains(where: { $0.supply == .prescription }) {
+        } else if isOffer, medicines.contains(where: { $0.supply == .prescription }) {
             .illegalSale
         } else if seller == .authorised {
             .authorisedSeller
