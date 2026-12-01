@@ -1,0 +1,17 @@
+{
+  "totalCount": 3,
+  "studies": [
+    {"protocolSection": {"identificationModule": {"nctId": "NCT00000001"},
+      "contactsLocationsModule": {"locations": [
+        {"status": "RECRUITING", "city": "Boston", "country": "United States", "geoPoint": {"lat": 42.3601, "lon": -71.0589}},
+        {"status": "RECRUITING", "city": "Milan", "country": "Italy", "geoPoint": {"lat": 45.4642, "lon": 9.19}},
+        {"status": "RECRUITING", "city": "Naples", "country": "Italy", "geoPoint": {"lat": 40.8518, "lon": 14.2681}}]}}},
+    {"protocolSection": {"identificationModule": {"nctId": "NCT00000002"},
+      "contactsLocationsModule": {"locations": [
+        {"status": "COMPLETED", "city": "Bari", "country": "Italy", "geoPoint": {"lat": 41.1171, "lon": 16.8719}},
+        {"status": "NOT_YET_RECRUITING", "city": "Rome", "country": "Italy", "geoPoint": {"lat": 41.9028, "lon": 12.4964}}]}}},
+    {"protocolSection": {"identificationModule": {"nctId": "NCT00000003"},
+      "contactsLocationsModule": {"locations": [
+        {"status": "RECRUITING", "city": "Paris", "country": "France"}]}}}
+  ]
+}

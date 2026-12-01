@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tappa, the mascot (prototipo/README.md): the same 100 × 100 drawing as ui/Mascotte.kt, neutral mood.
+     Used as the Live Update's progress tracker icon and in the launcher icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <!-- wheels -->
+    <path
+        android:fillColor="#374151"
+        android:pathData="M25,86a7,7 0 1,0 14,0a7,7 0 1,0 -14,0z M61,86a7,7 0 1,0 14,0a7,7 0 1,0 -14,0z" />
+    <!-- pantograph -->
+    <path
+        android:fillColor="#374151"
+        android:pathData="M38,4H62A2,2 0 0,1 62,8H38A2,2 0 0,1 38,4z M43,18H57V23H43z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#374151"
+        android:strokeWidth="2.6"
+        android:strokeLineJoin="round"
+        android:pathData="M50,20L42,13L50,6L58,13z" />
+    <!-- body, with a lighter top -->
+    <path
+        android:fillColor="#0E7C66"
+        android:pathData="M32,22H68A18,18 0 0,1 86,40V68A18,18 0 0,1 68,86H32A18,18 0 0,1 14,68V40A18,18 0 0,1 32,22z" />
+    <path
+        android:fillColor="#14A085"
+        android:pathData="M32,22H68A18,18 0 0,1 86,40V47H14V40A18,18 0 0,1 32,22z" />
+    <!-- windows (the eyes) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M28,32H39A7,7 0 0,1 46,39V50A7,7 0 0,1 39,57H28A7,7 0 0,1 21,50V39A7,7 0 0,1 28,32z M61,32H72A7,7 0 0,1 79,39V50A7,7 0 0,1 72,57H61A7,7 0 0,1 54,50V39A7,7 0 0,1 61,32z" />
+    <path
+        android:fillColor="#1F2937"
+        android:pathData="M29,46a5.5,5.5 0 1,0 11,0a5.5,5.5 0 1,0 -11,0z M60,46a5.5,5.5 0 1,0 11,0a5.5,5.5 0 1,0 -11,0z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34.7,44a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0z M65.7,44a1.8,1.8 0 1,0 3.6,0a1.8,1.8 0 1,0 -3.6,0z" />
+    <!-- cheeks and smile -->
+    <path
+        android:fillColor="#F7A1A1"
+        android:pathData="M19,66a5,3.5 0 1,0 10,0a5,3.5 0 1,0 -10,0z M71,66a5,3.5 0 1,0 10,0a5,3.5 0 1,0 -10,0z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#1F2937"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M42,65Q50,73 58,65" />
+</vector>

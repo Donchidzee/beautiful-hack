@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Labels only: everything Tappa says comes from prototipo/shared/contenuti.json. -->
+<resources>
+    <string name="app_name">Prossima Fermata</string>
+
+    <string name="tab_cura">La tua cura</string>
+    <string name="tab_chat">Chiedi a Tappa</string>
+
+    <string name="titolo_cura">La tua cura</string>
+    <string name="passo_di">Passo %1$d di %2$d: %3$s</string>
+    <string name="avvisami">Avvisami quando cambia</string>
+    <string name="notifiche_negate">Per avere gli avvisi, consenti le notifiche di Prossima Fermata nelle impostazioni del telefono.</string>
+    <string name="domande_medico">Domande da portare al medico</string>
+    <string name="chiudi">Chiudi</string>
+    <string name="ora_qui">Ora è qui</string>
+    <string name="fonte">Fonte:</string>
+    <string name="demo">Demo</string>
+    <string name="demo_passo_successivo">Passo successivo</string>
+    <string name="demo_ricomincia">Ricomincia</string>
+    <string name="stato_passata">passata</string>
+    <string name="stato_attuale">ora è qui</string>
+    <string name="stato_futura">da fare</string>
+
+    <string name="menu">Altre opzioni</string>
+    <string name="rifai_onboarding">Rifai le domande iniziali</string>
+    <string name="cura_per">C\'è una cura per %1$s?</string>
+    <string name="cura_per_regione">C\'è una cura per %1$s? Vivo in %2$s</string>
+    <string name="cerca_studi">Cerca studi su %1$s</string>
+
+    <string name="titolo_chat">Chiedi a Tappa</string>
+    <string name="badge_fonti">Risposte dalle fonti ufficiali</string>
+    <string name="badge_fonti_ai">Risposte dalle fonti ufficiali, con l\'AI del telefono</string>
+    <string name="riformulato">Riformulato dall\'AI del telefono, solo dalla fonte qui sopra.</string>
+    <string name="sito_zona">nella tua zona</string>
+    <string name="sito_km">circa %1$d km</string>
+    <string name="scrivi">Scrivi una domanda</string>
+    <string name="invia">Invia</string>
+    <string name="chiama_112">Chiama il 112</string>
+    <string name="segnala_aifa">Segnala ad AIFA</string>
+    <string name="domanda_medico">Domanda da portare al medico</string>
+
+    <string name="canale_nome">Strada di una cura</string>
+    <string name="canale_descrizione">Ti avvisa quando la cura dell\'esempio passa al passo successivo.</string>
+    <string name="notifica_testo">%1$s · autorizzata in Europa %2$s fa · dati di prova</string>
+    <string name="notifica_testo_breve">%1$s · dati di prova</string>
+    <string name="notifica_medico">Chiedi al tuo medico</string>
+</resources>

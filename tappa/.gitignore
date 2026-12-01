@@ -1,0 +1,12 @@
+# Tappa: build output, never committed
+.DS_Store
+xcuserdata/
+DerivedData/
+ios/*.xcodeproj/
+ios/build/
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+node_modules/

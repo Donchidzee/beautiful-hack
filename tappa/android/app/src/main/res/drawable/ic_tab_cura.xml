@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tab «La tua cura»: four stations on a line, a small car on the third. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M3,14H21V16H3z M1.5,15a2.5,2.5 0 1,0 5,0a2.5,2.5 0 1,0 -5,0z M6.83,15a2.5,2.5 0 1,0 5,0a2.5,2.5 0 1,0 -5,0z M12.17,15a2.5,2.5 0 1,0 5,0a2.5,2.5 0 1,0 -5,0z M17.5,15a2.5,2.5 0 1,0 5,0a2.5,2.5 0 1,0 -5,0z M13.27,4.5H16.07A1.6,1.6 0 0,1 17.67,6.1V9.4A1.6,1.6 0 0,1 16.07,11H13.27A1.6,1.6 0 0,1 11.67,9.4V6.1A1.6,1.6 0 0,1 13.27,4.5z" />
+</vector>
