@@ -7,14 +7,18 @@ struct StradaView: View {
     @State private var mostraIntanto = false
     private let c = Contenuti.shared
 
+    private var reale: Viaggio? { Viaggi.recente(profili.profilo) }
+
     var body: some View {
         let passo = c.passo(live.passo)
+        let vero = reale
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     PerTeCard()
-                    Text("Come si segue una cura nuova").font(.title2.bold()).padding(.top, 4)
-                    Text("\(c.esempio.principioAttivo) · \(c.esempio.etichetta)")
+                    Text(vero == nil ? "Come si segue una cura nuova" : "La cura più nuova per \(profili.profilo.malattia ?? "te")")
+                        .font(.title2.bold()).padding(.top, 4)
+                    Text(vero.map { "Approvata in Europa a \(Viaggio.data($0.date.europa)) · dati veri EMA e AIFA" } ?? "\(c.esempio.principioAttivo) · \(c.esempio.etichetta)")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
 
@@ -30,7 +34,7 @@ struct StradaView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(.systemBackground)))
                         if live.passo >= 2 {
-                            Text(c.fraseTempo())
+                            Text(vero.map(Viaggi.fraseTempo) ?? c.fraseTempo())
                                 .font(.body)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -92,6 +96,9 @@ struct StradaView: View {
                 }
             }
             .sheet(isPresented: $mostraIntanto) { IntantoView() }
+            .task(id: profili.profilo.malattia) {
+                if let v = reale { await live.seguiReale(passo: Viaggi.passo(v), giorni: Viaggi.giorni(v)) }
+            }
         }
     }
 }

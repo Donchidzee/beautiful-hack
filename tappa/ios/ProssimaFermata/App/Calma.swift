@@ -76,6 +76,8 @@ struct RespiraView: View {
                                 .foregroundStyle(.white)
                                 .contentTransition(.opacity)
                                 .animation(.easeInOut(duration: 0.8), value: Respiro.staInspirando(t))
+                                // A soft tap at each turn of the breath, so you can follow it with closed eyes.
+                                .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.5), trigger: Respiro.staInspirando(t))
                         }
                     }
                     .accessibilityElement()
@@ -89,6 +91,7 @@ struct RespiraView: View {
                     Link(destination: URL(string: "tel:+390223272327")!) {
                         Label("Telefono Amico · 02 2327 2327", systemImage: "phone.fill").font(.body.weight(.semibold))
                     }
+                    .tint(Color.tappaCorpoChiaro)
                     Text("Ti ascolta una persona, tutti i giorni dalle 9 a mezzanotte.").font(.footnote).foregroundStyle(.secondary)
                     Link(destination: URL(string: "tel:112")!) {
                         Label("In emergenza chiama il 112", systemImage: "staroflife.fill").font(.body.weight(.semibold))

@@ -51,6 +51,21 @@ prima»: the code from 30 November is shown or reused **only if the organisers c
   question, then «se uno studio fa per te lo decide il tuo medico». Only the illness's English name leaves the phone;
   sponsors and titles are never requested. Known limit: the on-device model is weak on rare medical terms; a stronger
   model for this one step is the next decision.
+- **«Il viaggio» (added on 1 December): the real journey of new treatments, from EMA and AIFA open data**
+  (`shared/viaggi.json`, built by `shared/strumenti/viaggi.mjs` from EMA's medicines report and AIFA's «confezioni»):
+  1,166 new treatments authorised in Europe (no generics, no biosimilars), with the real dates of the CHMP opinion and
+  the European authorisation, the special pathways (orphan, conditional, PRIME, accelerated, advanced therapy) and
+  whether they have Italian packs (85 don't yet). For the person's illness Tappa shows the newest one on a road whose
+  length follows the real months, then «Mentre aspetti»: the open studies (the map), AIFA's legal early-access routes
+  when it is not yet in Italy (Law 648/96, the AIFA Fund, compassionate use; source named, no link) and «Manda al tuo
+  medico» with the EMA code. No medicine or company name. «La tua cura» and the Live Activity follow the same real
+  treatment when there is one («Una cura nuova» on the lock screen, never the illness); otherwise the example.
+- **«Il lato pratico»:** what to bring to the visit, a reminder 30 days before a therapeutic plan or an exemption
+  expires (a local notification), and the questions to ask the doctor, the ASL or the centre when treated far from
+  home (prescription, travel and accommodation, places to stay, check-ups near home). Questions, never promises.
+- **«Respira con Tappa» and the calm background:** a Metal shader (`App/Calma.metal`), a slow teal and lavender
+  aurora with a light that follows a 4-second in, 6-second out breath, a soft haptic at each turn; with «Riduci
+  movimento» a still gradient. At the bottom: Telefono Amico (02 2327 2327, every day 9–24) and 112.
 - **The example uses test data:** active ingredient «esempiomab», dates invented, labelled «Esempio con dati di prova».
 
 ## Shared content, one source of truth

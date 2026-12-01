@@ -10,6 +10,19 @@ final class ControlloLive: ObservableObject {
     @Published var messaggio: String?
     private let contenuti: Contenuti
     private var activity: Activity<TappaAttributes>?
+    /// Days since the European approval of the real treatment being followed (nil = the example).
+    private var giorniReali: Int?
+    @Published private(set) var reale = false
+
+    /// Follow the real treatment found for the person's illness (EMA + AIFA open data).
+    func seguiReale(passo nuovo: Int, giorni: Int) async {
+        let cambiato = !reale || passo != nuovo || giorniReali != giorni
+        reale = true
+        giorniReali = giorni
+        passo = nuovo
+        if cambiato { await aggiornaAttivita(conAvviso: false) }
+    }
+    private var giorniOra: Int { giorniReali ?? contenuti.giorniDallOkEuropeo() }
 
     init(contenuti: Contenuti = .shared) {
         self.contenuti = contenuti
@@ -29,8 +42,10 @@ final class ControlloLive: ObservableObject {
             return
         }
         for vecchia in Activity<TappaAttributes>.activities { await vecchia.end(nil, dismissalPolicy: .immediate) }
-        let attributi = TappaAttributes(principioAttivo: contenuti.esempio.principioAttivo, etichetta: "Esempio simulato")
-        let stato = TappaAttributes.ContentState(passo: passo, giorni: contenuti.giorniDallOkEuropeo())
+        // On the lock screen never the illness or a medicine: «Una cura nuova» is enough for the person who knows.
+        let attributi = reale ? TappaAttributes(principioAttivo: "Una cura nuova", etichetta: "Dati EMA e AIFA")
+                              : TappaAttributes(principioAttivo: contenuti.esempio.principioAttivo, etichetta: "Esempio simulato")
+        let stato = TappaAttributes.ContentState(passo: passo, giorni: giorniOra)
         do {
             activity = try Activity.request(attributes: attributi, content: .init(state: stato, staleDate: nil), pushType: nil)
             attiva = true
@@ -76,7 +91,7 @@ final class ControlloLive: ObservableObject {
 
     private func aggiornaAttivita(conAvviso: Bool) async {
         guard let activity else { return }
-        let stato = TappaAttributes.ContentState(passo: passo, giorni: contenuti.giorniDallOkEuropeo())
+        let stato = TappaAttributes.ContentState(passo: passo, giorni: giorniOra)
         let contenuto = ActivityContent(state: stato, staleDate: nil)
         if conAvviso {
             let titolo = contenuti.passo(passo).titolo
