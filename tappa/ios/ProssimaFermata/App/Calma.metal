@@ -161,31 +161,62 @@ static float apertura(float t) {
     return half4(half3(out.rgb * out.a), half(out.a));
 }
 
-// ─────────────────────────────── 5. Aureola: a circle of light around the eyes, like a face, with thin warm rays
-// that turn very slowly and send soft pulses outward, as if warmth spreads from it.
+// ─────────────────────────────── 5. Aureola: a comet of light that slowly circles the face
+// No solid shapes: a soft glow for the face, a comet (white-gold head, a tail that fades through turquoise into light
+// blue) turning once every ~16 s, and small sparkles it sheds as it goes, drifting outward, twinkling, fading.
+// Light is accumulated, then turned into one soft colour and alpha (premultiplied).
 [[ stitchable ]] half4 aureola(float2 position, half4 color, float2 size, float time, float respiro, float movimento) {
     float2 p = (position - size * 0.5) / (min(size.x, size.y) * 0.5);
     float r = length(p);
     float a = atan2(p.y, p.x);
-    float t = time * movimento;
-    float raggio = 0.66 + 0.03 * respiro;
-    // the face: a turquoise ring of light and a soft white inside
-    float anello = exp(-pow((r - raggio) / 0.028, 2.0));
-    float dentro = (1.0 - smoothstep(raggio - 0.10, raggio, r)) * (0.35 + 0.15 * respiro);
-    // the rays: 18 thin strokes, turning slowly, each pulsing outward at its own pace, rounded at both ends
-    float n = 18.0;
-    float settore = a / (2.0 * M_PI_F) * n + t * 0.02;
-    float i = floor(settore);
-    float fase = fract(t * 0.10 + hash21(float2(i, 3.0)));
-    float inizio = raggio + 0.08 + 0.12 * fase, lungo = 0.13 + 0.04 * respiro;
-    float centro = inizio + lungo * 0.5;
-    float angolo = (fract(settore) - 0.5) * (2.0 * M_PI_F / n) * r;           // sideways distance from the ray's axis
-    float raggiD = length(float2(angolo, max(abs(r - centro) - lungo * 0.5, 0.0))) - 0.018;
-    float raggi = (1.0 - smoothstep(0.0, 0.012, raggiD)) * (1.0 - fase) * (0.6 + 0.4 * respiro);
-    float4 out = float4(0.0);
-    out = over(out, float3(1.0), dentro);
-    out = over(out, float3(0.16, 0.70, 0.68), anello * (0.75 + 0.2 * respiro));
-    out = over(out, float3(1.0, 0.78, 0.36), raggi * 0.9);
-    out.a *= 1.0 - smoothstep(0.96, 1.0, r);
-    return half4(half3(out.rgb * out.a), half(out.a));
+    float t = time * movimento + 2.0;
+    const float due_pi = 6.2831853;
+    float omega = due_pi / 16.0;
+    float theta = omega * t;
+    float R = 0.62 + 0.02 * respiro;
+    float3 bianco = float3(1.0), oro = float3(1.0, 0.80, 0.42), turchese = float3(0.22, 0.80, 0.78), azzurro = float3(0.42, 0.70, 0.98);
+    float3 luce = float3(0.0);
+    float peso = 0.0;
+
+    // the face: a soft inner glow, no outline
+    float viso = (1.0 - smoothstep(R - 0.30, R + 0.02, r)) * (0.22 + 0.10 * respiro);
+    luce += mix(bianco, turchese, 0.15) * viso; peso += viso;
+
+    // the comet's tail: behind the head along the circle, fading and widening
+    float delta = fmod(theta - a + due_pi * 8.0, due_pi);
+    if (delta < 3.6) {
+        float largo = 0.016 + 0.035 * min(delta, 2.0);
+        float coda = exp(-delta * 1.5) * exp(-pow((r - R) / largo, 2.0)) * (0.85 + 0.15 * respiro);
+        float3 c = mix(mix(bianco, oro, smoothstep(0.0, 0.35, delta)), mix(turchese, azzurro, smoothstep(1.0, 2.6, delta)), smoothstep(0.3, 1.3, delta));
+        luce += c * coda; peso += coda;
+    }
+    // the head: a bright point with a turquoise halo
+    float2 testa = R * float2(cos(theta), sin(theta));
+    float d2 = dot(p - testa, p - testa);
+    float nucleo = exp(-d2 / 0.0018) * (1.1 + 0.3 * respiro);
+    float alone = exp(-d2 / 0.020) * 0.45;
+    luce += mix(bianco, oro, 0.25) * nucleo + turchese * alone; peso += nucleo + alone;
+
+    // the sparkles it sheds: born just behind the head, drifting outward and back, twinkling, fading
+    for (int k = 0; k < 30; k++) {
+        float fk = float(k);
+        float h = hash21(float2(fk, 11.0));
+        float vita = 2.4 + 1.8 * h;
+        float l = fract(t / vita + h);
+        float nascita = t - l * vita;
+        float ang = omega * nascita - 0.12 - 0.30 * h - l * (0.20 + 0.15 * h);
+        float dist = R + 0.01 + l * (0.14 + 0.16 * h) * (h > 0.85 ? -0.6 : 1.0);
+        float2 d = p - dist * float2(cos(ang), sin(ang));
+        float sz = 0.016 * (1.0 - 0.5 * l) * (0.7 + 0.6 * h);
+        float nuc = exp(-dot(d, d) / (sz * sz));
+        float croce = 0.5 * (exp(-abs(d.x) / (sz * 0.30)) * exp(-abs(d.y) / (sz * 3.2)) + exp(-abs(d.y) / (sz * 0.30)) * exp(-abs(d.x) / (sz * 3.2)));
+        float brilla = 0.7 + 0.3 * sin(t * 2.6 + fk * 1.7);
+        float I = (nuc + croce * 0.55) * pow(1.0 - l, 1.7) * brilla;
+        float3 c = h < 0.34 ? oro : (h < 0.67 ? turchese : bianco);
+        luce += c * I; peso += I;
+    }
+
+    float A = clamp(peso, 0.0, 1.0) * (1.0 - smoothstep(0.94, 1.0, r));
+    float3 rgb = luce / max(peso, 1e-4);
+    return half4(half3(rgb * A), half(A));
 }
