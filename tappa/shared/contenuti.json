@@ -406,6 +406,33 @@
       "United Kingdom"
     ]
   },
+  "widget": {
+    "nome": "Tappa: dove si studia",
+    "descrizione": "Dove si studia una cura per la tua malattia: nel mondo, in Europa, in Italia, vicino a te.",
+    "vuoto": "Apri Tappa e scrivi la tua malattia.",
+    "aggiornato": "Aggiornato il {data}",
+    "apri": "Metti Tappa sulla schermata Home",
+    "guidaTitolo": "Tappa sulla schermata Home",
+    "guidaIntro": "Con il widget vedi a colpo d'occhio dove si studia una cura per la tua malattia, senza aprire l'app. Si aggiorna ogni volta che apri Tappa.",
+    "anteprima": "Ecco come appare:",
+    "iphoneTitolo": "Su iPhone",
+    "iphone": [
+      "Tieni il dito su uno spazio vuoto della schermata Home, finché le icone si muovono.",
+      "Tocca «Modifica» in alto a sinistra, poi «Aggiungi widget».",
+      "Cerca «Prossima Fermata» e tocca il nome.",
+      "Scegli la misura che preferisci e tocca «Aggiungi widget».",
+      "Tocca «Fine» in alto a destra."
+    ],
+    "androidTitolo": "Su Android",
+    "android": [
+      "Tieni il dito su uno spazio vuoto della schermata Home.",
+      "Tocca «Widget».",
+      "Cerca «Prossima Fermata».",
+      "Tieni il dito sul widget di Tappa e trascinalo dove vuoi."
+    ],
+    "aggiungiOra": "Aggiungi il widget",
+    "nota": "Il widget mostra solo quello che vedi nell'app, sul tuo telefono. Non manda dati a nessuno. Se uno studio fa per te lo decide il tuo medico."
+  },
   "vietate": "sei idone|puoi partecipare|puoi entrare|ti consiglio|ti suggerisco|dovresti prendere|smetti|sospendi|\\bdos[ei]\\b|\\beuro\\b|€",
   "conoscenza": [
     {

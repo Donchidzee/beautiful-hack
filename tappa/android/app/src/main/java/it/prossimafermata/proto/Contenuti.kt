@@ -23,6 +23,7 @@ data class Contenuti(
     val farmacie: DatiFarmacie? = null,
     val mappa: DatiMappa? = null,
     val doveSiStudia: DatiDoveSiStudia? = null,
+    val widget: DatiWidget? = null,
     val vietate: String,
     val conoscenza: List<Voce>,
     val nonSo: String,
@@ -49,6 +50,24 @@ data class Contenuti(
  * «Dove si studia»: the home's tracker (Nel mondo → In Europa → In Italia → Vicino a te), computed from the same
  * places the trial map shows ([DoveSiStudia]). `titoli` and `frasi` are indexed by the level, 0 (no open study) to 4.
  */
+/** The home-screen widget and the guide that explains how to add it (TappaWidget, ui/LaTuaCura.kt). */
+@Serializable data class DatiWidget(
+    val nome: String,
+    val descrizione: String,
+    val vuoto: String,
+    val aggiornato: String,
+    val apri: String,
+    val guidaTitolo: String,
+    val guidaIntro: String,
+    val anteprima: String,
+    val iphoneTitolo: String,
+    val iphone: List<String>,
+    val androidTitolo: String,
+    val android: List<String>,
+    val aggiungiOra: String,
+    val nota: String,
+)
+
 @Serializable data class DatiDoveSiStudia(
     val titolo: String,
     val passi: List<String>,

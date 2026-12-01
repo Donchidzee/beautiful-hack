@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tappa: dove si studia, small (2x2): the illness, the title, the mascot on the track without labels. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_radice"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_sfondo"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:id="@+id/widget_contenuto"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/widget_malattia"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:text="@string/widget_anteprima_malattia"
+            android:textColor="#0B6A57"
+            android:textStyle="bold"
+            android:textSize="13sp" />
+        <TextView
+            android:id="@+id/widget_titolo"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:maxLines="3"
+            android:ellipsize="end"
+            android:text="@string/widget_anteprima_titolo"
+            android:textColor="#1F2937"
+            android:textStyle="bold"
+            android:textSize="17sp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <ImageView
+                android:id="@+id/widget_tappa_0"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center_horizontal"
+                android:importantForAccessibility="no"
+                android:src="@drawable/tappa"
+                android:visibility="invisible" />
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="14dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="5dp"
+                    android:layout_gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <ImageView
+                        android:id="@+id/widget_sx_0"
+                        android:importantForAccessibility="no"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="#0E7C66"
+                        android:visibility="invisible" />
+                    <ImageView
+                        android:id="@+id/widget_dx_0"
+                        android:importantForAccessibility="no"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="#0E7C66"
+                        android:visibility="visible" />
+                </LinearLayout>
+                <ImageView
+                    android:id="@+id/widget_punto_0"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_punto_pieno" />
+            </FrameLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <ImageView
+                android:id="@+id/widget_tappa_1"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center_horizontal"
+                android:importantForAccessibility="no"
+                android:src="@drawable/tappa"
+                android:visibility="invisible" />
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="14dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="5dp"
+                    android:layout_gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <ImageView
+                        android:id="@+id/widget_sx_1"
+                        android:importantForAccessibility="no"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="#0E7C66"
+                        android:visibility="visible" />
+                    <ImageView
+                        android:id="@+id/widget_dx_1"
+                        android:importantForAccessibility="no"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="#0E7C66"
+                        android:visibility="visible" />
+                </LinearLayout>
+                <ImageView
+                    android:id="@+id/widget_punto_1"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_punto_pieno" />
+            </FrameLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <ImageView
+                android:id="@+id/widget_tappa_2"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center_horizontal"
+                android:importantForAccessibility="no"
+                android:src="@drawable/tappa"
+                android:visibility="visible" />
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="14dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="5dp"
+                    android:layout_gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <ImageView
+                        android:id="@+id/widget_sx_2"
+                        android:importantForAccessibility="no"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="#0E7C66"
+                        android:visibility="visible" />
+                    <ImageView
+                        android:id="@+id/widget_dx_2"
+                        android:importantForAccessibility="no"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="#C3CCD3"
+                        android:visibility="visible" />
+                </LinearLayout>
+                <ImageView
+                    android:id="@+id/widget_punto_2"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_punto_pieno" />
+            </FrameLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+            <ImageView
+                android:id="@+id/widget_tappa_3"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center_horizontal"
+                android:importantForAccessibility="no"
+                android:src="@drawable/tappa"
+                android:visibility="invisible" />
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="14dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="5dp"
+                    android:layout_gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <ImageView
+                        android:id="@+id/widget_sx_3"
+                        android:importantForAccessibility="no"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="#C3CCD3"
+                        android:visibility="visible" />
+                    <ImageView
+                        android:id="@+id/widget_dx_3"
+                        android:importantForAccessibility="no"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="#C3CCD3"
+                        android:visibility="invisible" />
+                </LinearLayout>
+                <ImageView
+                    android:id="@+id/widget_punto_3"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_punto_vuoto" />
+            </FrameLayout>
+        </LinearLayout>
+        </LinearLayout>
+        <TextView
+            android:id="@+id/widget_aggiornato"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:text=""
+            android:textColor="#4B5563"
+            android:textSize="10sp" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/widget_vuoto"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <ImageView
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/tappa" />
+        <TextView
+            android:id="@+id/widget_vuoto_testo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:maxLines="3"
+            android:ellipsize="end"
+            android:text="@string/widget_vuoto"
+            android:textColor="#1F2937"
+            android:textSize="14sp" />
+    </LinearLayout>
+</FrameLayout>

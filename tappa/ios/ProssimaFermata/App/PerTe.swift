@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 /// The home's first card, built from the onboarding:
 /// 1. «Dove si studia»: Tappa on a four-step road (nel mondo, in Europa, in Italia, vicino a te), computed from the
@@ -13,6 +14,7 @@ struct PerTeCard: View {
     @State private var dove: EsitoDove?
     @State private var errore = false
     @State private var carica = false
+    @State private var mostraGuida = false
     private var c: Contenuti { Contenuti.shared }
     private var t: PerTeTesti { Contenuti.shared.onboarding.perTe }
 
@@ -53,6 +55,12 @@ struct PerTeCard: View {
                     .buttonStyle(.bordered)
                     .tint(.tappaCorpo)
                     Label(d.medico, systemImage: "stethoscope").font(.footnote).foregroundStyle(.secondary)
+                    Button { mostraGuida = true } label: {
+                        Label(c.widget.apri, systemImage: "square.grid.2x2").frame(maxWidth: .infinity).padding(.vertical, 4)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.tappaCorpo)
+                    .sheet(isPresented: $mostraGuida) { GuidaWidget(stato: StatoWidget.carica()) }
                 }
 
                 Divider().padding(.vertical, 2)
@@ -104,7 +112,12 @@ struct PerTeCard: View {
         let esito = await StudiMappa.cerca(termine ?? malattia, soloAperti: true, testi: c.mappa)
         if esito.errori == 2 { errore = true; return }
         let regione = Regioni.tutte.first { $0.nome == p.regione }
-        dove = DoveSiStudia.calcola(esito, malattia: malattia, regione: regione, limiteKm: p.limiteKm, testi: c.doveSiStudia)
+        let calcolato = DoveSiStudia.calcola(esito, malattia: malattia, regione: regione, limiteKm: p.limiteKm, testi: c.doveSiStudia)
+        dove = calcolato
+        // The home-screen widget shows the same answer: saved on the phone (App Group), then the widget is refreshed.
+        StatoWidget(malattia: malattia, livello: calcolato.livello, titolo: c.doveSiStudia.titoli[calcolato.livello],
+                    frase: calcolato.testo, aggiornato: .now).salva()
+        WidgetCenter.shared.reloadAllTimelines()
     }
 }
 
@@ -117,9 +130,7 @@ struct EsitoDove: Equatable {
 
 /// Same algorithm as `livello()` in shared/test/contenuti.test.js and DoveSiStudia.kt.
 enum DoveSiStudia {
-    static func passi(_ t: DoveSiStudiaTesti) -> [PassoInfo] {
-        t.passi.enumerated().map { PassoInfo(id: "\($0.offset)", breve: $0.element, titolo: $0.element, frase: "", umore: "festa", tappe: []) }
-    }
+    static func passi(_ t: DoveSiStudiaTesti) -> [PassoInfo] { DoveSiStudiaPassi.passi(t) }
 
     static func calcola(_ e: EsitoMappa, malattia: String, regione: Regioni.Regione?, limiteKm: Int?, testi t: DoveSiStudiaTesti) -> EsitoDove {
         let europei = Set(t.europa.compactMap { Luoghi.shared.paesi[$0]?.0 })

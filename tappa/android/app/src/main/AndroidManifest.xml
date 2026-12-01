@@ -36,6 +36,19 @@
             </intent-filter>
         </activity>
 
+        <!-- «Tappa: dove si studia» on the home screen (TappaWidget): shows what the app computed, sends nothing. -->
+        <receiver
+            android:name=".TappaWidget"
+            android:exported="false"
+            android:label="@string/widget_nome">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_tappa_info" />
+        </receiver>
+
         <!-- ML Kit (Gemini Nano) ships Google's datatransport, which uploads SDK usage logs. Without its upload
              backend those logs are dropped on the phone: no analytics, and only the registry query leaves it. -->
         <service

@@ -4,7 +4,10 @@ import WidgetKit
 
 @main
 struct TappaWidgetBundle: WidgetBundle {
-    var body: some Widget { TappaLiveActivity() }
+    var body: some Widget {
+        TappaLiveActivity()
+        TappaDoveWidget()
+    }
 }
 
 /// Tappa on the lock screen and in the Dynamic Island: where the cure is, in four steps, and the doctor.

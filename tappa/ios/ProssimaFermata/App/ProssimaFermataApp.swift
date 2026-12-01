@@ -24,6 +24,8 @@ struct RadiceView: View {
     @EnvironmentObject private var profili: ProfiloStore
     @EnvironmentObject private var mappa: MappaStudi
     @State private var scheda = UserDefaults.standard.string(forKey: "schermata") ?? "strada"
+    /// -guidaWidget YES opens «Tappa sulla schermata Home» (demo and checks).
+    @State private var guidaWidget = UserDefaults.standard.bool(forKey: "guidaWidget")
 
     var body: some View {
         TabView(selection: $scheda) {
@@ -48,9 +50,10 @@ struct RadiceView: View {
                 .environmentObject(profili)
         }
         .task { await argomentiDiAvvio() }
+        .sheet(isPresented: $guidaWidget) { GuidaWidget(stato: StatoWidget.carica()) }
     }
 
-    /// Launch arguments for demos and checks: -avviaLive YES, -avanzaDopo 6, -domanda "…", -autotest YES, -cercaMappa "…", -profiloMalattia "…".
+    /// Launch arguments for demos and checks: -avviaLive YES, -avanzaDopo 6, -domanda "…", -autotest YES, -cercaMappa "…", -profiloMalattia "…", -guidaWidget YES.
     private func argomentiDiAvvio() async {
         let d = UserDefaults.standard
         // -profiloMalattia "…": a demo profile with that illness (onboarding done), for screenshots and the jury demo.

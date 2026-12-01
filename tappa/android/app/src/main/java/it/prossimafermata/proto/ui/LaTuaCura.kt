@@ -91,6 +91,10 @@ import androidx.core.content.ContextCompat
 import it.prossimafermata.proto.Contenuti
 import it.prossimafermata.proto.DatiDoveSiStudia
 import it.prossimafermata.proto.StatoDove
+import androidx.compose.ui.semantics.heading
+import it.prossimafermata.proto.WidgetDove
+import it.prossimafermata.proto.StatoWidget
+import it.prossimafermata.proto.DatiWidget
 import it.prossimafermata.proto.DatiOnboarding
 import it.prossimafermata.proto.Profilo
 import it.prossimafermata.proto.Ricerche
@@ -138,6 +142,15 @@ fun LaTuaCura(vm: ProtoViewModel, modifier: Modifier = Modifier) {
             LaunchedEffect(vm.profilo) { vm.caricaDoveSiStudia() }
             SchedaDoveSiStudia(ds, malattiaProfilo, vm.doveSiStudia, c.mappa?.vediMappa, onRiprova = vm::caricaDoveSiStudia, onMappa = vm::apriMappaDaCasa)
         }
+        // «Metti Tappa sulla schermata Home»: the guide to the widget, which shows this same card.
+        c.widget?.let { w ->
+            OutlinedButton(
+                onClick = { vm.guidaWidgetAperta = true },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.5.dp, Colori.TealScuro),
+            ) { Text(w.apri, style = MaterialTheme.typography.labelLarge, color = Colori.TealScuro) }
+        }
         c.onboarding?.let { o ->
             LaunchedEffect(vm.profilo) { vm.caricaPerTe() }
             PerTeScheda(
@@ -176,6 +189,112 @@ fun LaTuaCura(vm: ProtoViewModel, modifier: Modifier = Modifier) {
         Dettagli(c, vm.viaggio.fermataAttuale(vm.passo), vm.dettagliAperti) { vm.dettagliAperti = !vm.dettagliAperti }
     }
     if (vm.intantoAperto) FoglioIntanto(c.intanto) { vm.intantoAperto = false }
+    val w = c.widget
+    val ds = c.doveSiStudia
+    if (vm.guidaWidgetAperta && w != null && ds != null) {
+        val pronto = vm.doveSiStudia as? StatoDove.Pronto
+        val stato = pronto?.let { WidgetDove.stato(it.esito, it.malattia, oggi) }
+        FoglioWidget(w, ds, stato, puoAggiungere = remember { WidgetDove.puoAggiungere(ctx) },
+            onAggiungi = { WidgetDove.chiediAggiunta(ctx) }) { vm.guidaWidgetAperta = false }
+    }
+}
+
+/**
+ * «Tappa sulla schermata Home»: what the widget shows (a preview with the person's own data), the Android steps with
+ * «Aggiungi il widget» (the system's dialog, when the launcher supports it), the iPhone steps for family members, and
+ * the note: the widget shows only what the app shows, on the phone, and the doctor decides.
+ */
+@Composable
+private fun FoglioWidget(
+    w: DatiWidget,
+    d: DatiDoveSiStudia,
+    stato: StatoWidget?,
+    puoAggiungere: Boolean,
+    onAggiungi: () -> Unit,
+    onChiudi: () -> Unit,
+) {
+    val foglio = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    ModalBottomSheet(onDismissRequest = onChiudi, sheetState = foglio, containerColor = Color.White) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Mascotte(Umore.FESTA, Modifier.size(56.dp))
+                Spacer(Modifier.width(12.dp))
+                Text(w.guidaTitolo, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, color = Colori.TealScuro)
+            }
+            Text(w.guidaIntro, style = MaterialTheme.typography.bodyLarge)
+            Text(w.anteprima, style = MaterialTheme.typography.titleMedium)
+            AnteprimaWidget(w, d, stato)
+            Text(w.androidTitolo, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = Colori.TealScuro)
+            PassiGuida(w.android)
+            if (puoAggiungere) {
+                Button(
+                    onClick = onAggiungi,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    shape = RoundedCornerShape(18.dp),
+                ) { Text(w.aggiungiOra, style = MaterialTheme.typography.labelLarge) }
+            }
+            Text(w.iphoneTitolo, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge, color = Colori.TealScuro)
+            PassiGuida(w.iphone)
+            Text(w.nota, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = Colori.TealScuro)
+            Button(
+                onClick = { scope.launch { foglio.hide() }.invokeOnCompletion { onChiudi() } },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                shape = RoundedCornerShape(18.dp),
+            ) { Text(stringResource(R.string.chiudi), style = MaterialTheme.typography.labelLarge) }
+        }
+    }
+}
+
+/** The numbered steps, one per line, in big text (the «Cosa posso fare intanto?» look). */
+@Composable
+private fun PassiGuida(passi: List<String>) {
+    passi.forEachIndexed { i, passo ->
+        Surface(shape = RoundedCornerShape(16.dp), color = Colori.TealTenue, modifier = Modifier.fillMaxWidth()) {
+            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(32.dp).background(Colori.Teal, CircleShape), contentAlignment = Alignment.Center) {
+                    Text("${i + 1}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                }
+                Spacer(Modifier.width(12.dp))
+                Text(passo, style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
+}
+
+/** What the widget looks like, drawn in the app with the same data: the light teal card, the track, the title. */
+@Composable
+private fun AnteprimaWidget(w: DatiWidget, d: DatiDoveSiStudia, stato: StatoWidget?) {
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = Colori.TealTenue,
+        border = BorderStroke(1.dp, Colori.TealScuro),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (stato == null || stato.livello <= 0) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Mascotte(Umore.ATTESA, Modifier.size(48.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Text(stato?.let { "${it.malattia}: ${it.frase}" } ?: w.vuoto, style = MaterialTheme.typography.bodyLarge)
+                }
+            } else {
+                Text(stato.malattia, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Colori.TealScuro)
+                Text(stato.titolo, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Colori.Inchiostro)
+                val indice = stato.livello - 1
+                Binario(d.passi, indice, if (stato.livello >= 3) Umore.FESTA else Umore.VIAGGIO, WidgetDove.descrizione(stato, d))
+                Text(stato.frase, style = MaterialTheme.typography.bodyMedium, color = Colori.Inchiostro, maxLines = 2)
+                Text(WidgetDove.aggiornato(stato, w), style = MaterialTheme.typography.bodySmall, color = Colori.TestoTenue)
+            }
+        }
+    }
 }
 
 private fun servePermesso(ctx: Context) = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

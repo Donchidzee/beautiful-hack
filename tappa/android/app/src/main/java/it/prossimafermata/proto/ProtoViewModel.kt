@@ -54,6 +54,8 @@ class ProtoViewModel(app: Application) : AndroidViewModel(app) {
 
     var schermata by mutableStateOf(Schermata.CURA)
     var intantoAperto by mutableStateOf(false)
+    /** «Metti Tappa sulla schermata Home»: the guide to the widget. */
+    var guidaWidgetAperta by mutableStateOf(false)
     var dettagliAperti by mutableStateOf(false)
     val messaggi = mutableStateListOf<Messaggio>()
 
@@ -276,7 +278,10 @@ class ProtoViewModel(app: Application) : AndroidViewModel(app) {
                 val l = withContext(Dispatchers.Default) { luoghi }
                 val esito = if (inglese == null) EsitoMappa(emptyList(), 0, 0) else StudiMappa.cerca(inglese, true, m, l, StudiMappa.rete)
                 val regione = Regioni.TUTTE.firstOrNull { it.nome == p.regione }?.let { it.lat to it.lon }
-                StatoDove.Pronto(DoveSiStudia.esito(esito, malattia, regione, p.limiteKm, d, l), esito, malattia, inglese)
+                val pronto = StatoDove.Pronto(DoveSiStudia.esito(esito, malattia, regione, p.limiteKm, d, l), esito, malattia, inglese)
+                // The home-screen widget shows this same result (saved on the phone only, nothing sent).
+                WidgetDove.salva(getApplication(), WidgetDove.stato(pronto.esito, malattia, java.time.LocalDate.now()))
+                pronto
             } catch (e: Exception) {
                 if (e is kotlin.coroutines.cancellation.CancellationException) throw e
                 StatoDove.Errore

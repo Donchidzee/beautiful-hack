@@ -71,6 +71,11 @@ struct DoveSiStudiaTesti: Codable {
     let titolo, conteggio, cerca, errore, medico: String
     let passi, titoli, frasi, europa: [String]
 }
+/// The home-screen widget and the guide that explains how to add it.
+struct WidgetTesti: Codable {
+    let nome, descrizione, vuoto, aggiornato, apri, guidaTitolo, guidaIntro, anteprima, iphoneTitolo, androidTitolo, aggiungiOra, nota: String
+    let iphone, android: [String]
+}
 struct Guardia: Codable { let id: String; let schema: String; let risposta: String; let azione: String?; let fonte: Fonte?; let altreFonti: [Fonte]? }
 struct Voce: Codable { let id: String; let parole: [String]; let risposta: String; let fonte: Fonte?; let altreFonti: [Fonte]? }
 struct Prova: Codable { let domanda: String; let atteso: String }
@@ -93,6 +98,7 @@ struct Contenuti: Codable {
     let farmacie: FarmacieTesti
     let mappa: MappaTesti
     let doveSiStudia: DoveSiStudiaTesti
+    let widget: WidgetTesti
     let onboarding: Onboarding
     let dizionario: [String: String]
     let ai: IstruzioniAI

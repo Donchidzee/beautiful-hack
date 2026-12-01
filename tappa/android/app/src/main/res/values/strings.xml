@@ -45,4 +45,13 @@
     <string name="notifica_testo_breve">%1$s · dati di prova</string>
     <string name="notifica_medico">Chiedi al tuo medico</string>
     <string name="riprova">Riprova</string>
+
+    <!-- The home-screen widget: name and description in the launcher's picker; the preview's sample texts.
+         Everything the widget says at run time comes from contenuti.json (doveSiStudia, widget). -->
+    <string name="widget_nome">Tappa: dove si studia</string>
+    <string name="widget_descrizione">Dove si studia una cura per la tua malattia: nel mondo, in Europa, in Italia, vicino a te.</string>
+    <string name="widget_vuoto">Apri Tappa e scrivi la tua malattia.</string>
+    <string name="widget_anteprima_malattia">Sclerosi multipla</string>
+    <string name="widget_anteprima_titolo">Si studia in Italia</string>
+    <string name="widget_anteprima_frase">Ci sono studi aperti in Italia: Milano, Roma, Napoli.</string>
 </resources>

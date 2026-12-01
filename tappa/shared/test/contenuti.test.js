@@ -399,3 +399,16 @@ test("no external links in the apps (only tel:112)", () => {
     for (const m of testo.matchAll(/Link\("[^"]*", destination: (\w+)/g)) assert.match(m[1], /chiama|tel/, `${f}: Link to ${m[1]}`);
   }
 });
+
+// The home-screen widget shows the same «Dove si studia» as the app; the guide explains how to add it.
+test("widget texts: plain Italian, the doctor, nothing sent, steps for iPhone and Android", () => {
+  const W = C.widget;
+  assert.ok(W.iphone.length >= 3 && W.android.length >= 3);
+  assert.match(W.nota, /medico/); assert.match(W.nota, /non manda dati/i);
+  for (const t of [W.nome, W.descrizione, W.vuoto, W.guidaIntro, W.nota, ...W.iphone, ...W.android]) {
+    assert.doesNotMatch(normalizza(t), new RegExp(C.vietate), t);
+    assert.doesNotMatch(t, /https?:|disponibil/i, t);
+    assert.ok(t.split(/[.!?]/).every((frase) => frase.split(" ").length <= 25), `frase lunga: ${t}`);
+  }
+  assert.match(W.aggiornato, /\{data\}/);
+});
