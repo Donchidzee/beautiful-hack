@@ -59,6 +59,16 @@ export default function App() {
     onActivity: setActivity,
   };
 
+  // The public web app fills the screen like any site: no phone around it. «?frame» shows the iPhone 18 Pro, for demos.
+  if (!new URLSearchParams(window.location.search).has('frame')) {
+    return (
+      <div className="public" style={{ '--safe-top': 'max(12px, env(safe-area-inset-top))', '--safe-bottom': 'max(10px, env(safe-area-inset-bottom))' }}>
+        <div className="public-screen">
+          <FarmacoApp sim={sim} />
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="shell">
       <Device theme={theme} activity={activity}>

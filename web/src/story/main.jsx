@@ -9,7 +9,7 @@ import { useHeight } from '../app/state.js';
 import '../app/theme.css';
 import { TrialsView } from '../app/Trials.jsx';
 import { answer, message } from '../logic/assistant.js';
-import { loadJSON } from '../logic/content.js';
+import { loadJSON, site } from '../logic/content.js';
 import { journeyFacts } from '../logic/journey.js';
 import { searchTrials } from '../logic/trials.js';
 import { Device, deviceSize } from '../sim/Device.jsx';
@@ -73,9 +73,9 @@ function StoryApp({ step, data }) {
 }
 
 const pages = {
-  pharmacy: '/demo/farmacia.html',
-  social: '/demo/annuncio.html',
-  shop: '/demo/shop/index.html',
+  pharmacy: site('/demo/farmacia.html'),
+  social: site('/demo/annuncio.html'),
+  shop: site('/demo/shop/index.html'),
 };
 
 /** The Live Activity for a step: a quiet shield, a spinner while the Ministry's list is checked, the verdict. */

@@ -1,7 +1,7 @@
 import { AppWindow, Bank, CheckCircle, DeviceMobile, Globe, Hourglass, MagnifyingGlass, PaperPlaneTilt, SealCheck, ShieldCheck, Warning, WarningCircle, XCircle } from '@phosphor-icons/react';
 import { useRef, useState } from 'react';
 import { BlockedPage, SafariBar, WarningBanner, pageFor, verdictFor } from './Browser.jsx';
-import { careAdvice } from '../logic/content.js';
+import { careAdvice, site } from '../logic/content.js';
 import { Row, Section, Sheet } from './ui.jsx';
 
 // The protection as on the iPhone, after Lorenzo's live blocking. The web can't read the screen: Turn On plays its
@@ -267,7 +267,7 @@ function Browser({ protection, onClose }) {
   return (
     <div className="browser">
       <div className="browser-page">
-        <iframe ref={frame} className="demo-frame" src="/demo/index.html" title="Browse Safely" onLoad={loaded} />
+        <iframe ref={frame} className="demo-frame" src={site('/demo/index.html')} title="Browse Safely" onLoad={loaded} />
         {page.blocked && <BlockedPage address={page.address} />}
       </div>
       {warning && !page.blocked && <WarningBanner verdict={warning} onClose={() => setWarning(null)} />}

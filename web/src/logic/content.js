@@ -1,11 +1,25 @@
-// The open data the iPhone app bundles (ios/FarmacoSicuro/Content/Data), served by the dev server, loaded once.
+// The open data the iPhone app bundles (ios/FarmacoSicuro/Content/Data), served by the dev server and copied into the
+// public build, loaded once.
 const files = new Map();
+
+/** Where the site lives: «/» locally, «/beautiful-hack/» on GitHub Pages. */
+export const base = import.meta.env.BASE_URL;
+/** A path inside the site («/demo/farmacia.html»), wherever the site is published. */
+export const site = (path) => base + path.replace(/^\//, '');
+
+/**
+ * The public registries. Locally the dev server forwards both. On the public site the browser asks ClinicalTrials.gov
+ * itself (it allows any site); CTIS answers only servers, so the public site uses ClinicalTrials.gov alone.
+ */
+export const registries = import.meta.env.DEV
+  ? { ctgov: '/api/ctgov', ctis: '/api/ctis' }
+  : { ctgov: 'https://clinicaltrials.gov/api/v2', ctis: null };
 
 export function loadJSON(name) {
   if (!files.has(name)) {
     files.set(
       name,
-      fetch(`/${name}.json`).then((response) => {
+      fetch(`${base}${name}.json`).then((response) => {
         if (!response.ok) throw new Error(`${name}.json: ${response.status}`);
         return response.json();
       }),

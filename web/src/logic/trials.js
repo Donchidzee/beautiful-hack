@@ -1,5 +1,5 @@
 import { distanceKm, italianCities } from './geo.js';
-import { list, loadJSON, normalize } from './content.js';
+import { list, loadJSON, normalize , registries } from './content.js';
 
 // The trial map's search, as in the app: CTIS (every trial authorised in the EU) and ClinicalTrials.gov (worldwide),
 // asked with the illness's English name only. Never a title, a sponsor, a product or a hospital.
@@ -87,8 +87,9 @@ function addStudy(byKey, key, make, study) {
 }
 
 async function ctis(term, onlyRecruiting, generic, known) {
+  if (!registries.ctis) throw new Error('CTIS answers only servers: on the public site the map uses ClinicalTrials.gov');
   const search = (words) =>
-    json('/api/ctis/search', {
+    json(`${registries.ctis}/search`, {
       pagination: { page: 1, size: 100 },
       sort: { property: 'decisionDate', direction: 'DESC' },
       searchCriteria: { medicalCondition: words, status: onlyRecruiting ? [4] : [2, 3, 4, 5] },
@@ -139,7 +140,7 @@ async function ctis(term, onlyRecruiting, generic, known) {
   const towns = await Promise.all(
     inItaly.slice(0, 25).map(async (study) => {
       try {
-        const details = await json(`/api/ctis/retrieve/${study.code}`);
+        const details = await json(`${registries.ctis}/retrieve/${study.code}`);
         const parts = details.authorizedApplication?.authorizedPartsII ?? [];
         const cities = parts
           .filter((part) => part.mscInfo?.countryName === 'Italy')
@@ -180,7 +181,7 @@ async function clinicalTrials(term, onlyRecruiting, generic, known) {
     pageSize: '200',
     fields: 'NCTId,OverallStatus,Phase,Condition,Keyword,MinimumAge,MaximumAge,StartDate,LocationCountry,LocationCity,LocationStatus,LocationGeoPoint',
   });
-  const answer = await json(`/api/ctgov/studies?${query}`);
+  const answer = await json(`${registries.ctgov}/studies?${query}`);
   const byKey = new Map();
   let sites = 0;
   for (const entry of answer.studies ?? []) {
