@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import FarmacoApp from './app/FarmacoApp.jsx';
 import { Device } from './sim/Device.jsx';
+import SitoDesktop from './site/SitoDesktop.jsx';
 
 const emptyProfile = { illness: null, english: null, region: null, distance: 'within300km' };
 
@@ -34,7 +35,21 @@ const locate = () =>
   });
 
 /** FarmacoSicuro on an iPhone 18 Pro. Everything else is set inside the app, as on the iPhone. */
+/** A computer-sized window: the website. Follows the window as it's resized. */
+function useIsComputer() {
+  const query = '(min-width: 1024px)';
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const list = window.matchMedia(query);
+    const change = () => setMatches(list.matches);
+    list.addEventListener('change', change);
+    return () => list.removeEventListener('change', change);
+  }, []);
+  return matches;
+}
+
 export default function App() {
+  const isComputer = useIsComputer();
   const [stage, setStage] = useState(2);
   const [profile, setProfileState] = useState(() => stored('farmacosicuro.profile', emptyProfile));
   const [isWelcomeShown, setWelcomeShownState] = useState(() => !stored('farmacosicuro.welcomeSeen', false));
@@ -59,15 +74,14 @@ export default function App() {
     onActivity: setActivity,
   };
 
-  // The public web app fills the screen like any site: no phone around it. «?frame» shows the iPhone 18 Pro, for demos.
-  if (!new URLSearchParams(window.location.search).has('frame')) {
+  // Computers get the website (top bar, pages, footer, the app's views as panels); phones get the web app, full screen.
+  // «?frame» shows the iPhone 18 Pro, for demos; «?app» forces the phone web app on a computer.
+  const query = new URLSearchParams(window.location.search);
+  if (!query.has('frame') && !query.has('app') && isComputer) return <SitoDesktop sim={sim} />;
+  if (!query.has('frame')) {
     return (
       <div className="public" style={{ '--safe-top': 'max(12px, env(safe-area-inset-top))', '--safe-bottom': 'max(10px, env(safe-area-inset-bottom))' }}>
         <div className="public-screen">
-          <header className="public-brand">
-            <strong>FarmacoSicuro</strong>
-            <span>Where the medicine you're waiting for is, where your illness is studied, and how to buy medicines online safely. Official sources only; nothing leaves your device.</span>
-          </header>
           <FarmacoApp sim={sim} />
         </div>
       </div>
