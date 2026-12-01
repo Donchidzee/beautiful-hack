@@ -27,6 +27,8 @@ targets:
         buildPhase: resources
       - path: ../shared/luoghi.json
         buildPhase: resources
+      - path: ../shared/suggerimenti.json
+        buildPhase: resources
     info:
       path: ProssimaFermata/App/Info.plist
       properties:

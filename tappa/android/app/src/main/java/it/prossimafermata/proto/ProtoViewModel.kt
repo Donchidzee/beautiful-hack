@@ -207,17 +207,21 @@ class ProtoViewModel(app: Application) : AndroidViewModel(app) {
         getApplication<Application>().assets.open("luoghi.json").bufferedReader().use { Luoghi(it.readText()) }
     }
 
-    /** The illness in English (Gemini Nano, then the dictionary, then the words as typed), then both registries. */
-    fun cercaStudi(testo: String = testoMappa) {
+    /**
+     * The illness in English (Gemini Nano, then the dictionary, then the words as typed), then both registries. A chosen
+     * suggestion passes its own English name in [inglese]: no guess needed.
+     */
+    fun cercaStudi(testo: String = testoMappa, inglese: String? = null) {
         val m = contenuti.mappa ?: return
         val scritto = testo.trim()
         if (scritto.isEmpty() || mappa == StatoMappa.Carica) return
         testoMappa = scritto
         mappa = StatoMappa.Carica
         val aperti = soloAperti
+        val scelto = inglese?.takeIf { it.isNotBlank() }
         viewModelScope.launch {
-            val capita = capisciMalattia(scritto)
-            val inglese = capita?.inglese?.takeIf { it.isNotBlank() } ?: Malattia.soloNome(scritto).takeIf { it.isNotBlank() }
+            val capita = if (scelto == null) capisciMalattia(scritto) else null
+            val inglese = scelto ?: capita?.inglese?.takeIf { it.isNotBlank() } ?: Malattia.soloNome(scritto).takeIf { it.isNotBlank() }
             val nome = capita?.malattia?.takeIf { it.isNotBlank() } ?: scritto
             mappa = if (inglese == null) {
                 StatoMappa.NonCapito
@@ -232,6 +236,15 @@ class ProtoViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
+    }
+
+    /** The map's suggestions while typing, loaded once off the main thread (1.6 MB). */
+    private var suggerimenti: Suggerimenti? = null
+
+    suspend fun suggerisci(scritto: String): List<Suggerimento> = withContext(Dispatchers.Default) {
+        val s = suggerimenti ?: getApplication<Application>().assets.open("suggerimenti.json").bufferedReader()
+            .use { Suggerimenti(it.readText(), contenuti.dizionario.size) }.also { suggerimenti = it }
+        s.suggerisci(scritto)
     }
 
     /**

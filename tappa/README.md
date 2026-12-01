@@ -53,21 +53,6 @@ prima»: the code from 30 November is shown or reused **only if the organisers c
   model for this one step is the next decision.
 - **The example uses test data:** active ingredient «esempiomab», dates invented, labelled «Esempio con dati di prova».
 
-## UX rules (both platforms): simple and clear first
-1. **The main screen answers one question, «A che punto è la cura?», in one plain sentence** said by Tappa, with the
-   step's title in big type (for example «In esame in Italia»).
-2. **Four steps, like a parcel tracker** (`passi` in the JSON), with the mascot on the current one. No agency names,
-   no «rimborso», no «mediana» on the main screen: those words live in the details.
-3. **One main button: «Cosa posso fare intanto?»** → the doctor (`intanto`: one sentence and three questions to bring
-   to the visit). **One secondary action: «Avvisami quando cambia»** (the Live Activity or Live Update).
-4. **Time in months, not days:** «L'Europa l'ha autorizzata 7 mesi fa. In Italia di solito ci vuole poco più di un
-   anno.» (`tempo`, shown from the «Italia» step on).
-5. **Details collapsed:** «Come funziona il viaggio di una cura» opens the eight official stops and the source.
-6. **The example label is small and grey** under the title; demo controls hide in a «Demo» menu, never on the screen.
-7. **Chat:** big question buttons first, short answers, the source in small text, and «Tappa non è un medico… 112»
-   always at the bottom.
-8. Text at least 17 pt, strong contrast, one column, everything within reach of one thumb.
-
 ## Shared content, one source of truth
 [`shared/contenuti.json`](shared/contenuti.json): the stops, the mascot's lines, the guards (regular expressions on
 normalised text), the forbidden phrases, the knowledge base with sources, the suggested questions and the test

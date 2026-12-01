@@ -100,6 +100,10 @@ data class Contenuti(
     val fonti: List<Fonte>,
     /** Words too generic to search CTIS with alone («cancer», «disease»…): see [StudiMappa.paroleCtis]. */
     val paroleGeneriche: List<String> = emptyList(),
+    /** Suggestions while typing: their sources, a heading for TalkBack, «detto anche: {sinonimo}». */
+    val suggerimentiFonte: String = "",
+    val suggerimentiAiuto: String = "",
+    val ancheDetto: String = "",
 )
 
 /** «Dov'è la farmacia più vicina?»: texts and limits, shared with iOS and the Node test ([Farmacie]). */

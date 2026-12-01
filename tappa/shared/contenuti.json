@@ -340,7 +340,10 @@
     "registri": {
       "CTIS": "registro europeo degli studi clinici (CTIS)",
       "ClinicalTrials.gov": "registro pubblico ClinicalTrials.gov"
-    }
+    },
+    "suggerimentiFonte": "Nomi delle malattie: dizionario di Tappa e Orphanet (CC BY 4.0)",
+    "suggerimentiAiuto": "Suggerimenti",
+    "ancheDetto": "detto anche: {sinonimo}"
   },
   "doveSiStudia": {
     "titolo": "Dove si studia una cura per {malattia}",

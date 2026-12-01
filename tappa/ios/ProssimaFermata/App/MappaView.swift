@@ -13,6 +13,9 @@ struct MappaView: View {
     @State private var posizione: MapCameraPosition = .region(MKCoordinateRegion(
         center: CLLocationCoordinate2D(latitude: 42.0, longitude: 12.6), span: MKCoordinateSpan(latitudeDelta: 11, longitudeDelta: 11)))
     @FocusState private var campoAttivo: Bool
+    /// Suggestions while typing (like the EMA map); hidden right after one is chosen or a search starts.
+    @State private var suggerimenti: [Suggerimento] = []
+    @State private var appenaScelto = false
 
     static let giallo = Color(red: 0.96, green: 0.77, blue: 0.0)
     static let blu = Color(red: 0.10, green: 0.17, blue: 0.42)
@@ -45,6 +48,13 @@ struct MappaView: View {
             .onAppear {
                 if mappa.testo.isEmpty, let malattia = profili.profilo.malattia { mappa.testo = malattia }
             }
+            .task {
+                // -scriviMappa "Vate": types in the field as a person would, to check the suggestions (demo and tests).
+                guard let scritto = UserDefaults.standard.string(forKey: "scriviMappa"), !scritto.isEmpty else { return }
+                campoAttivo = true
+                try? await Task.sleep(for: .milliseconds(600))
+                mappa.testo = scritto
+            }
         }
     }
 
@@ -58,10 +68,15 @@ struct MappaView: View {
                     .textFieldStyle(.roundedBorder)
                     .submitLabel(.search)
                     .focused($campoAttivo)
-                    .onSubmit { mappa.cerca() }
+                    .onSubmit { suggerimenti = []; mappa.cerca() }
                     .accessibilityLabel(t.campo)
+                    .onChange(of: mappa.testo) { _, nuovo in
+                        if appenaScelto { appenaScelto = false; suggerimenti = []; return }
+                        suggerimenti = campoAttivo ? Suggerimenti.shared.suggerisci(nuovo) : []
+                    }
                 Button {
                     campoAttivo = false
+                    suggerimenti = []
                     mappa.cerca()
                 } label: {
                     Label(t.cerca, systemImage: "magnifyingglass").labelStyle(.iconOnly).font(.title3).frame(minWidth: 44, minHeight: 44)
@@ -71,6 +86,7 @@ struct MappaView: View {
                 .accessibilityLabel(t.cerca)
                 .disabled(mappa.testo.trimmingCharacters(in: .whitespaces).isEmpty || mappa.cercando)
             }
+            if !suggerimenti.isEmpty { elencoSuggerimenti }
             Toggle(t.soloAperti, isOn: $mappa.soloAperti)
                 .font(.subheadline)
                 .tint(.tappaCorpo)
@@ -90,6 +106,40 @@ struct MappaView: View {
             }
         }
         .padding()
+    }
+
+    /// The dropdown under the field: the Italian name, and the synonym that matched in smaller text.
+    private var elencoSuggerimenti: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(suggerimenti) { s in
+                Button {
+                    appenaScelto = true
+                    mappa.testo = s.nome
+                    suggerimenti = []
+                    campoAttivo = false
+                    mappa.cerca(s.nome, inglese: s.inglese)
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(s.nome).font(.body).foregroundStyle(.primary).multilineTextAlignment(.leading)
+                        if let sinonimo = s.sinonimo {
+                            Text(t.ancheDetto.replacingOccurrences(of: "{sinonimo}", with: sinonimo))
+                                .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .padding(.horizontal, 12)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                if s.id != suggerimenti.last?.id { Divider().padding(.leading, 12) }
+            }
+            Text(t.suggerimentiFonte).font(.caption2).foregroundStyle(.secondary).padding(.horizontal, 12).padding(.vertical, 6)
+        }
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(.systemBackground)))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Color.secondary.opacity(0.3)))
+        .shadow(color: .black.opacity(0.08), radius: 6, y: 3)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("\(t.suggerimentiAiuto): \(suggerimenti.count)")
     }
 
     private func totale(_ etichetta: String, _ n: Int) -> some View {

@@ -74,6 +74,7 @@ struct RadiceView: View {
         if secondi > 0 { live.prossimoPasso(traSecondi: secondi) }
         if let domanda = d.string(forKey: "domanda"), !domanda.isEmpty { chatbot.chiedi(domanda) }
         if let malattia = d.string(forKey: "cercaMappa"), !malattia.isEmpty { mappa.cerca(malattia); mappa.apri = true }
+        if let scritto = d.string(forKey: "scriviMappa"), !scritto.isEmpty { mappa.apri = true }
     }
 }
 

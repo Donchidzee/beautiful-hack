@@ -15,6 +15,8 @@ val trattamentiJson: File = rootProject.file("../shared/trattamenti.json")
 val farmacieJson: File = rootProject.file("../shared/farmacie.json")
 // Where a trial site goes on the map: Italian towns and countries (../shared/strumenti/luoghi.mjs).
 val luoghiJson: File = rootProject.file("../shared/luoghi.json")
+// The map's suggestions while typing: Tappa's dictionary and Orphanet (../shared/strumenti/suggerimenti.mjs).
+val suggerimentiJson: File = rootProject.file("../shared/suggerimenti.json")
 
 android {
     namespace = "it.prossimafermata.proto"
@@ -45,7 +47,8 @@ android {
             test.systemProperty("trattamenti.json", trattamentiJson.absolutePath)
             test.systemProperty("farmacie.json", farmacieJson.absolutePath)
             test.systemProperty("luoghi.json", luoghiJson.absolutePath)
-            test.inputs.files(contenutiJson, repartiJson, trattamentiJson, farmacieJson, luoghiJson)
+            test.systemProperty("suggerimenti.json", suggerimentiJson.absolutePath)
+            test.inputs.files(contenutiJson, repartiJson, trattamentiJson, farmacieJson, luoghiJson, suggerimentiJson)
         }
     }
 }
@@ -69,7 +72,7 @@ abstract class CopiaContenuti : DefaultTask() {
 }
 
 val copiaContenuti = tasks.register<CopiaContenuti>("copiaContenuti") {
-    sorgenti.from(contenutiJson, repartiJson, trattamentiJson, farmacieJson, luoghiJson)
+    sorgenti.from(contenutiJson, repartiJson, trattamentiJson, farmacieJson, luoghiJson, suggerimentiJson)
 }
 
 androidComponents {

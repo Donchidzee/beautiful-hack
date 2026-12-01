@@ -9,6 +9,7 @@ import android.graphics.Paint
 import android.graphics.drawable.BitmapDrawable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,6 +53,13 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import it.prossimafermata.proto.Suggerimento
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -158,18 +166,38 @@ fun StudiSchermata(vm: ProtoViewModel, m: DatiMappa, modifier: Modifier = Modifi
 
 @Composable
 private fun Ricerca(vm: ProtoViewModel, m: DatiMappa) {
+    // Suggestions while typing, like the EMA trial map: Tappa's dictionary and Orphanet, each with its English name.
+    var aFuoco by remember { mutableStateOf(false) }
+    var scritto by remember { mutableStateOf(false) }   // true after the person types; false after a choice
+    var proposte by remember { mutableStateOf<List<Suggerimento>>(emptyList()) }
+    val tastiera = LocalSoftwareKeyboardController.current
+    val fuoco = LocalFocusManager.current
+    LaunchedEffect(vm.testoMappa, scritto) {
+        if (!scritto) { proposte = emptyList(); return@LaunchedEffect }
+        delay(120)
+        proposte = vm.suggerisci(vm.testoMappa)
+    }
+    val scegli = { s: Suggerimento ->
+        vm.testoMappa = s.nome
+        scritto = false
+        proposte = emptyList()
+        tastiera?.hide()
+        fuoco.clearFocus()
+        vm.cercaStudi(s.nome, s.inglese)
+    }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         OutlinedTextField(
             value = vm.testoMappa,
-            onValueChange = { vm.testoMappa = it },
-            modifier = Modifier.fillMaxWidth(),
+            onValueChange = { vm.testoMappa = it; scritto = true },
+            modifier = Modifier.fillMaxWidth().onFocusChanged { aFuoco = it.isFocused },
             label = { Text(m.campo) },
             placeholder = { Text(m.esempio) },
             singleLine = true,
             textStyle = MaterialTheme.typography.bodyLarge,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { vm.cercaStudi() }),
+            keyboardActions = KeyboardActions(onSearch = { scritto = false; tastiera?.hide(); vm.cercaStudi() }),
         )
+        if (aFuoco && scritto && proposte.isNotEmpty()) Proposte(proposte, m, scegli)
         Row(
             Modifier
                 .fillMaxWidth()
@@ -181,7 +209,7 @@ private fun Ricerca(vm: ProtoViewModel, m: DatiMappa) {
             Switch(checked = vm.soloAperti, onCheckedChange = null)
         }
         Button(
-            onClick = { vm.cercaStudi() },
+            onClick = { scritto = false; tastiera?.hide(); vm.cercaStudi() },
             enabled = vm.testoMappa.isNotBlank() && vm.mappa != StatoMappa.Carica,
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Colori.TealScuro),
@@ -189,6 +217,50 @@ private fun Ricerca(vm: ProtoViewModel, m: DatiMappa) {
             Icon(Icons.Filled.Search, contentDescription = null)
             Spacer(Modifier.width(8.dp))
             Text(m.cerca, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+/** Up to six names under the field: the Italian name, «detto anche: …» when a synonym matched; the sources below. */
+@Composable
+private fun Proposte(proposte: List<Suggerimento>, m: DatiMappa, scegli: (Suggerimento) -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = Color.White,
+        border = BorderStroke(1.dp, Colori.Bordo),
+        shadowElevation = 4.dp,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column {
+            Text(
+                "${m.suggerimentiAiuto}: ${proposte.size}",
+                Modifier
+                    .padding(horizontal = 14.dp, vertical = 6.dp)
+                    .semantics { heading(); liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.labelMedium,
+                color = Colori.TestoTenue,
+            )
+            proposte.forEach { s ->
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .clickable(role = Role.Button) { scegli(s) }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(s.nome, style = MaterialTheme.typography.bodyLarge)
+                    s.sinonimo?.let {
+                        Text(m.ancheDetto.replace("{sinonimo}", it), style = MaterialTheme.typography.bodySmall, color = Colori.TestoTenue)
+                    }
+                }
+            }
+            Text(
+                m.suggerimentiFonte,
+                Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                style = MaterialTheme.typography.labelSmall,
+                color = Colori.TestoTenue,
+            )
         }
     }
 }

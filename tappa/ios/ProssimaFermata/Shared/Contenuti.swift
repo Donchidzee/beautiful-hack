@@ -58,7 +58,7 @@ struct FarmacieTesti: Codable {
 struct MappaTesti: Codable {
     let tab, titolo, intro, campo, esempio, cerca, soloAperti, studi, centri, legendaAperto, legendaAltro, caricamento, cercato,
         nessuno, errore, nonCapito, unoQui, tantiQui, paeseNota, codice, fase, eta, inizio, condizione, medico, condividi,
-        messaggioMedico, privacy, vediMappa: String
+        messaggioMedico, privacy, vediMappa, suggerimentiFonte, suggerimentiAiuto, ancheDetto: String
     let paroleGeneriche: [String]
     /// The registry's name for «Manda al tuo medico»: the code and the registry, never a link.
     let registri: [String: String]

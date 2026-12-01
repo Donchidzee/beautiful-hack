@@ -299,14 +299,16 @@ final class MappaStudi: ObservableObject {
     let testi = Contenuti.shared.mappa
 
     /// The person's words → the registries' English (on-device model, then the dictionary, then the words as written).
-    func cerca(_ parole: String? = nil) {
+    /// A chosen suggestion brings its own English name ([inglese]): no guess.
+    func cerca(_ parole: String? = nil, inglese noto: String? = nil) {
         if let parole { testo = parole }
         let domanda = testo.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !domanda.isEmpty, !cercando else { return }
         cercando = true
         messaggio = nil
         Task {
-            var inglese = await ModelloSulTelefono.capisci(domanda: Contenuti.shared.ai.prefissoMalattia + domanda)?.inglese ?? ""
+            var inglese = noto ?? ""
+            if inglese.isEmpty { inglese = await ModelloSulTelefono.capisci(domanda: Contenuti.shared.ai.prefissoMalattia + domanda)?.inglese ?? "" }
             if inglese.trimmingCharacters(in: .whitespaces).isEmpty, let (_, en) = Contenuti.shared.dalDizionario(domanda) { inglese = en }
             if inglese.trimmingCharacters(in: .whitespaces).isEmpty { inglese = OnboardingView.soloNome(domanda) }
             guard !inglese.isEmpty else {

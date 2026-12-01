@@ -349,3 +349,38 @@ test("trial map: a ClinicalTrials.gov study counts only if it names the illness"
   assert.strictEqual(pertinente("breast cancer", ["Breast Neoplasms"]), true);
   assert.strictEqual(pertinente("cancer", ["Lung Cancer"]), true);
 });
+
+// Suggestions while typing (like the EMA map): every typed word must start a word of the name or of a synonym.
+// Order: names that start with what was typed, then Tappa's dictionary before Orphanet, then the shorter name. Max 6.
+const S = require("../suggerimenti.json");
+const nDizionario = Object.keys(C.dizionario).length;
+function suggerisci(scritto, quanti = 6) {
+  const q = normalizza(scritto);
+  if (q.length < 2) return [];
+  const pezzi = q.split(" ");
+  const trovati = [];
+  S.voci.forEach(([nome, inglese, sinonimi], i) => {
+    for (const n of [nome, ...sinonimi]) {
+      const nn = normalizza(n), parole = nn.split(" ");
+      if (!pezzi.every((p) => parole.some((w) => w.startsWith(p)))) continue;
+      trovati.push({ nome, inglese, sinonimo: n === nome ? null : n, punti: [nn.startsWith(q) ? 0 : 1, i < nDizionario ? 0 : 1, nn.length] });
+      break;
+    }
+  });
+  trovati.sort((a, b) => a.punti[0] - b.punti[0] || a.punti[1] - b.punti[1] || a.punti[2] - b.punti[2]);
+  return trovati.slice(0, quanti);
+}
+test("trial map suggestions: Italian names from the dictionary and Orphanet, each with its English term", () => {
+  assert.ok(S.voci.length > 11000);
+  for (const [nome, inglese] of S.voci) assert.ok(nome && inglese, nome);
+  const vate = suggerisci("Vate").map((s) => s.nome);
+  assert.ok(vate.includes("Carcinoma dell'ampolla di Vater"), vate.join(" | "));
+  assert.strictEqual(suggerisci("ampullo")[0].sinonimo, "Ampulloma");
+  assert.strictEqual(suggerisci("ampullo")[0].inglese, "Carcinoma of the ampulla of Vater");
+  assert.strictEqual(suggerisci("sclerosi mul")[0].nome, "Sclerosi multipla");
+  assert.strictEqual(suggerisci("sclerosi mul")[0].inglese, "multiple sclerosis");
+  assert.strictEqual(suggerisci("fibrosi c")[0].inglese, "cystic fibrosis");
+  assert.deepStrictEqual(suggerisci("s"), []);
+  assert.ok(suggerisci("a").length === 0 && suggerisci("tumore").length === 6);
+  assert.match(M.suggerimentiFonte, /Orphanet/);
+});
